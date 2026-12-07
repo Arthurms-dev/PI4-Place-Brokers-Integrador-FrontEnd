@@ -4,15 +4,15 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import MeusProdutosPage from "./MeusProdutosPage";
 import ViabilizadorBooksPage from "./ViabilizadorBooksPage";
-import { atualizarProduto, enviarDocumento, getProdutos } from "@/services/viabilizador";
+import { atualizarProduto, enviarDocumento, getProdutos, urlDoDocumento } from "@/services/viabilizador";
 
 vi.mock("@/services/viabilizador", async (original) => ({
   ...(await original()),
   getProdutos: vi.fn(),
   atualizarProduto: vi.fn(),
   enviarDocumento: vi.fn(),
+  urlDoDocumento: vi.fn(),
 }));
-vi.mock("@/services/empreendimentos", () => ({ urlDoDocumento: vi.fn() }));
 
 const hoje = new Date().toISOString();
 const produto = (extra = {}) => ({
@@ -80,6 +80,19 @@ describe("Books e tabelas", () => {
     expect(enviarDocumento).not.toHaveBeenCalled();
     await user.click(within(dialogo).getByRole("button", { name: "Substituir" }));
     expect(enviarDocumento).toHaveBeenCalledWith("p1", "book", arquivo);
+  });
+
+  it("abrir o book usa a rota do viabilizador e manda a nova aba para o PDF", async () => {
+    getProdutos.mockResolvedValue({ construtora: { nome: "VL" }, produtos: [produto()] });
+    urlDoDocumento.mockResolvedValue("https://drive.google.com/file/d/abc/view");
+    const janela = { close: vi.fn(), location: {} };
+    const abrirJanela = vi.spyOn(window, "open").mockReturnValue(janela);
+    const user = abrir(ViabilizadorBooksPage);
+
+    await user.click((await screen.findAllByRole("button", { name: "Abrir" }))[0]);
+    await vi.waitFor(() => expect(janela.location.href).toBe("https://drive.google.com/file/d/abc/view"));
+    expect(urlDoDocumento).toHaveBeenCalledWith("p1", "book");
+    abrirJanela.mockRestore();
   });
 
   it("produto sem documento não mostra data de atualização", async () => {

@@ -28,4 +28,7 @@ export async function enviarDocumento(id, tipo, arquivo) {
   corpo.append("arquivo", arquivo);
   return (await api.post(`/viabilizador/produtos/${id}/documentos/${tipo}`, corpo)).produto;
 }
+// Abre o book/tabela de um produto da construtora dele (a rota dos corretores não serve ao viabilizador).
+export const urlDoDocumento = async (id, tipo) =>
+  (await api.get(`/viabilizador/produtos/${id}/documentos/${tipo}`)).url;
 export const getOportunidades = (dias = 30) => api.get(`/viabilizador/oportunidades?dias=${dias}`);

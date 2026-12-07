@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Selo, Vazio } from "@/components/admin/equipe/ui";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { urlDoDocumento } from "@/services/empreendimentos";
 import { Confirmar } from "@/components/viabilizador/Confirmar";
-import { MSG_SEM_CONSTRUTORA, desatualizado as estaVelho, enviarDocumento, getProdutos } from "@/services/viabilizador";
+import { MSG_SEM_CONSTRUTORA, desatualizado as estaVelho, enviarDocumento, getProdutos, urlDoDocumento } from "@/services/viabilizador";
 
 const MAX = 15 * 1024 * 1024;
 const tamanho = (bytes) => `${(bytes / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
