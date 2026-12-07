@@ -62,3 +62,31 @@ export function motivoAguardando(painel) {
   if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h). Atribua manualmente em Leads.";
   return "Sem corretor apto com foco no empreendimento (ou lead sem empreendimento). Atribua manualmente em Leads.";
 }
+
+const MINUTOS_PARADO = 30;
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Avisos no topo da Roleta do dia (recepção/admin):
+ * - parados: lead sem corretor há mais de 30 min com a roleta distribuindo (algo travou);
+ * - expirando: lead com 6 dias ou mais, que sai da fila de distribuição aos 7 dias.
+ * @returns {string[]} frases prontas para a tela; vazio quando não há o que avisar.
+ */
+export function avisosDaRoleta(painel, agora = Date.now()) {
+  if (!painel?.aguardando?.length) return [];
+  const avisos = [];
+  const idade = (l) => agora - new Date(l.criadoEm).getTime();
+  const lista = (ls) => ls.slice(0, 3).map((l) => l.nome).join(", ") + (ls.length > 3 ? ` e mais ${ls.length - 3}` : "");
+
+  if (painel.horario?.situacao === "distribuindo") {
+    const parados = painel.aguardando.filter((l) => idade(l) > MINUTOS_PARADO * 60 * 1000);
+    if (parados.length) {
+      avisos.push(`${parados.length === 1 ? "1 lead está parado" : `${parados.length} leads estão parados`} há mais de ${MINUTOS_PARADO} min sem corretor: ${lista(parados)}.`);
+    }
+  }
+  const expirando = painel.aguardando.filter((l) => idade(l) >= 6 * DIA_MS);
+  if (expirando.length) {
+    avisos.push(`${expirando.length === 1 ? "1 lead sai" : `${expirando.length} leads saem`} da fila da roleta em menos de 1 dia: ${lista(expirando)}. Atribua em Leads.`);
+  }
+  return avisos;
+}

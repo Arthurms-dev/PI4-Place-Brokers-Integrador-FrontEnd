@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/cn";
 import { tempoDesde } from "@/lib/atendimento";
-import { diaPorExtenso, horaRecife, motivoAguardando } from "@/lib/roleta";
+import { avisosDaRoleta, diaPorExtenso, horaRecife, motivoAguardando } from "@/lib/roleta";
 import {
   carregarRoletaHoje,
   definirApto,
@@ -146,6 +146,9 @@ export default function RoletaPage() {
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[13px] text-danger">{erro}</p>}
       {aviso && <p role="status" className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-[13px] text-gold">{aviso}</p>}
+      {avisosDaRoleta(painel).map((texto) => (
+        <p key={texto} role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[13px] text-danger">{texto}</p>
+      ))}
 
       {/* Celular: marcar chegada vem primeiro (é o que a recepção faz o tempo todo); encerrar fica depois da lista. */}
       <Card className="order-3 flex flex-wrap items-center justify-between gap-3 lg:order-none">

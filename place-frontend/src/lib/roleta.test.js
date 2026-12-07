@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaPorExtenso, horaRecife, motivoAguardando, situacaoDoCorretor } from "./roleta";
+import { avisosDaRoleta, diaPorExtenso, horaRecife, motivoAguardando, situacaoDoCorretor } from "./roleta";
 
 const base = { horario: { situacao: "chegada" }, iniciada: false, recebidosHoje: 0 };
 
@@ -34,5 +34,33 @@ describe("roleta nas telas", () => {
   it("depois das 09h sem roleta, explica que ninguém estava apto", () => {
     expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toMatch(/Esperando a lista fechar/);
     expect(motivoAguardando({ horario: { situacao: "distribuindo" }, iniciada: null })).toMatch(/ninguém apto às 09h/);
+  });
+
+  describe("avisos no topo da roleta", () => {
+    const agora = new Date("2026-10-30T15:00:00Z").getTime();
+    const ha = (min) => new Date(agora - min * 60000).toISOString();
+    const painel = (aguardando, situacao = "distribuindo") => ({ horario: { situacao }, aguardando });
+
+    it("lead parado há mais de 30 min com a roleta distribuindo", () => {
+      const avisos = avisosDaRoleta(painel([{ nome: "Ana", criadoEm: ha(45) }, { nome: "Bia", criadoEm: ha(5) }]), agora);
+      expect(avisos).toEqual(["1 lead está parado há mais de 30 min sem corretor: Ana."]);
+    });
+
+    it("não acusa parado fora da distribuição (lista abrindo ou roleta fechada)", () => {
+      expect(avisosDaRoleta(painel([{ nome: "Ana", criadoEm: ha(300) }], "chegada"), agora)).toEqual([]);
+      expect(avisosDaRoleta(painel([{ nome: "Ana", criadoEm: ha(300) }], "fechada"), agora)).toEqual([]);
+    });
+
+    it("lead com 6 dias avisa que sai da fila, mesmo com a roleta fechada", () => {
+      const avisos = avisosDaRoleta(painel([{ nome: "Caio", criadoEm: ha(6 * 24 * 60 + 10) }], "fechada"), agora);
+      expect(avisos).toEqual(["1 lead sai da fila da roleta em menos de 1 dia: Caio. Atribua em Leads."]);
+    });
+
+    it("resume vários e sem leads não avisa nada", () => {
+      const muitos = ["A", "B", "C", "D"].map((nome) => ({ nome, criadoEm: ha(60) }));
+      expect(avisosDaRoleta(painel(muitos), agora)[0]).toBe("4 leads estão parados há mais de 30 min sem corretor: A, B, C e mais 1.");
+      expect(avisosDaRoleta(painel([]), agora)).toEqual([]);
+      expect(avisosDaRoleta(null, agora)).toEqual([]);
+    });
   });
 });
