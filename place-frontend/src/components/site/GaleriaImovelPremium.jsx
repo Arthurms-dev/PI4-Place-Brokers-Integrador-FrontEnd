@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-function Foto({ foto, titulo, indice, principal, className }) {
+/** Fade curto quando a foto termina de carregar: esconde o "pipocar" do fundo azul. */
+const FADE = 'transition-opacity duration-300 motion-reduce:transition-none';
+
+function Foto({ foto, titulo, indice, principal, perto, className }) {
   const [falhou, setFalhou] = useState(false);
+  const [carregada, setCarregada] = useState(false);
   useEffect(() => setFalhou(false), [foto.src]);
   if (falhou) {
     return <div role="img" aria-label={`Imagem ${indice + 1} de ${titulo} indisponível`} className={`grid place-items-center bg-[#172c46] text-sm text-white/80 ${className}`}>
@@ -14,12 +18,14 @@ function Foto({ foto, titulo, indice, principal, className }) {
     alt={foto.alt}
     width="1280"
     height="800"
-    loading={principal ? 'eager' : 'lazy'}
+    loading={principal || perto ? 'eager' : 'lazy'}
     fetchPriority={principal ? 'high' : 'auto'}
     decoding="async"
     draggable={false}
+    ref={(el) => { if (el?.complete && el.naturalWidth) setCarregada(true); }}
+    onLoad={() => setCarregada(true)}
     onError={() => setFalhou(true)}
-    className={className}
+    className={`${className} ${FADE} ${carregada ? 'opacity-100' : 'opacity-0'}`}
   />;
 }
 
@@ -29,6 +35,10 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
   const [atual, setAtual] = useState(0);
   const [ampliada, setAmpliada] = useState(false);
   const trilho = useRef(null);
+  // Enquanto o botão (ou a seta) anima a rolagem, o onScroll não pode reescrever a foto atual.
+  const rolandoPorBotao = useRef(false);
+  const fimDaRolagem = useRef(0);
+  const [srcAmpliadaPronta, setSrcAmpliadaPronta] = useState(null);
   const expandirRef = useRef(null);
   const fecharRef = useRef(null);
 
@@ -38,6 +48,9 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
     setAtual(novo);
     const el = trilho.current;
     if (el) {
+      rolandoPorBotao.current = true;
+      clearTimeout(fimDaRolagem.current);
+      fimDaRolagem.current = setTimeout(() => { rolandoPorBotao.current = false; }, 700);
       const movimentoReduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       el.scrollTo({ left: novo * el.clientWidth, behavior: movimentoReduzido ? 'auto' : 'smooth' });
     }
@@ -52,6 +65,8 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
   useEffect(() => {
     if (atual >= fotos.length && fotos.length) setAtual(fotos.length - 1);
   }, [atual, fotos.length]);
+
+  useEffect(() => () => clearTimeout(fimDaRolagem.current), []);
 
   useEffect(() => {
     if (!ampliada) return undefined;
@@ -95,6 +110,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           ref={trilho}
           aria-label="Galeria do empreendimento. Deslize horizontalmente para ver outras fotos."
           onScroll={(evento) => {
+            if (rolandoPorBotao.current) return;
             const el = evento.currentTarget;
             if (el.clientWidth) setAtual(Math.max(0, Math.min(fotos.length - 1, Math.round(el.scrollLeft / el.clientWidth))));
           }}
@@ -102,7 +118,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
         >
           {fotos.map((foto, i) => (
             <div key={`${foto.src}-${i}`} className="h-full w-full shrink-0 snap-center overflow-hidden">
-              <Foto foto={foto} titulo={titulo} indice={i} principal={i === 0} className="h-full w-full object-cover" />
+              <Foto foto={foto} titulo={titulo} indice={i} principal={i === 0} perto={Math.abs(i - atual) <= 1} className="h-full w-full object-cover" />
             </div>
           ))}
         </div>
@@ -153,7 +169,14 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             <button ref={fecharRef} type="button" onClick={() => setAmpliada(false)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">Fechar <span aria-hidden="true">×</span></button>
           </header>
           <div className="flex min-h-0 flex-1 items-center justify-center" onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}>
-            <img src={foco.src} alt={foco.alt} className="max-h-full max-w-full object-contain" />
+            <img
+              key={foco.src}
+              src={foco.src}
+              alt={foco.alt}
+              ref={(el) => { if (el?.complete && el.naturalWidth) setSrcAmpliadaPronta(foco.src); }}
+              onLoad={() => setSrcAmpliadaPronta(foco.src)}
+              className={`max-h-full max-w-full object-contain ${FADE} ${srcAmpliadaPronta === foco.src ? 'opacity-100' : 'opacity-0'}`}
+            />
           </div>
           {fotos.length > 1 && <footer className="flex shrink-0 items-center justify-between gap-3 pt-3">
             <button type="button" disabled={atual === 0} onClick={() => irPara(atual - 1)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">← Anterior</button>
