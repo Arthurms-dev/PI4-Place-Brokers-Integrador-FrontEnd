@@ -4,6 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead } from "@/components/leads/AtendimentoLead";
+import { AceiteLead } from "@/components/leads/AceiteLead";
+import { esperandoAceite } from "@/lib/aceite";
 import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
@@ -215,6 +217,13 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     }
   }, []);
 
+  // Lead aceito volta com o contato; lead que venceu e foi para outro corretor sai da lista.
+  const aceitou = useCallback((lead) => setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l))), []);
+  const perdeu = useCallback((lead, mensagem) => {
+    setLeads((lista) => lista.filter((l) => l.id !== lead.id));
+    setErro(mensagem);
+  }, []);
+
   const vendasPorCliente = useMemo(() => {
     const mapa = new Map();
     for (const v of vendas) if (v.cliente_id) mapa.set(v.cliente_id, [...(mapa.get(v.cliente_id) ?? []), v]);
@@ -272,7 +281,19 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
             </div>
           ) : (
             <ul className="grid gap-3 lg:grid-cols-2">
-              {visiveis.map((l) => (
+              {visiveis.map((l) => esperandoAceite(l) ? (
+                <li key={l.id} className="space-y-3 rounded-2xl border border-gold/50 bg-card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="truncate font-semibold">Novo lead da roleta</h3>
+                      <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"}</p>
+                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
+                    </div>
+                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold">Aguardando aceite</span>
+                  </div>
+                  <AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} />
+                </li>
+              ) : (
                 <li key={l.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

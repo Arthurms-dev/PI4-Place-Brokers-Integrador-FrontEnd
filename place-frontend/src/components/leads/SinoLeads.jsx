@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { tempoDesde } from "@/lib/atendimento";
+import { esperandoAceite, nomeDoLead } from "@/lib/aceite";
 import { chegaramAgora, leadsAguardando } from "@/lib/sinoLeads";
 import { listarMeusLeads } from "@/services/meusLeads";
 
@@ -78,7 +79,7 @@ export function SinoLeads() {
                   <Link to="/corretor/leads" onClick={fechar} className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/5">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><Icon name="user" className="size-4" /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-ink">{l.nome}</span>
+                      <span className="block truncate text-[13px] font-medium text-ink">{esperandoAceite(l) ? "Novo lead: aceite agora" : nomeDoLead(l)}</span>
                       <span className="block truncate text-xs text-ink-3">{l.empreendimento?.nome ?? "Sem empreendimento"} · {tempoDesde(l.atribuidoEm ?? l.criadoEm)}</span>
                     </span>
                   </Link>
@@ -96,8 +97,8 @@ export function SinoLeads() {
             className="animate-slide-up pointer-events-auto flex items-center gap-3 rounded-2xl border border-gold/50 bg-card p-3.5 shadow-2xl">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]"><Icon name="bell" className="size-5" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold text-ink">Lead novo: {l.nome}</span>
-              <span className="block truncate text-[12px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}Ligue agora</span>
+              <span className="block text-[13px] font-semibold text-ink">{esperandoAceite(l) ? "Novo lead: aceite em Meus leads" : `Lead novo: ${nomeDoLead(l)}`}</span>
+              <span className="block truncate text-[12px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>
             </span>
           </Link>
         ))}

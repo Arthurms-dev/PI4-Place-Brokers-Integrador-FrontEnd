@@ -16,6 +16,7 @@ import { listarMeusAcessos } from "@/services/eventos";
 import { listarRetornos, registrarAtividade } from "@/services/leadAtividades";
 import { chegadaDoLead, linkLigar, linkWhatsApp, tempoDesde, urgencia } from "@/lib/atendimento";
 import { minhaRoleta } from "@/services/roleta";
+import { esperandoAceite } from "@/lib/aceite";
 import { situacaoDoCorretor } from "@/lib/roleta";
 
 const local = (e) => [e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ");
@@ -61,12 +62,17 @@ function LeadsEsperando({ leads }) {
         {lista.slice(0, 3).map((l) => (
           <li key={l.id} className="flex items-center gap-2.5 rounded-lg bg-card px-3 py-2.5">
             <span className="min-w-0 flex-1">
-              <b className="block truncate text-[14px] font-medium">{l.nome}</b>
+              <b className="block truncate text-[14px] font-medium">{esperandoAceite(l) ? "Novo lead da roleta" : l.nome}</b>
               <small className="block truncate text-[12px] text-ink-3">
                 <span className={COR_ESPERA[urgencia(chegadaDoLead(l), agora)]}>{tempoDesde(chegadaDoLead(l), agora)}</span>
                 {l.empreendimento?.nome ? ` · ${l.empreendimento.nome}` : ""}
               </small>
             </span>
+            {esperandoAceite(l) && (
+              <Link to="/corretor/leads" className="inline-flex h-10 shrink-0 items-center rounded-full bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408]">
+                Aceitar
+              </Link>
+            )}
             {l.telefone && (
               <>
                 <a href={linkWhatsApp(l.telefone)} target="_blank" rel="noreferrer" onClick={() => contato(l, "whatsapp")}
