@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/cn";
 import { tempoDesde } from "@/lib/atendimento";
-import { avisosDaRoleta, diaPorExtenso, horaRecife, motivoAguardando } from "@/lib/roleta";
+import { avisosDaRoleta, diaPorExtenso, horaRecife, motivoAguardando, naRoletaDesde } from "@/lib/roleta";
 import {
   carregarRoletaHoje,
   definirApto,
@@ -20,7 +20,7 @@ const norm = (s = "") => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(
 const ATUALIZAR_A_CADA = 30 * 1000;
 const UM_DIA = 24 * 60 * 60 * 1000;
 /** Lead esperando há mais de 1 dia: precisa de alguém olhar. */
-const parado = (l) => Date.now() - new Date(l.criadoEm).getTime() > UM_DIA;
+const parado = (l) => Date.now() - new Date(naRoletaDesde(l)).getTime() > UM_DIA;
 const primeiraMaiuscula = (t = "") => t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1);
 
 function Situacao({ painel }) {
@@ -256,7 +256,7 @@ export default function RoletaPage() {
                   <small className="block truncate text-[12px] text-ink-3">{l.empreendimento?.nome ?? "Sem empreendimento"} · {l.origem ?? "site"}</small>
                 </span>
                 <span className={cn("shrink-0 text-[12px]", parado(l) ? "font-semibold text-danger" : "text-ink-2")}>
-                  {parado(l) ? `parado ${tempoDesde(l.criadoEm)}` : tempoDesde(l.criadoEm)}
+                  {parado(l) ? `parado ${tempoDesde(naRoletaDesde(l))}` : tempoDesde(naRoletaDesde(l))}
                 </span>
               </li>
             ))}

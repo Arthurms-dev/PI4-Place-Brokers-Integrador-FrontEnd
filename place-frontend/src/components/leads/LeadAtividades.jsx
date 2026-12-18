@@ -7,7 +7,7 @@ const TIPOS = [
 ];
 const exibir = (d) => d ? new Date(d).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }) : '';
 
-export function LeadAtividades({ leadId }) {
+export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitura = false }) {
   const [atividades,setAtividades] = useState([]);
   const [loading,setLoading] = useState(true);
   const [salvando,setSalvando] = useState(false);
@@ -17,10 +17,10 @@ export function LeadAtividades({ leadId }) {
   const [proximoContatoEm,setProximoContatoEm] = useState('');
   const carregar = useCallback(async () => {
     setLoading(true); setErro('');
-    try { setAtividades(await listarAtividades(leadId)); }
+    try { setAtividades(await listar(leadId)); }
     catch(e) { setErro(e.message); }
     finally { setLoading(false); }
-  },[leadId]);
+  },[leadId, listar]);
   useEffect(() => { carregar(); }, [carregar]);
   const proximo = useMemo(() => atividades
     .filter(a=>a.proximoContatoEm)
@@ -41,7 +41,7 @@ export function LeadAtividades({ leadId }) {
     {proximo && <p className={`rounded-lg border p-3 ${new Date(proximo) < new Date() ? 'border-danger/40 bg-danger/10 text-danger' : 'border-gold/30 bg-gold/10 text-ink'}`}>
       <strong>Próximo contato:</strong> {exibir(proximo)}{new Date(proximo) < new Date() ? ' · Atrasado' : ''}
     </p>}
-    <form onSubmit={salvar} className="space-y-2 rounded-xl border border-line-soft bg-card-2/40 p-3">
+    {!somenteLeitura && <form onSubmit={salvar} className="space-y-2 rounded-xl border border-line-soft bg-card-2/40 p-3">
       <label className="block space-y-1">Tipo de atividade
         <select className={campo} value={tipo} onChange={e=>setTipo(e.target.value)}>
           {TIPOS.map(([v,r]) => <option key={v} value={v}>{r}</option>)}
@@ -57,7 +57,7 @@ export function LeadAtividades({ leadId }) {
       <button disabled={salvando || !descricao.trim()} type="submit" className="rounded-lg bg-gold px-4 py-2.5 font-semibold text-[#1a1408] disabled:opacity-40">
         {salvando ? 'Salvando…' : 'Registrar atendimento'}
       </button>
-    </form>
+    </form>}
     {erro && <p role="alert" className="text-danger">{erro}</p>}
     {loading ? <p className="text-ink-3">Carregando histórico…</p> : atividades.length ? (
       <ol className="space-y-2 border-l border-line pl-4">
@@ -71,13 +71,13 @@ export function LeadAtividades({ leadId }) {
   </div>;
 }
 
-export function LeadAtividadesToggle({ leadId }) {
+export function LeadAtividadesToggle({ leadId, ...opcoes }) {
   const [aberto,setAberto] = useState(false);
   return <div className="border-t border-line-soft pt-2">
     <button type="button" onClick={()=>setAberto(v=>!v)} aria-expanded={aberto}
       className="min-h-10 text-xs font-medium text-gold hover:underline">
-      {aberto ? 'Ocultar histórico' : 'Histórico e próximo contato'}
+      {aberto ? 'Ocultar histórico' : opcoes.somenteLeitura ? 'Ver histórico' : 'Histórico e próximo contato'}
     </button>
-    {aberto && <LeadAtividades leadId={leadId} />}
+    {aberto && <LeadAtividades leadId={leadId} {...opcoes} />}
   </div>;
 }

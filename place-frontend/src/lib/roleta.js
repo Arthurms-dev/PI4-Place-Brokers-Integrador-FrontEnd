@@ -63,19 +63,22 @@ export function motivoAguardando(painel) {
   return "Sem corretor apto com foco no empreendimento (ou lead sem empreendimento). Atribua manualmente em Leads.";
 }
 
+/** Quando o lead entrou na roleta (o devolvido entra de novo); a API antiga só manda criadoEm. */
+export const naRoletaDesde = (l) => l.naRoletaDesde ?? l.criadoEm;
+
 const MINUTOS_PARADO = 30;
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Avisos no topo da Roleta do dia (recepção/admin):
  * - parados: lead sem corretor há mais de 30 min com a roleta distribuindo (algo travou);
- * - expirando: lead com 6 dias ou mais, que sai da fila de distribuição aos 7 dias.
+ * - expirando: lead há 6 dias ou mais na roleta, que sai da fila de distribuição aos 7 dias.
  * @returns {string[]} frases prontas para a tela; vazio quando não há o que avisar.
  */
 export function avisosDaRoleta(painel, agora = Date.now()) {
   if (!painel?.aguardando?.length) return [];
   const avisos = [];
-  const idade = (l) => agora - new Date(l.criadoEm).getTime();
+  const idade = (l) => agora - new Date(naRoletaDesde(l)).getTime();
   const lista = (ls) => ls.slice(0, 3).map((l) => l.nome).join(", ") + (ls.length > 3 ? ` e mais ${ls.length - 3}` : "");
 
   if (painel.horario?.situacao === "distribuindo") {

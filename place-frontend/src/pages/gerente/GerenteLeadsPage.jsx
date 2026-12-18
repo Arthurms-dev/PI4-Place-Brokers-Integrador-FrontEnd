@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { reatribuirLead } from "@/services/gerente";
+import { getAtividadesLead, reatribuirLead } from "@/services/gerente";
+import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
 import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
 import { Icon } from "@/components/ui/Icon";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
@@ -64,13 +65,14 @@ export default function GerenteLeadsPage() {
     <LeadsDoTime
       {...dados}
       titulo="Leads da equipe"
+      historico={getAtividadesLead}
       descricao={(n) => `${n} ${n === 1 ? "lead" : "leads"} com os seus corretores. Você pode passar um lead de um corretor para outro da equipe; os que chegam do site são distribuídos pelo admin.`}
     />
   );
 }
 
 /** Lista de leads de um time (equipe do gerente ou diretoria do diretor), com contato e repasse. */
-export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, titulo, descricao, reatribuir, escopo = "equipe" }) {
+export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, titulo, descricao, reatribuir, escopo = "equipe", historico }) {
   const [aviso, setAviso] = useState("");
   const [falha, setFalha] = useState("");
   const [busca, setBusca] = useState("");
@@ -124,6 +126,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                   <div className="min-w-0">
                     <h3 className="truncate font-semibold">{l.nome}</h3>
                     <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"} · {dataCurta(l.criadoEm)}</p>
+                    {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
                   </div>
                   <Selo tom={tom}>{rotulo}</Selo>
                 </div>
@@ -140,6 +143,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                 )}
                 {l.mensagem && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{l.mensagem}</p>}
                 <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome}</span></p>
+                {historico && <LeadAtividadesToggle leadId={l.id} listar={historico} somenteLeitura />}
                 <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} escopo={escopo} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); }} />
               </li>
             );

@@ -278,6 +278,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold">{l.nome}</h3>
                       <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"} · {dataCurta(l.criadoEm)}</p>
+                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes · veja o histórico</p>}
                     </div>
                     <Badge status={l.status} />
                   </div>
