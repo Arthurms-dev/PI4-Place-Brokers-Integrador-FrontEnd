@@ -46,6 +46,31 @@
       "permanent": true
     },
     {
+      "source": "/imoveis/",
+      "destination": "/prontos",
+      "permanent": true
+    },
+    {
+      "source": "/imoveis/:antigo(casa-com-2-quartos-e-1-suite|casa-com-3-quartos-e-2-suite|edf-alameda-santos-dumont|casa-em-rua-publica|paulista-prime|boa-viagem-recife-pe|piedade-jaboatao-pe|parnamirim-recife-pe){/}?",
+      "destination": "/prontos",
+      "permanent": true
+    },
+    {
+      "source": "/quem-somos{/}?",
+      "destination": "/sobre",
+      "permanent": true
+    },
+    {
+      "source": "/:pagina(teste|links){/}?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/author/:autor{/}?",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/fale-conosco",
       "destination": "/contato",
       "permanent": true
