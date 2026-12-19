@@ -204,6 +204,20 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     };
   }, []);
 
+  // Lead da roleta tem 10 minutos para ser aceito: a lista se atualiza sozinha enquanto a tela está aberta.
+  useEffect(() => {
+    const atualizar = () => {
+      if (document.visibilityState === "hidden") return;
+      listarMeusLeads().then(setLeads).catch(() => {});
+    };
+    const t = setInterval(atualizar, 30 * 1000);
+    document.addEventListener("visibilitychange", atualizar);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", atualizar);
+    };
+  }, []);
+
   const mudarStatus = useCallback(async (id, status) => {
     setErro("");
     setSalvando(id);
