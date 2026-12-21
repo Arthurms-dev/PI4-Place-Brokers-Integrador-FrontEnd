@@ -196,7 +196,7 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
               subtitulo={(e) => `${e.corretores} ${e.corretores === 1 ? "corretor" : "corretores"}`} />
           )}
           {!ehCorretor && (
-            <Ranking titulo="Ranking dos corretores" itens={dados.corretores} vazio="Nenhum corretor aprovado nesse filtro."
+            <Ranking titulo="Ranking dos corretores" itens={dados.corretores} vazio={cargo === "diretor" && !equipeId && dados.equipes.length === 0 ? "Nenhuma equipe na sua diretoria ainda. O admin liga as equipes à diretoria em Equipe › Equipes da Place." : "Nenhum corretor aprovado nesse filtro."}
               subtitulo={(c) => c.equipe?.nome ?? (cargo === "admin" ? "Sem equipe" : null)} />
           )}
         </div>

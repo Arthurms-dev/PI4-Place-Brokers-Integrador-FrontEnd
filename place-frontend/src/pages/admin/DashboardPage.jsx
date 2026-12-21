@@ -242,7 +242,7 @@ export default function DashboardPage() {
                 {dados.platform.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 text-sm">
                     <span className="text-ink-2">{p.label}</span>
-                    <Delta value={p.delta} />
+                    {p.delta == null ? <span className="text-xs text-ink-3">sem base anterior</span> : <Delta value={p.delta} />}
                   </li>
                 ))}
               </ul>

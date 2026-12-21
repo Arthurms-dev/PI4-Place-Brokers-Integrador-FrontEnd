@@ -55,4 +55,10 @@ describe("tela de desempenho", () => {
     render(<DesempenhoPage cargo="gerente" carregar={vi.fn().mockRejectedValue(new Error("Você não tem acesso a essa equipe."))} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Você não tem acesso a essa equipe.");
   });
+
+  it("diretor sem equipe na diretoria vê o que fazer, não um filtro vazio", async () => {
+    const vazio = { ...painel, equipes: [], corretores: [] };
+    render(<DesempenhoPage cargo="diretor" carregar={vi.fn().mockResolvedValue(vazio)} />);
+    expect(await screen.findByText(/Nenhuma equipe na sua diretoria ainda/)).toBeInTheDocument();
+  });
 });
