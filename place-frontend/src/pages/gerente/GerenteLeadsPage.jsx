@@ -52,7 +52,7 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
     </div>
   ) : (
     <select value="" onChange={(e) => setDestino(e.target.value)} aria-label={`Reatribuir ${lead.nome}`} className="h-11 w-full rounded-xl border border-line bg-card-2 px-3 text-sm text-ink-2 outline-none focus:border-gold">
-      <option value="">Passar para outro corretor…</option>
+      <option value="">{lead.comGerente ? "Escolher o corretor…" : "Passar para outro corretor…"}</option>
       {opcoes.map((m) => <option key={m.id} value={m.id}>{rotulo(m)}</option>)}
     </select>
   );
@@ -83,8 +83,10 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
     const q = busca.trim().toLowerCase();
     return leads
       .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!status || l.status === status) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
-      .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm));
+      // Lead que ficou com o gerente (corretor desativado, ninguém da equipe com foco) vem primeiro.
+      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || new Date(b.criadoEm) - new Date(a.criadoEm));
   }, [leads, busca, corretorId, status]);
+  const comVoce = leads.filter((l) => l.comGerente).length;
   const semParaQuemPassar = membros.filter((m) => m.ativo).length < 2;
 
   return (
@@ -96,6 +98,11 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
       </div>
       {(erro || falha) && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro || falha}</p>}
       {aviso && <p role="status" className="animate-fade-in rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{aviso}</p>}
+      {comVoce > 0 && (
+        <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-300">
+          {comVoce === 1 ? "1 lead está" : `${comVoce} leads estão`} com você para distribuir: o corretor foi desativado e ninguém da equipe tem foco no empreendimento.
+        </p>
+      )}
       {!carregando && leads.length > 0 && semParaQuemPassar && (
         <p className="rounded-xl border border-line bg-card px-4 py-3 text-[13px] text-ink-2">Para repassar leads, a {escopo} precisa de mais de um corretor ativo.</p>
       )}
@@ -142,7 +149,11 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                   </div>
                 )}
                 {l.mensagem && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{l.mensagem}</p>}
-                <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome}</span></p>
+                {l.comGerente ? (
+                  <p className="text-[12px] font-medium text-amber-300">Com você para distribuir</p>
+                ) : (
+                  <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome}</span></p>
+                )}
                 {historico && <LeadAtividadesToggle leadId={l.id} listar={historico} somenteLeitura />}
                 <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} escopo={escopo} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); }} />
               </li>
