@@ -53,7 +53,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
           return (
             <Reveal key={g.cidade} atraso={i * 60} className={larga ? `col-span-2 ${larguraPc} md:h-full` : ""}>
               <button type="button" onClick={() => escolher(g.cidade)} aria-pressed={ativa === g.cidade}
-                className={`group relative block aspect-5/4 w-full overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-1 md:aspect-4/5 ${larga && outras.length ? "md:aspect-auto md:h-full" : ""} ${ativa === g.cidade ? "border-gold ring-2 ring-gold/40" : "border-line hover:border-gold/60"}`}>
+                className={`group relative block aspect-5/4 w-full overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-1 md:aspect-4/3 ${larga && outras.length ? "md:aspect-auto md:h-full" : ""} ${ativa === g.cidade ? "border-gold ring-2 ring-gold/40" : "border-line hover:border-gold/60"}`}>
                 {g.exemplo ? <Foto p={g.exemplo} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="absolute inset-0 bg-card-2" />}
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4">
@@ -72,7 +72,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
               onClick={() => setAbertas((v) => !v)}
               aria-expanded={mostrarOutras}
               aria-controls={idLista}
-              className={`group relative flex aspect-5/4 w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 md:aspect-4/5 ${mostrarOutras ? "border-gold ring-2 ring-gold/40" : "border-[#0b203b] hover:border-gold/60"} bg-[#0b203b] bg-linear-to-br from-[#13315a] to-[#0b203b]`}
+              className={`group relative flex aspect-5/4 w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 md:aspect-4/3 ${mostrarOutras ? "border-gold ring-2 ring-gold/40" : "border-[#0b203b] hover:border-gold/60"} bg-[#0b203b] bg-linear-to-br from-[#13315a] to-[#0b203b]`}
             >
               <span className="grid size-11 place-items-center rounded-xl bg-[#e9ad5a]/20">
                 <Icon name="mapPin" className="size-5 text-[#f3c47a]" />

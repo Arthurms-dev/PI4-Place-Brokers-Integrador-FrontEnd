@@ -169,26 +169,38 @@ export function Premiacoes({ tema = "claro" }) {
   );
 }
 
-/** Clientes que fecharam com a Place (fotos que a Place já publicou). */
-export function SonhosRealizados({ tema = "claro" }) {
-  const t = temaDe(tema);
+/**
+ * Home: prêmios e clientes numa faixa só (revisão de 21/12/2026; antes eram duas seções).
+ * Prêmios com a legenda sobre a foto; clientes só com a foto (como a Place publicou no Instagram).
+ */
+function PremiosEClientes() {
+  const fotos = [
+    ...PREMIACOES.map((p) => ({ id: p.id, imagem: p.imagem, alt: `Place Brokers premiada pela ${p.construtora}: ${p.titulo} (${p.quando})`, legenda: p })),
+    ...SONHOS_REALIZADOS.map((s) => ({ id: s.id, imagem: s.imagem, alt: `Clientes da Place Brokers: ${s.legenda}` })),
+  ];
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
-          <h3 className={`text-xl font-extrabold tracking-tight sm:text-2xl ${t.titulo}`}>Sonhos realizados</h3>
-          <p className={`mt-1 text-[14px] ${t.texto}`}>Clientes no dia da compra, como a gente publicou no Instagram.</p>
+          <h3 className="text-xl font-extrabold tracking-tight text-[#0b203b] sm:text-2xl">Premiada pelas construtoras, escolhida pelos clientes</h3>
+          <p className="mt-1 text-[14px] text-[#516783]">Prêmios recebidos e clientes no dia da compra, como a Place publicou no Instagram.</p>
         </div>
         <div className="flex flex-wrap gap-x-5">
-          <LinkMais href={DEPOIMENTOS} tema={tema}>Ver depoimentos</LinkMais>
-          <LinkMais href={DESTAQUES.clientes} tema={tema}>Ver mais clientes</LinkMais>
+          <LinkMais href={DESTAQUES.premiacoes}>Ver as premiações</LinkMais>
+          <LinkMais href={DEPOIMENTOS}>Ver depoimentos</LinkMais>
         </div>
       </div>
-      <ul className={`grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 ${CARROSSEL}`} aria-label="Clientes da Place Brokers">
-        {SONHOS_REALIZADOS.map((s, i) => (
-          <li key={s.id} className="max-sm:w-[44vw] max-sm:max-w-[200px] max-sm:shrink-0 max-sm:snap-start">
-            <Reveal atraso={i * 60} className="overflow-hidden rounded-2xl">
-              <img src={IMAGENS[s.imagem]} alt={`Clientes da Place Brokers: ${s.legenda}`} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+      <ul className={`grid grid-cols-5 gap-2.5 ${CARROSSEL}`} aria-label="Prêmios e clientes da Place Brokers">
+        {fotos.map((f, i) => (
+          <li key={f.id} className="max-sm:w-[44vw] max-sm:max-w-[200px] max-sm:shrink-0 max-sm:snap-start">
+            <Reveal atraso={Math.min(i, 9) * 50} className="group relative overflow-hidden rounded-2xl">
+              <img src={IMAGENS[f.imagem]} alt={f.alt} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
+              {f.legenda && (
+                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#0b203b]/90 via-[#0b203b]/55 to-transparent px-3 pb-2.5 pt-10" aria-hidden="true">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e9ad5a]">{f.legenda.construtora}</p>
+                  <p className="text-[13px] font-bold leading-snug text-white">{f.legenda.titulo}</p>
+                </div>
+              )}
             </Reveal>
           </li>
         ))}
@@ -247,11 +259,7 @@ export default function ProvaSocial() {
       </div>
 
       <div className="mt-10">
-        <Premiacoes />
-      </div>
-
-      <div className="mt-10">
-        <SonhosRealizados />
+        <PremiosEClientes />
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">

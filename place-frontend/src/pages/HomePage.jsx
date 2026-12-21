@@ -4,8 +4,6 @@ import { useContato } from "@/components/site/ContatoProvider";
 import EmpreendimentoModal from "@/components/site/EmpreendimentoModal";
 import AcessoExclusivo from "@/components/site/home/AcessoExclusivo";
 import Cidades from "@/components/site/home/Cidades";
-import ComoFunciona from "@/components/site/home/ComoFunciona";
-import FaixaCTA from "@/components/site/home/FaixaCTA";
 import Hero from "@/components/site/home/Hero";
 import ListaEmpreendimentos from "@/components/site/home/ListaEmpreendimentos";
 import ProvaSocial from "@/components/site/home/ProvaSocial";
@@ -178,9 +176,7 @@ export default function HomePage() {
         <AcessoExclusivo opcoes={itens} />
 
         <Cidades itens={itens} ativa={filtros.texto} onEscolher={(cidade) => buscar({ ...filtros, texto: cidade })} />
-        <ComoFunciona />
         <ProvaSocial />
-        <FaixaCTA onFalar={(item) => falar(item, "chamada final da home")} />
       </div>
 
       {aberto && <EmpreendimentoModal key={aberto.id} item={aberto} onClose={fechar} />}

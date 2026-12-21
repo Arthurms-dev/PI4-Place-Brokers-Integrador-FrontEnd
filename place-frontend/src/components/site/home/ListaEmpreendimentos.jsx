@@ -6,7 +6,7 @@ import { BotaoFavorito, useFavoritos } from "../favoritos";
 import Reveal from "../Reveal";
 import { Etiquetas, Foto } from "./pecas";
 
-const POR_PAGINA = 9;
+const POR_PAGINA = 6;
 const POR_PAGINA_CELULAR = 4;
 // No celular a lista fica em uma coluna: menos cartões por vez deixam a página mais curta.
 const porPagina = () =>
