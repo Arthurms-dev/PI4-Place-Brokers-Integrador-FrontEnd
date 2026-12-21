@@ -40,14 +40,14 @@ export default function AprovacoesTab({ pendentes, onMudar }) {
           {m.vinculo === "externo" && <p className="text-[12px] text-ink-3">Confira o CRECI no conselho antes de aprovar.</p>}
 
           {recusando === m.id ? (
-            <div className="animate-fade-in grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setRecusando(null)} className="h-12 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
-              <button type="button" disabled={ocupado === m.id} onClick={() => decidir(m.id, "recusado")} className="h-12 rounded-xl bg-danger text-sm font-semibold text-white disabled:opacity-60">Confirmar recusa</button>
+            <div className="animate-fade-in flex justify-end gap-2">
+              <button type="button" onClick={() => setRecusando(null)} className="h-11 rounded-xl border border-line px-4 text-sm text-ink-2">Voltar</button>
+              <button type="button" disabled={ocupado === m.id} onClick={() => decidir(m.id, "recusado")} className="h-11 rounded-xl bg-danger px-4 text-sm font-semibold text-white disabled:opacity-60">Confirmar recusa</button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" disabled={ocupado === m.id} onClick={() => setRecusando(m.id)} className="h-12 rounded-xl border border-danger/40 text-sm font-medium text-danger transition-colors hover:bg-danger/10">Recusar</button>
-              <button type="button" disabled={ocupado === m.id} onClick={() => decidir(m.id, "aprovado")} className="h-12 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
+            <div className="flex justify-end gap-2">
+              <button type="button" disabled={ocupado === m.id} onClick={() => setRecusando(m.id)} className="h-11 rounded-xl px-4 text-sm font-medium text-danger transition-colors hover:bg-danger/10">Recusar</button>
+              <button type="button" disabled={ocupado === m.id} onClick={() => decidir(m.id, "aprovado")} className="h-11 rounded-xl bg-gold-gradient px-6 text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
                 {ocupado === m.id ? "Salvando..." : "Aprovar"}
               </button>
             </div>

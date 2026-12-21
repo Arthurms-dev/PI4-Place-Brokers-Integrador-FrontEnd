@@ -6,12 +6,14 @@ import { usePageTitle} from "@/hooks/usePageTitle";
 import { getAvisosSeguranca } from "@/services/painel";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { criarFeedsDoCatalogo } from "@/components/admin/painel-adm/catalogoFeeds";
+import { agruparAvisosIguais } from "@/components/admin/painel-adm/agruparAvisos";
 
 export default function PainelAdmPage (){
     usePageTitle("Painel Administrativo");
 
     const { user } = useOutletContext();
-    const alerts = useAsyncData(getAvisosSeguranca);
+    const avisos = useAsyncData(getAvisosSeguranca);
+    const alerts = { ...avisos, data: agruparAvisosIguais(avisos.data) };
     const catalogo = useAsyncData(listarEmpreendimentos);
     const { pendencias, atualizacoes } = criarFeedsDoCatalogo(catalogo);
 

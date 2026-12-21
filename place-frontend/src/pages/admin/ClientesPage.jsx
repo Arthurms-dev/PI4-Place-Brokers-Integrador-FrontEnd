@@ -174,18 +174,21 @@ export default function ClientesPage() {
                     <h3 className="truncate font-semibold">{c.nome}</h3>
                     <p className="truncate text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
                   </div>
-                  <span className="shrink-0 text-[12px] text-ink-3">{dataCurta(c.criadoEm)}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-[12px] text-ink-3">{dataCurta(c.criadoEm)}</span>
+                    {c.telefone && (
+                      <a href={zap(c.telefone, c.nome)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${c.nome}`} title="Abrir WhatsApp"
+                        className="grid size-11 place-items-center rounded-full border border-[#25D366]/40 text-[#25D366] transition-colors hover:bg-[#25D366]/10">
+                        <Icon name="messageCircle" className="size-4.5" />
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Selo tom="azul">Corretor: {nomeDoCorretor(c)}</Selo>
                   {confirmadas.length > 0 && <Selo tom="ok">{confirmadas.length} {confirmadas.length === 1 ? "venda" : "vendas"} · {brl(confirmadas.reduce((t, v) => t + Number(v.valor), 0))}</Selo>}
                 </div>
                 {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{c.observacoes}</p>}
-                {c.telefone && (
-                  <a href={zap(c.telefone, c.nome)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-[#06210f] transition hover:brightness-105">
-                    <Icon name="messageCircle" className="size-4.5" /> WhatsApp
-                  </a>
-                )}
               </li>
             );
           })}
