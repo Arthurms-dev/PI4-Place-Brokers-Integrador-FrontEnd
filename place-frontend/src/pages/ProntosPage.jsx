@@ -55,7 +55,7 @@ export default function ProntosPage() {
           <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Prontos e seminovos</p>
         </Reveal>
         <Reveal atraso={90}>
-          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="mt-3 max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
             Imóveis prontos para você <span className="pb-texto-ouro">mudar agora</span>
           </h1>
         </Reveal>
@@ -139,7 +139,7 @@ export default function ProntosPage() {
         </div>
         <Reveal atraso={120}>
           <div className="rounded-3xl border border-line bg-card p-5 shadow-2xl sm:p-7">
-            <h3 className="font-display text-xl font-semibold">Cadastre o seu imóvel</h3>
+            <h3 className="text-xl font-extrabold tracking-tight">Cadastre o seu imóvel</h3>
             <p className="mb-5 mt-1 text-[13px] text-ink-2">Avaliação sem custo. Um corretor da Place entra em contato.</p>
             <FormularioVenda />
           </div>

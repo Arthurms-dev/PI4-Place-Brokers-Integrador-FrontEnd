@@ -17,7 +17,7 @@ export default function ContatoPage() {
     <main className="pb-editorial-page mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
       <Reveal>
         <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Contato</p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight sm:text-5xl">Vamos conversar sobre o seu próximo imóvel</h1>
+        <h1 className="mt-3 max-w-2xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Vamos conversar sobre o seu próximo imóvel</h1>
       </Reveal>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">

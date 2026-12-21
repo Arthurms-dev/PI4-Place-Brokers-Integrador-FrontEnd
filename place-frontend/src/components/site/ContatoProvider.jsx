@@ -31,7 +31,7 @@ function JanelaContato({ inicial, canal, onClose }) {
       <div role="dialog" aria-modal="true" aria-label="Fale com um especialista" className="animate-slide-up sm:animate-fade-up max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-7">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-semibold">Fale com um especialista</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Fale com um especialista</h2>
             <p className="mt-1 text-[13px] text-ink-2">{inicial?.chamada ?? "Deixe seus dados e um corretor entra em contato."}</p>
             {inicial?.title && !inicial.chamada && (
               <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-[12px] text-gold">

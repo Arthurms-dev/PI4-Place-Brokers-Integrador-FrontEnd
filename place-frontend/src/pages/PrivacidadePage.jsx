@@ -51,7 +51,7 @@ export default function PrivacidadePage() {
   return (
     <main className="pb-editorial-page mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
       <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">LGPD</p>
-      <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">Política de privacidade</h1>
+      <h1 className="mt-3 font-sans text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Política de privacidade</h1>
       <p className="mt-3 text-[14px] text-ink-3">Versão de {VERSAO_POLITICA.split("-").reverse().join("/")}</p>
 
       <div className="mt-10 space-y-8">

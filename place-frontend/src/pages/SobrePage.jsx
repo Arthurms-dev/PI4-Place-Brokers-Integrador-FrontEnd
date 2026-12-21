@@ -22,7 +22,7 @@ export default function SobrePage() {
           <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Sobre nós</p>
         </Reveal>
         <Reveal atraso={90}>
-          <h1 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">Imóveis com <span className="pb-texto-ouro">gente de verdade</span> ao seu lado</h1>
+          <h1 className="mt-3 font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Imóveis com <span className="pb-texto-ouro">gente de verdade</span> ao seu lado</h1>
         </Reveal>
         <Reveal atraso={180}>
         <p className="mt-5 text-[16px] leading-relaxed text-ink-2">

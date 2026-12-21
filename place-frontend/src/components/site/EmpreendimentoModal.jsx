@@ -198,7 +198,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
               <div className="space-y-6 px-4 sm:px-0">
                 <div className="space-y-3">
                   <Etiquetas p={item} comSegmento />
-                  <h1 className="text-3xl font-semibold sm:text-4xl">{item.title}</h1>
+                  <h1 className="font-sans text-3xl font-extrabold tracking-tight sm:text-4xl">{item.title}</h1>
                   <p className="flex items-center gap-1.5 text-[14px] text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {item.bairro ? `${item.bairro} · ` : ""}{item.city}{item.construtora ? ` · ${item.construtora}` : ""}</p>
                 </div>
 

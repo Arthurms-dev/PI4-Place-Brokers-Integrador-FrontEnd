@@ -135,7 +135,7 @@ export default function TrabalheConoscoPage() {
     <main className="pb-editorial-page mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
       <Reveal>
         <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Trabalhe conosco</p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
+        <h1 className="mt-3 max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
           Estamos sempre conhecendo corretores e profissionais para as nossas unidades. Se não houver uma vaga aberta para o seu perfil,
           o seu contato fica no banco de talentos e o RH chama quando surgir a oportunidade.
