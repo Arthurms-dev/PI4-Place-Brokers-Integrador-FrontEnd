@@ -186,7 +186,7 @@ export default function PainelLeadsPage() {
 
       <section aria-label="Leads no painel" className="space-y-3">
         <p className="text-[13px] text-ink-2">
-          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b> · próximo lote {proximoLote()}
+          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b> · próximo lote {proximoLote(new Date(), painel.feriados)}
         </p>
         {semCota && leads.length > 0 && (
           <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-[13px] text-gold">Você já pegou os {limites.corretor} leads de hoje. Amanhã pode pegar de novo.</p>

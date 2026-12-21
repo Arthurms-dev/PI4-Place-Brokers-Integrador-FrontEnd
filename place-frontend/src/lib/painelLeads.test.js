@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { proximoLote, vaiAoPainelEm } from "./painelLeads";
+import { proximoLote } from "./painelLeads";
 
 describe("painel de leads", () => {
   it.each([
@@ -13,7 +13,8 @@ describe("painel de leads", () => {
     expect(proximoLote(new Date(agora))).toBe(esperado);
   });
 
-  it("o lead avisado vai para o painel 24 horas depois do aviso", () => {
-    expect(vaiAoPainelEm({ paradoAvisadoEm: "2026-12-20T13:00:00Z" }).toISOString()).toBe("2026-12-21T13:00:00.000Z");
+  it("pula o feriado: na véspera do Natal o próximo lote é sábado", () => {
+    expect(proximoLote(new Date("2026-12-24T15:00:00-03:00"), ["2026-12-25", "2027-01-01"])).toBe("sábado às 8h");
+    expect(proximoLote(new Date("2026-12-25T09:00:00-03:00"), ["2026-12-25", "2027-01-01"])).toBe("amanhã às 8h");
   });
 });

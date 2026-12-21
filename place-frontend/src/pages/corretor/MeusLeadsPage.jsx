@@ -8,7 +8,6 @@ import { MensagemLead } from "@/components/leads/MensagemLead";
 import { AceiteLead } from "@/components/leads/AceiteLead";
 import { esperandoAceite } from "@/lib/aceite";
 import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
-import { vaiAoPainelEm } from "@/lib/painelLeads";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
@@ -319,11 +318,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                     </div>
                     <Badge status={l.status} />
                   </div>
-                  {l.paradoAvisadoEm && (
+                  {l.vaiAoPainelEm && (
                     <p className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2.5 text-[13px] leading-snug text-ink">
                       <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
                       <span>
-                        <b className="font-semibold">Vai para o painel a partir de {vaiAoPainelEm(l).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
+                        <b className="font-semibold">Vai para o painel a partir de {new Date(l.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
                         Está há mais de 48 horas sem movimentação: fale com o cliente e registre o atendimento para ficar com ele.
                       </span>
                     </p>
