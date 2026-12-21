@@ -34,6 +34,14 @@ function Situacao({ painel }) {
   );
 }
 
+/** Três situações de quem chegou: lista principal (até 09h05), reserva (até 10h) e fora da lista. */
+const LISTA = {
+  principal: { rotulo: "Principal", cor: "bg-gold/15 text-gold" },
+  reserva: { rotulo: "Reserva", cor: "bg-sky-500/15 text-sky-300" },
+  fora: { rotulo: "Fora da lista", cor: "bg-white/5 text-ink-3" },
+};
+const listaDe = (c) => (!c.apto ? "fora" : c.reserva ? "reserva" : "principal");
+
 function LinhaChegada({ c, ocupado, onApto, onRemover }) {
   const [confirmar, setConfirmar] = useState(false);
   return (
@@ -44,6 +52,7 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
       <span className="min-w-0 flex-1">
         <b className="block truncate text-[14px] font-medium">{c.nome}</b>
         <small className="block text-[12px] text-ink-3">
+          <span className={cn("mr-1.5 inline-block rounded-full px-2 py-px text-[11px] font-medium", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
           Chegou às {horaRecife(c.chegouEm)}
           {c.recebidos > 0 && ` · ${c.recebidos} lead${c.recebidos > 1 ? "s" : ""} hoje`}
         </small>
@@ -127,7 +136,7 @@ export default function RoletaPage() {
 
   const aptos = painel.chegadas.filter((c) => c.apto).length;
   const situacao = painel.horario.situacao;
-  // Depois das 09h sem ninguém apto a roleta não começa: a tela não pode dizer "fecha às 09h" nem oferecer o botão.
+  // Depois das 09h05 sem ninguém apto a roleta não começa: a tela não pode dizer "fecha às 09h05" nem oferecer o botão.
   const semRoletaHoje = !painel.iniciada && situacao !== "chegada";
   const hojeEmRecife = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Recife" }).format(new Date());
   const diaAberto = painel.dia === hojeEmRecife && situacao !== "fechada";
@@ -141,7 +150,7 @@ export default function RoletaPage() {
           <h1 className="text-xl font-semibold">Roleta do dia</h1>
           <p className="mt-1 text-[13px] text-ink-2">{primeiraMaiuscula(diaPorExtenso(painel.dia))}</p>
         </div>
-        <Situacao painel={semRoletaHoje && situacao === "distribuindo" ? { horario: { situacao: "fechada", mensagem: "Lista fechada às 09h · ninguém apto hoje" } } : painel} />
+        <Situacao painel={semRoletaHoje && situacao === "distribuindo" ? { horario: { situacao: "fechada", mensagem: "Lista fechada às 09h05 · ninguém apto hoje" } } : painel} />
       </header>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[13px] text-danger">{erro}</p>}
@@ -157,7 +166,7 @@ export default function RoletaPage() {
             <p className="text-[14px]">
               <b className="font-semibold text-ok">Roleta em andamento</b>
               <span className="text-ink-2">
-                {" "}desde {horaRecife(painel.iniciada.em)}{painel.iniciada.automatica ? " (fechou sozinha às 09h)" : ""} · {painel.entreguesHoje} lead{painel.entreguesHoje === 1 ? "" : "s"} entregue{painel.entreguesHoje === 1 ? "" : "s"} hoje
+                {" "}desde {horaRecife(painel.iniciada.em)}{painel.iniciada.automatica ? " (fechou sozinha às 09h05)" : ""} · {painel.entreguesHoje} lead{painel.entreguesHoje === 1 ? "" : "s"} entregue{painel.entreguesHoje === 1 ? "" : "s"} hoje
               </span>
             </p>
             <Button disabled={ocupado || painel.horario.situacao === "fechada"} onClick={() => executar(distribuirAgora, entregues)}>
@@ -169,13 +178,13 @@ export default function RoletaPage() {
             <b className="font-semibold text-ink">A roleta não começou hoje.</b>{" "}
             {situacao === "fechada"
               ? painel.horario.mensagem
-              : "A lista fechou às 09h sem nenhum corretor apto. Leads novos ficam aguardando para o admin distribuir em Leads."}
+              : "A lista fechou às 09h05 sem nenhum corretor apto. Leads novos ficam aguardando para o admin distribuir em Leads."}
           </p>
         ) : (
           <>
             <p className="text-[14px] text-ink-2">
               {aptos ? `${aptos} corretor${aptos > 1 ? "es" : ""} apto${aptos > 1 ? "s" : ""} na lista.` : "Ninguém apto na lista ainda."}{" "}
-              A lista fecha sozinha às 09h; se todos já chegaram, pode fechar antes.
+              A lista fecha sozinha às 09h05; se todos já chegaram, pode fechar antes.
             </p>
             <div className="flex flex-col items-end gap-1">
               <Button disabled={ocupado || !aptos} onClick={() => executar(iniciarRoleta, entregues)}>
@@ -189,7 +198,7 @@ export default function RoletaPage() {
 
       <div className="order-2 grid gap-5 lg:order-none lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <Card className="order-2 lg:order-none">
-          <CardHeader title="Lista de chegada" description="Ordem geral do dia. Quem chega antes das 09h fica apto." />
+          <CardHeader title="Lista de chegada" description="Até 09h05: lista principal. Das 09h05 às 10h: reserva, que recebe quando todos da principal tiverem 2 leads. Depois das 10h, só recebe quem for marcado como Apto." />
           {painel.chegadas.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line p-6 text-center text-[13px] text-ink-2">Ninguém marcado ainda.</p>
           ) : (
@@ -210,7 +219,7 @@ export default function RoletaPage() {
         <Card className="order-1 lg:order-none">
           <CardHeader
             title="Marcar chegada"
-            description={situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : "Já passou das 09h: quem chegar agora entra na lista, mas não recebe leads hoje."}
+            description={situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : painel.horario.reservaAberta ? "Já passou das 09h05: quem chegar até as 10h entra na reserva." : "Já passou das 10h: quem chegar agora entra na lista, mas só recebe leads se for marcado como Apto."}
           />
           <label className="relative mb-3 block">
             <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -230,9 +239,9 @@ export default function RoletaPage() {
                     )}
                   </span>
                   <button type="button" disabled={ocupado}
-                    onClick={() => executar(() => marcarChegada(c.id), (r) => `${c.nome}: nº ${r.ordem}${r.apto ? "" : " (depois do fechamento, não recebe hoje)"}.`)}
+                    onClick={() => executar(() => marcarChegada(c.id), (r) => `${c.nome}: nº ${r.ordem}${!r.apto ? " (depois das 10h, não recebe hoje)" : r.reserva ? " (reserva)" : ""}.`)}
                     className="h-11 shrink-0 rounded-full border border-gold/50 px-4 text-[13px] font-medium text-gold hover:bg-gold/10 disabled:opacity-50">
-                    {situacao === "chegada" ? "Chegou" : "Chegou (após 09h)"}
+                    {situacao === "chegada" ? "Chegou" : painel.horario.reservaAberta ? "Chegou (reserva)" : "Chegou (após 10h)"}
                   </button>
                 </li>
               ))}
@@ -266,6 +275,7 @@ export default function RoletaPage() {
 
       <p className="order-5 text-[12px] text-ink-3 lg:order-none">
         Os leads vão para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.
+        A reserva entra quando todos da lista principal tiverem recebido 2 leads no dia.
         Os focos são definidos pelos gerentes{ehAdmin ? <> em <Link to="/admin/focos" className="inline-flex min-h-11 items-center text-gold hover:underline">Focos dos corretores</Link></> : null}.
       </p>
     </div>

@@ -28,10 +28,13 @@ export function situacaoDoCorretor(minha) {
 
   if (!chegada) {
     if (situacao === "chegada") {
-      return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção quando chegar. A lista fecha às 09h." };
+      return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção quando chegar. A lista principal fecha às 09h05." };
+    }
+    if (situacao === "distribuindo" && horario.reservaAberta) {
+      return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção: até as 10h você entra na reserva." };
     }
     if (situacao === "distribuindo") {
-      return { tom: "neutro", titulo: "Você não está na roleta de hoje", detalhe: "A lista de chegada fechou às 09h." };
+      return { tom: "neutro", titulo: "Você não está na roleta de hoje", detalhe: "A lista de chegada fechou às 10h." };
     }
     return null;
   }
@@ -45,11 +48,18 @@ export function situacaoDoCorretor(minha) {
   }
 
   const recebidos = recebidosHoje > 0 ? ` · ${plural(recebidosHoje, "lead recebido", "leads recebidos")} hoje` : "";
+  if (chegada.reserva) {
+    return {
+      tom: "ok",
+      titulo: `Roleta de hoje: você está na reserva (nº ${chegada.ordem})`,
+      detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. Você começa a receber quando todos da lista principal tiverem recebido 2 leads.`,
+    };
+  }
   return {
     tom: "ok",
     titulo: `Roleta de hoje: você é o nº ${chegada.ordem}`,
     detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. ${
-      iniciada ? "A roleta está distribuindo: fique de olho em Meus leads." : "A distribuição começa quando a lista fechar, às 09h."
+      iniciada ? "A roleta está distribuindo: fique de olho em Meus leads." : "A distribuição começa quando a lista fechar, às 09h05."
     }`,
   };
 }
@@ -58,9 +68,9 @@ export function situacaoDoCorretor(minha) {
 export function motivoAguardando(painel) {
   if (!painel) return "";
   if (painel.horario?.situacao === "fechada") return painel.horario.mensagem;
-  if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a lista fechar (às 09h ou no botão).";
-  if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h). Atribua manualmente em Leads.";
-  return "Sem corretor apto com foco no empreendimento (ou lead sem empreendimento). Atribua manualmente em Leads.";
+  if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a lista fechar (às 09h05 ou no botão).";
+  if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h05). Atribua manualmente em Leads.";
+  return "Sem corretor apto com foco no empreendimento (ou só a reserva tem foco e ainda não foi liberada, ou o lead está sem empreendimento). Atribua manualmente em Leads.";
 }
 
 /** Quando o lead entrou na roleta (o devolvido entra de novo); a API antiga só manda criadoEm. */

@@ -26,6 +26,16 @@ describe("roleta nas telas", () => {
     expect(situacaoDoCorretor({ ...base, horario: { situacao: "fechada" }, chegada: null })).toBeNull();
   });
 
+  it("lista de reserva: das 09h05 às 10h o corretor ainda entra, na reserva", () => {
+    const reserva = situacaoDoCorretor({ ...base, iniciada: true, horario: { situacao: "distribuindo", reservaAberta: true }, chegada: { ordem: 7, apto: true, reserva: true, chegouEm: "2026-10-30T12:20:00Z" } });
+    expect(reserva.titulo).toBe("Roleta de hoje: você está na reserva (nº 7)");
+    expect(reserva.detalhe).toContain("todos da lista principal tiverem recebido 2 leads");
+    const semChegada = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo", reservaAberta: true }, chegada: null });
+    expect(semChegada).toMatchObject({ tom: "aviso", detalhe: "Avise a recepção: até as 10h você entra na reserva." });
+    const depoisDas10 = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo", reservaAberta: false }, chegada: null });
+    expect(depoisDas10.detalhe).toBe("A lista de chegada fechou às 10h.");
+  });
+
   it("explica por que o lead está aguardando", () => {
     expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toContain("09h");
     expect(motivoAguardando({ horario: { situacao: "distribuindo" }, iniciada: { em: "x" } })).toContain("foco");
