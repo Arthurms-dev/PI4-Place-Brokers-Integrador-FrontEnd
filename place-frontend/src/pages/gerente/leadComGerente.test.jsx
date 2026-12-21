@@ -33,4 +33,16 @@ describe("lead que ficou com o gerente", () => {
     expect(reatribuir).toHaveBeenCalledWith("l1", "c2");
     expect(atualizarLead).toHaveBeenCalled();
   });
+
+  it("lead já convertido em cliente não oferece passar para outro corretor", () => {
+    const convertido = { ...doCorretor, status: "convertido" };
+    render(
+      <MemoryRouter>
+        <LeadsDoTime membros={membros} leads={[convertido]} carregando={false} erro="" atualizarLead={vi.fn()}
+          reatribuir={vi.fn()} titulo="Leads" descricao={() => ""} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Davi Melo")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Reatribuir Davi Melo" })).not.toBeInTheDocument();
+  });
 });

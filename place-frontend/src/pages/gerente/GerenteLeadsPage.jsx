@@ -41,7 +41,8 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
   }
 
   // Sem outro corretor ativo não há para quem passar: o aviso aparece uma vez só, no topo da lista.
-  if (opcoes.length === 0) return null;
+  // Lead convertido já é cliente do corretor que atendeu: passar só o lead separaria cliente e vendas dele.
+  if (opcoes.length === 0 || lead.status === "convertido") return null;
   const rotulo = rotuladorDePessoas(opcoes);
   return destino ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
