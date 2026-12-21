@@ -136,3 +136,24 @@ export function baixarIcs(ag) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Mensagem do WhatsApp para o cliente. Compromisso que ainda vai acontecer vira pedido de confirmação
+ * (dia, hora e lugar já escritos), o que diminui visita em que o cliente não aparece.
+ */
+export function mensagemWhatsApp(ag, agora = new Date()) {
+  const primeiro = (nome) => String(nome ?? "").trim().split(/\s+/)[0];
+  const cliente = primeiro(ag?.cliente?.nome);
+  const quemFala = primeiro(ag?.corretor?.nome);
+  const ola = `Olá${cliente ? `, ${cliente}` : ""}! Aqui é ${quemFala ? `${quemFala}, ` : ""}da Place Brokers.`;
+  const quando = new Date(ag?.dataHora);
+  if (!ag?.dataHora || STATUS_ENCERRADOS.includes(ag.status) || quando <= agora) return ola;
+
+  const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+  const dia = mesmoDia(quando, agora) ? "hoje"
+    : mesmoDia(quando, amanha) ? "amanhã"
+    : quando.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" });
+  const hora = quando.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const oQue = ag.tipo === "visita_imovel" ? `sua visita ao ${ag.empreendimento?.nome ?? "imóvel"}` : "nosso encontro";
+  return `${ola} Passando para confirmar ${oQue} ${dia} às ${hora}. Posso contar com você?`;
+}

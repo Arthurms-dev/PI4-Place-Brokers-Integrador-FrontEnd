@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compromissosDeHoje, dobrarLinha, escaparIcs, gerarIcs, localDoCompromisso } from "./agendaCalendario";
+import { compromissosDeHoje, dobrarLinha, escaparIcs, gerarIcs, localDoCompromisso, mensagemWhatsApp } from "./agendaCalendario";
 
 const agora = new Date(2026, 9, 26, 10, 0); // 26/10/2026 10:00 (hora local)
 const em = (h, m = 0, dia = 26) => new Date(2026, 9, dia, h, m).toISOString();
@@ -70,5 +70,25 @@ describe("dobrarLinha", () => {
       expect(enc.encode(parte).length).toBeLessThanOrEqual(75);
     }
     expect(dobrarLinha(longa).replace(/\r\n /g, "")).toBe(longa);
+  });
+});
+
+describe("mensagem do WhatsApp do compromisso", () => {
+  const comCorretor = { ...visita, corretor: { nome: "João Santos" } };
+
+  it("visita que ainda vai acontecer vira pedido de confirmação com dia, hora e empreendimento", () => {
+    const m = mensagemWhatsApp({ ...comCorretor, dataHora: em(15, 0, 27) }, agora);
+    expect(m).toBe("Olá, Maria! Aqui é João, da Place Brokers. Passando para confirmar sua visita ao Mar Azul amanhã às 15:00. Posso contar com você?");
+  });
+
+  it("hoje, dia da semana e reunião fora do imóvel", () => {
+    expect(mensagemWhatsApp({ ...comCorretor, dataHora: em(16) }, agora)).toContain("visita ao Mar Azul hoje às 16:00");
+    expect(mensagemWhatsApp({ ...comCorretor, dataHora: em(9, 0, 29) }, agora)).toContain("quinta-feira, 29/10 às 09:00");
+    expect(mensagemWhatsApp({ ...comCorretor, tipo: "reuniao", dataHora: em(16) }, agora)).toContain("confirmar nosso encontro hoje");
+  });
+
+  it("compromisso que já passou ou foi encerrado só cumprimenta", () => {
+    expect(mensagemWhatsApp({ ...comCorretor, dataHora: em(8) }, agora)).toBe("Olá, Maria! Aqui é João, da Place Brokers.");
+    expect(mensagemWhatsApp({ ...comCorretor, status: "cancelado", dataHora: em(16) }, agora)).toBe("Olá, Maria! Aqui é João, da Place Brokers.");
   });
 });

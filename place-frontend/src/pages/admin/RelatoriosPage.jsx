@@ -10,6 +10,7 @@ import { listarVendas } from "@/services/vendas";
 import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { intervaloDoFiltro } from "@/lib/periodoDashboard";
 import { brl } from "@/lib/format";
+import { leadsPorOrigem } from "@/lib/origemLead";
 import Contagem from "@/components/ui/Contagem";
 
 const FUNIL = [["novo", "Novos"], ["em_atendimento", "Em atendimento"], ["convertido", "Convertidos"], ["perdido", "Perdidos"]];
@@ -133,6 +134,7 @@ function RelatorioVendas({ abas }) {
       totalLeads: leads.length,
       porEmpreendimento: agrupar(confirmadas, (v) => v.empreendimento?.nome ?? "Sem empreendimento"),
       funil: conta(leads, "status", FUNIL),
+      porOrigem: leadsPorOrigem(leads),
       agenda: conta(agenda, "status", AGENDA),
     };
   }, [dados, filtro]);
@@ -196,6 +198,10 @@ function RelatorioVendas({ abas }) {
             </Bloco>
             <Bloco titulo="Visitas e reuniões por status" atraso={300}>
               <Barras itens={r.agenda} vazio="Sem agendamentos no período." />
+            </Bloco>
+            <Bloco titulo="Leads por origem e campanha" atraso={360} className="lg:col-span-2">
+              <p className="-mt-2 mb-4 text-[12px] text-ink-3">A campanha vem do link do anúncio (utm). Lead que chegou sem link marcado aparece como "Site, sem campanha".</p>
+              {r.porOrigem.length ? <Barras itens={r.porOrigem} /> : <Vazio>Sem leads no período.</Vazio>}
             </Bloco>
           </div>
         </div>
