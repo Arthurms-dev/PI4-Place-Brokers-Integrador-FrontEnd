@@ -81,7 +81,7 @@ export default function GerenteInicioPage() {
             {indicadores.map(([rotulo, valor, destaque], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
                 <p className="text-[12px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{valor}</p>
+                <p className={`mt-1 whitespace-nowrap text-xl font-semibold sm:text-2xl ${destaque ? "text-gold" : ""}`}>{valor}</p>
               </div>
             ))}
           </div>

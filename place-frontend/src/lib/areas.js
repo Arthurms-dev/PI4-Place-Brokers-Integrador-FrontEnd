@@ -29,7 +29,7 @@ export const AREAS = {
     items: [
       { label: "Início", href: "/gerente", icon: "home", end: true },
       { label: "Leads", href: "/gerente/leads", icon: "users" },
-      { label: "Agendamentos", href: "/gerente/agendamentos", icon: "calendar" },
+      { label: "Agenda", href: "/gerente/agendamentos", icon: "calendar" },
       { label: "Minha equipe", href: "/gerente/equipe", icon: "team" },
       { label: "Focos da equipe", href: "/gerente/focos", icon: "list" },
       { label: "Empreendimentos", href: "/gerente/empreendimentos", icon: "building", match: ["/gerente/books"] },

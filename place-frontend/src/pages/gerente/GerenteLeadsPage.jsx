@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { MensagemLead } from "@/components/leads/MensagemLead";
 import { useDadosEquipe } from "./useDadosEquipe";
 
 const STATUS = {
@@ -148,7 +149,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                     </a>
                   </div>
                 )}
-                {l.mensagem && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{l.mensagem}</p>}
+                {l.mensagem && <MensagemLead texto={l.mensagem} />}
                 {l.comGerente ? (
                   <p className="text-[12px] font-medium text-amber-300">Com você para distribuir</p>
                 ) : (
