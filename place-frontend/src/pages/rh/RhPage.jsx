@@ -164,9 +164,12 @@ function Candidaturas({ vagas }) {
   const atualizar = useCallback((nova) => setLista((l) => l.map((c) => (c.id === nova.id ? { ...c, ...nova } : c))), []);
   const remover = useCallback((id) => setLista((l) => l.filter((c) => c.id !== id)), []);
   const setFiltro = (campo) => (e) => setFiltros((s) => ({ ...s, [campo]: e.target.value }));
+  // Sem candidatura nenhuma (e sem filtro aplicado), abas e filtros zerados só ocupam espaço.
+  const semNenhuma = !carregando && !erro && lista.length === 0 && !filtros.vagaId && !filtros.area && !filtros.unidade;
 
   return (
     <div className="space-y-4">
+      {!semNenhuma && (<>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Status">
         {[["", "Todas", lista.length], ...STATUS_CANDIDATURA.map(([v, r]) => [v, r, contagem[v]])].map(([v, rotulo, n]) => (
           <button key={v || "todas"} type="button" role="tab" aria-selected={status === v} onClick={() => setStatus(v)}
@@ -193,6 +196,7 @@ function Candidaturas({ vagas }) {
           {UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}
         </select>
       </div>
+      </>)}
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
       {carregando ? (
@@ -264,7 +268,7 @@ function ModalVaga({ vaga, onClose, onSalva }) {
   }
   const borda = (c) => (erros[c] ? "border-danger" : "border-line focus:border-gold");
   return (
-    <Folha titulo={vaga ? "Editar vaga" : "Nova vaga"} onClose={onClose}>
+    <Folha titulo={vaga ? "Editar vaga" : "Nova vaga"} onClose={onClose} largo>
       <form onSubmit={enviar} noValidate className="space-y-3.5">
         <Campo rotulo="Título" erro={erros.titulo}><input value={f.titulo} onChange={set("titulo")} maxLength={120} placeholder="Ex.: Corretor(a) de imóveis — Paulista" className={`${CAMPO} ${borda("titulo")}`} /></Campo>
         {/* Um campo por linha: lado a lado, o PC cortava "Corretor(a) de imó". */}
@@ -343,8 +347,7 @@ function Vagas({ vagas, setVagas }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13px] text-ink-2">Vaga aberta aparece no site. Sem vaga, a candidatura vai para o banco de talentos.</p>
+      <div className="flex justify-end">
         <button type="button" onClick={() => setModal({})} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
           <Icon name="userPlus" className="size-4.5" /> Nova vaga
         </button>
@@ -405,7 +408,7 @@ export default function RhPage({ aba: abaInicial = "candidaturas", comAbas = fal
         <p className="pb-eyebrow">Trabalhe conosco</p>
         <h1 className="text-xl font-semibold">{aba === "vagas" ? "Vagas" : "Candidaturas"}</h1>
         <p className="text-[13px] text-ink-2">
-          {aba === "vagas" ? "Abra e feche as vagas que aparecem no site." : "Quem se candidatou pelo site. Mude o status, anote e abra o currículo."}
+          {aba === "vagas" ? "Vaga aberta aparece no site. Sem vaga, a candidatura vai para o banco de talentos." : "Quem se candidatou pelo site. Mude o status, anote e abra o currículo."}
         </p>
       </div>
       {comAbas && (
