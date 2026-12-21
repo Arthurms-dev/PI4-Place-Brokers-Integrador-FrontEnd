@@ -22,6 +22,7 @@ const RegisterPage = lazy(() => import("@/pages/RegisterPage"));
 const EsqueciSenhaPage = lazy(() => import("@/pages/EsqueciSenhaPage"));
 const RedefinirSenhaPage = lazy(() => import("@/pages/RedefinirSenhaPage"));
 const VendasPage = lazy(() => import("@/pages/VendasPage"));
+const DesempenhoPage = lazy(() => import("@/pages/DesempenhoPage"));
 const ComingSoonPage = lazy(() => import("@/pages/admin/ComingSoonPage"));
 const AdminLayout = lazy(() => import("@/pages/admin/AdminLayout"));
 const PainelAdmPage = lazy(() => import("@/pages/admin/PainelAdmPage"));
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="agenda" element={<AgendaPage />} />
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
+        <Route path="desempenho" element={<DesempenhoPage cargo="corretor" />} />
         <Route path="configuracoes" element={<PerfilPage />} />
         <Route path="perfil" element={<PerfilPage />} />
         <Route path="*" element={<ComingSoonPage />} />
@@ -106,6 +108,7 @@ export default function App() {
         <Route path="focos" element={<FocosEquipePage />} />
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
+        <Route path="desempenho" element={<DesempenhoPage cargo="gerente" />} />
         <Route path="configuracoes" element={<PerfilPage />} />
         <Route path="perfil" element={<PerfilPage />} />
         <Route path="*" element={<ComingSoonPage />} />
@@ -143,6 +146,7 @@ export default function App() {
         <Route path="diretoria" element={<MinhaDiretoriaPage />} />
         <Route path="leads" element={<DiretorLeadsPage />} />
         <Route path="vendas" element={<VendasPage />} />
+        <Route path="desempenho" element={<DesempenhoPage cargo="diretor" />} />
         <Route path="configuracoes" element={<PerfilPage />} />
         <Route path="perfil" element={<PerfilPage />} />
         <Route path="*" element={<Navigate to="/diretor" replace />} />
@@ -164,6 +168,7 @@ export default function App() {
         <Route path="clientes" element={<ClientesPage />} />
         <Route path="agendamentos" element={<AgendamentosPage />} />
         <Route path="vendas" element={<VendasPage />} />
+        <Route path="desempenho" element={<DesempenhoPage cargo="admin" />} />
         <Route path="relatorios" element={<RelatoriosPage />} />
         <Route path="equipe" element={<EquipePage />} />
         <Route path="rh" element={<RhPage comAbas />} />
