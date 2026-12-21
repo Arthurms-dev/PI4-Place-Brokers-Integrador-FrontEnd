@@ -5,8 +5,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarMembros } from "@/services/admin/equipe";
 import { criarCliente, listarClientes } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const dataCurta = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 const digitos = (v = "") => v.replace(/\D/g, "");
 function mascarar(v) {

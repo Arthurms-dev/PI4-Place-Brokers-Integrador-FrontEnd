@@ -5,8 +5,8 @@ import { Confirmar } from "@/components/viabilizador/Confirmar";
 import { Pendencias } from "@/components/viabilizador/Pendencias";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { MSG_SEM_CONSTRUTORA, atualizarProduto, getProdutos } from "@/services/viabilizador";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const soDigitos = (s) => s.replace(/\D/g, "");
 const moeda = (d) => (d ? (Number(d) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
 const paraCentavos = (n) => (n == null ? "" : String(Math.round(Number(n) * 100)));

@@ -5,8 +5,8 @@ import { Selo, Vazio } from "@/components/admin/equipe/ui";
 import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades } from "@/services/viabilizador";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]];
 
 export default function OportunidadesPage() {

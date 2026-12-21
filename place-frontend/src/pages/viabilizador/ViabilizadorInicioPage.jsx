@@ -6,8 +6,8 @@ import { Pendencias } from "@/components/viabilizador/Pendencias";
 import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades, plural } from "@/services/viabilizador";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 function Bloco({ titulo, acao, atraso = 0, children }) {
   return (

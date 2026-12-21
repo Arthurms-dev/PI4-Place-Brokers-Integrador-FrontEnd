@@ -1,5 +1,8 @@
 const TZ = "America/Sao_Paulo";
 
+/** R$ 1.234.567 (sem centavos), como nos painéis. */
+export const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
 export function formatNumber(value, maxFractionDigits = 0) {
   const numero = Number(value);
   return Number.isFinite(numero) ? numero.toLocaleString("pt-BR", { maximumFractionDigits: maxFractionDigits }) : "—";

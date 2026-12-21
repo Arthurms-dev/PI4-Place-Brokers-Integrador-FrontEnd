@@ -4,8 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { linkWhatsApp } from "@/lib/atendimento";
 import { useDadosDiretoria } from "./useDadosDiretoria";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 function Ranking({ titulo, itens }) {
   const max = Math.max(...itens.map((i) => i.vgv), 1);

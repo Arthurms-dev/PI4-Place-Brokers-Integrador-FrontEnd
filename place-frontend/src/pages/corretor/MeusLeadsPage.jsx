@@ -10,6 +10,7 @@ import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
+import { brl } from "@/lib/format";
 
 const STATUS = {
   novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
@@ -128,7 +129,6 @@ function CadastrarClienteModal({ onClose, onCriado }) {
   );
 }
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const VENDA = {
   confirmada: ["bg-emerald-500/15 text-emerald-300", "Venda confirmada"],
   pendente: ["bg-amber-500/15 text-amber-300", "Venda aguardando"],

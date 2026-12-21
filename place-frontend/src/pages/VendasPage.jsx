@@ -6,8 +6,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { listarClientes } from "@/services/meusLeads";
 import { criarVenda, decidirVenda, listarVendas } from "@/services/vendas";
+import { brl } from "@/lib/format";
+import Contagem from "@/components/ui/Contagem";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 // "2026-11-24" (só a data) vira meio-dia local, senão o fuso de Recife mostraria o dia anterior.
 const dataCurta = (valor) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(valor) ? `${valor}T12:00:00` : valor)
   .toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
@@ -18,25 +19,6 @@ const STATUS = {
   confirmada: { rotulo: "Confirmada", tom: "ok" },
   recusada: { rotulo: "Recusada", tom: "perigo" },
 };
-
-function Contagem({ valor, formato = (n) => Math.round(n) }) {
-  const [v, setV] = useState(0);
-  const de = useRef(0);
-  useEffect(() => {
-    const inicio = performance.now();
-    const origem = de.current;
-    let raf;
-    const passo = (t) => {
-      const p = Math.min(1, (t - inicio) / 900);
-      setV(origem + (valor - origem) * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(passo);
-      else de.current = valor;
-    };
-    raf = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(raf);
-  }, [valor]);
-  return <>{formato(v)}</>;
-}
 
 function Indicador({ rotulo, destaque, children, rodape, atraso }) {
   return (

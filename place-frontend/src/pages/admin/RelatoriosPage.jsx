@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import DesempenhoPage from "@/pages/DesempenhoPage";
 import { Meter } from "@/components/admin/dashboard/charts";
@@ -9,31 +9,13 @@ import { getLeads } from "@/services/admin/leads";
 import { listarVendas } from "@/services/vendas";
 import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { intervaloDoFiltro } from "@/lib/periodoDashboard";
+import { brl } from "@/lib/format";
+import Contagem from "@/components/ui/Contagem";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const FUNIL = [["novo", "Novos"], ["em_atendimento", "Em atendimento"], ["convertido", "Convertidos"], ["perdido", "Perdidos"]];
 const AGENDA = [["agendado", "Agendados"], ["confirmado", "Confirmados"], ["realizado", "Realizados"], ["nao_compareceu", "Não compareceram"], ["cancelado", "Cancelados"]];
 
 const listarLeadsAdmin = async () => (await getLeads()) ?? [];
-
-function Contagem({ valor, formato = (n) => Math.round(n) }) {
-  const [v, setV] = useState(0);
-  const de = useRef(0);
-  useEffect(() => {
-    const inicio = performance.now();
-    const origem = de.current;
-    let raf;
-    const passo = (t) => {
-      const p = Math.min(1, (t - inicio) / 900);
-      setV(origem + (valor - origem) * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(passo);
-      else de.current = valor;
-    };
-    raf = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(raf);
-  }, [valor]);
-  return <>{formato(v)}</>;
-}
 
 function Bloco({ titulo, atraso = 0, className = "", children }) {
   return (

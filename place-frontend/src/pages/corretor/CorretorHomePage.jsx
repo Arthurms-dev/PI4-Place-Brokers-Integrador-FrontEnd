@@ -18,10 +18,10 @@ import { chegadaDoLead, linkLigar, linkWhatsApp, tempoDesde, urgencia } from "@/
 import { minhaRoleta } from "@/services/roleta";
 import { esperandoAceite } from "@/lib/aceite";
 import { situacaoDoCorretor } from "@/lib/roleta";
+import { brl } from "@/lib/format";
 
 const local = (e) => [e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ");
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const hojePorExtenso = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 

@@ -14,10 +14,10 @@ import { AbasCatalogo } from "@/components/catalogo/AbasCatalogo";
 import { cn } from "@/lib/cn";
 import { linkGoogleMaps } from "@/lib/localizacao";
 import { linkPublicoDoEmpreendimento, linkWhatsApp, mensagemDoEmpreendimento } from "@/lib/compartilhar";
+import { brl } from "@/lib/format";
 
 const MiniMapa = lazy(() => import("@/components/site/MiniMapa"));
 const TOM_STATUS = { lancamento: "ok", obras: "azul", pronto: "ouro", outros: "neutro" };
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 const POR_PAGINA = 12;
 

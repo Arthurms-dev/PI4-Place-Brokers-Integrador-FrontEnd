@@ -3,8 +3,8 @@ import { formatarTelefone } from "@/lib/atendimento";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
+import { brl } from "@/lib/format";
 
-const brl = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const zap = (tel, nome) => `https://wa.me/55${tel.replace(/\D/g, "")}?text=${encodeURIComponent(`Olá, ${nome}!`)}`;
 const iniciais = (n) => n.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
