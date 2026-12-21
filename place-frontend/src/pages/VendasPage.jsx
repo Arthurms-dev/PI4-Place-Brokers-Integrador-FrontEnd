@@ -111,7 +111,7 @@ function LancarVenda({ clienteInicial = "", empreendimentoInicial = "", onClose,
   );
 }
 
-function Venda({ v, indice, decide, onDecidir }) {
+function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
   const [acao, setAcao] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const st = STATUS[v.status] ?? STATUS.pendente;
@@ -138,7 +138,7 @@ function Venda({ v, indice, decide, onDecidir }) {
             {v.empreendimento?.nome ?? "Empreendimento removido"}{v.unidade ? <span className="font-normal text-ink-2"> · {v.unidade}</span> : null}
           </p>
           <p className="truncate text-[13px] text-ink-2">
-            {v.cliente?.nome ?? "Cliente não informado"}{v.corretor?.nome ? ` · ${v.corretor.nome}` : ""}
+            {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? ` · ${v.corretor.nome}` : ""}
           </p>
         </div>
         <div className="shrink-0 text-right">
@@ -263,12 +263,17 @@ export default function VendasPage() {
         <Indicador rotulo="VGV confirmado" destaque atraso={0} rodape={`${confirmadas.length} ${confirmadas.length === 1 ? "venda confirmada" : "vendas confirmadas"}`}>
           <Contagem valor={soma(confirmadas)} formato={(n) => brl(n)} />
         </Indicador>
-        <Indicador rotulo="Aguardando confirmação" atraso={70} rodape={brl(soma(pendentes))}>
-          <Contagem valor={pendentes.length} />
-        </Indicador>
-        <Indicador rotulo="Recusadas" atraso={140} rodape={brl(soma(por("recusada")))}>
-          <Contagem valor={por("recusada").length} />
-        </Indicador>
+        {/* Só aparecem quando há venda nesse status: zerados, repetiam o número das abas logo abaixo. */}
+        {pendentes.length > 0 && (
+          <Indicador rotulo="Aguardando confirmação" atraso={70} rodape={brl(soma(pendentes))}>
+            <Contagem valor={pendentes.length} />
+          </Indicador>
+        )}
+        {por("recusada").length > 0 && (
+          <Indicador rotulo="Recusadas" atraso={140} rodape={brl(soma(por("recusada")))}>
+            <Contagem valor={por("recusada").length} />
+          </Indicador>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por status">
@@ -295,7 +300,7 @@ export default function VendasPage() {
         </Vazio>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {visiveis.map((v, i) => <Venda key={v.id} v={v} indice={i} decide={decide} onDecidir={decidir} />)}
+          {visiveis.map((v, i) => <Venda key={v.id} v={v} indice={i} decide={decide} mostrarCorretor={!ehCorretor} onDecidir={decidir} />)}
         </ul>
       )}
 

@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead } from "@/components/leads/AtendimentoLead";
+import { MensagemLead } from "@/components/leads/MensagemLead";
 import { AceiteLead } from "@/components/leads/AceiteLead";
 import { esperandoAceite } from "@/lib/aceite";
 import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
@@ -327,7 +328,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                   ) : (
                     l.telefone && <p className="select-all text-[14px] tabular-nums text-ink-2">{formatarTelefone(l.telefone)}</p>
                   )}
-                  {l.mensagem && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{l.mensagem}</p>}
+                  {l.mensagem && <MensagemLead texto={l.mensagem} />}
                   <div className="flex flex-wrap gap-2">
                     {ATIVOS.includes(l.status) && (
                       <button type="button" onClick={() => agendarVisita(l)} disabled={agendando === l.id}

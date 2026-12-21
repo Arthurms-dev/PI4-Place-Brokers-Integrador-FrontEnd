@@ -41,6 +41,12 @@ const paths = {
       <path d="M18 17V9M13 17V5M8 17v-3" />
     </>
   ),
+  trendingUp: (
+    <>
+      <path d="m22 7-8.5 8.5-5-5L2 17" />
+      <path d="M16 7h6v6" />
+    </>
+  ),
   team: (
     <>
       <circle cx="9" cy="8" r="3.5" />

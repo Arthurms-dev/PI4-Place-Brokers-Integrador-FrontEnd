@@ -9,7 +9,7 @@ import { comContador, useCandidaturasNovas } from "@/hooks/useCandidaturasNovas"
 const MENU = [
   { grupo: "Visão geral", label: "Início", href: "/admin/painel", icon: "home" },
   { grupo: "Visão geral", label: "Indicadores", href: "/admin/dashboard", icon: "dashboard" },
-  { grupo: "Visão geral", label: "Relatórios", href: "/admin/relatorios", icon: "chart" },
+  { grupo: "Visão geral", label: "Relatórios", href: "/admin/relatorios", icon: "trendingUp" },
   { grupo: "Comercial", label: "Leads", href: "/admin/leads", icon: "users" },
   { grupo: "Comercial", label: "Roleta do dia", href: "/admin/roleta", icon: "refresh" },
   { grupo: "Comercial", label: "Clientes", href: "/admin/clientes", icon: "user" },
