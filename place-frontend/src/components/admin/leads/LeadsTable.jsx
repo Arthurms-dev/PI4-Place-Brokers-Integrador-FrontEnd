@@ -38,7 +38,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
               </span>
               <span className="truncate">{lead.empreendimento?.nome ?? "Sem empreendimento"} · {formatDateTime(lead.criadoEm)}</span>
               <span className="truncate text-xs text-ink-3">
-                {formatPhone(lead.telefone) || "Sem telefone"} · {lead.corretor ? lead.corretor.nome : <span className="text-gold">Sem corretor</span>}
+                {formatPhone(lead.telefone) || "Sem telefone"} · {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
               </span>
             </button>
           </li>
@@ -96,7 +96,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                   )}
                 </td>
                 <td className="max-w-40 truncate px-3">
-                  {lead.corretor ? lead.corretor.nome : <span className="text-gold">Sem corretor</span>}
+                  {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
                 </td>
                 <td className="whitespace-nowrap px-3">{formatDateTime(lead.criadoEm)}</td>
               </tr>

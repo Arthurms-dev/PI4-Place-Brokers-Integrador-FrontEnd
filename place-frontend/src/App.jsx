@@ -23,6 +23,7 @@ const EsqueciSenhaPage = lazy(() => import("@/pages/EsqueciSenhaPage"));
 const RedefinirSenhaPage = lazy(() => import("@/pages/RedefinirSenhaPage"));
 const VendasPage = lazy(() => import("@/pages/VendasPage"));
 const DesempenhoPage = lazy(() => import("@/pages/DesempenhoPage"));
+const PainelLeadsPage = lazy(() => import("@/pages/PainelLeadsPage"));
 const ComingSoonPage = lazy(() => import("@/pages/admin/ComingSoonPage"));
 const AdminLayout = lazy(() => import("@/pages/admin/AdminLayout"));
 const PainelAdmPage = lazy(() => import("@/pages/admin/PainelAdmPage"));
@@ -87,6 +88,7 @@ export default function App() {
         <Route path="books" element={<CatalogoPage modo="books" />} />
         <Route path="clientes/novo" element={<MeusLeadsPage abrirCadastro />} />
         <Route path="leads" element={<MeusLeadsPage />} />
+        <Route path="painel" element={<PainelLeadsPage />} />
         <Route path="agenda" element={<AgendaPage />} />
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
@@ -145,6 +147,7 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="diretoria" element={<MinhaDiretoriaPage />} />
         <Route path="leads" element={<DiretorLeadsPage />} />
+        <Route path="painel" element={<PainelLeadsPage />} />
         <Route path="vendas" element={<VendasPage />} />
         <Route path="desempenho" element={<DesempenhoPage cargo="diretor" />} />
         <Route path="configuracoes" element={<PerfilPage />} />
@@ -165,6 +168,7 @@ export default function App() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="imoveis" element={<EmpreendimentosPage />} />
         <Route path="leads" element={<LeadsPage />} />
+        <Route path="painel-leads" element={<PainelLeadsPage />} />
         <Route path="clientes" element={<ClientesPage />} />
         <Route path="agendamentos" element={<AgendamentosPage />} />
         <Route path="vendas" element={<VendasPage />} />

@@ -62,7 +62,7 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
     try {
       const atividade = await registrarAtividade(lead.id, {
         tipo: "observacao",
-        descricao: nota.trim() || "Pediu para retornar em outro horário.",
+        descricao: nota.trim(), // sem nota, a API grava a frase padrão
         proximoContatoEm: data.toISOString(),
       });
       const retorno = { atividadeId: atividade.id, leadId: lead.id, proximoContatoEm: atividade.proximoContatoEm, nota: atividade.descricao, atrasado: false };

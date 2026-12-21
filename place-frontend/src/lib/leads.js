@@ -13,5 +13,5 @@ export function formatLocation(empreendimento) {
 }
 
 export function needsAttention(lead) {
-  return lead.status === "novo" && !lead.corretor;
+  return lead.status === "novo" && !lead.corretor && !lead.noPainelDesde;
 }

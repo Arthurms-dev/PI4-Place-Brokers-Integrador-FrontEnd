@@ -86,7 +86,7 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
                   <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-3">
                     <span>{formatDateTime(lead.criadoEm)}</span>
                     <span className={lead.corretor ? "text-ink-2" : "text-gold"}>
-                      {lead.corretor ? lead.corretor.nome : "Sem corretor"}
+                      {lead.corretor ? lead.corretor.nome : lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}
                     </span>
                   </div>
                 </article>

@@ -11,6 +11,7 @@ const MENU = [
   { grupo: "Visão geral", label: "Indicadores", href: "/admin/dashboard", icon: "dashboard" },
   { grupo: "Visão geral", label: "Relatórios", href: "/admin/relatorios", icon: "trendingUp" },
   { grupo: "Comercial", label: "Leads", href: "/admin/leads", icon: "users" },
+  { grupo: "Comercial", label: "Painel de leads", href: "/admin/painel-leads", icon: "clock" },
   { grupo: "Comercial", label: "Roleta do dia", href: "/admin/roleta", icon: "refresh" },
   { grupo: "Comercial", label: "Clientes", href: "/admin/clientes", icon: "user" },
   { grupo: "Comercial", label: "Agendamentos", href: "/admin/agendamentos", icon: "calendar" },

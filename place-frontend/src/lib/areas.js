@@ -15,6 +15,7 @@ export const AREAS = {
     items: [
       { label: "Início", href: "/corretor", icon: "home", end: true },
       { label: "Meus leads", href: "/corretor/leads", icon: "users", match: ["/corretor/clientes"] },
+      { label: "Painel de leads", href: "/corretor/painel", icon: "clock" },
       { label: "Agenda", href: "/corretor/agenda", icon: "calendar" },
       { label: "Empreendimentos", href: "/corretor/empreendimentos", icon: "building", match: ["/corretor/mapa", "/corretor/books"] },
       { label: "Vendas", href: "/corretor/vendas", icon: "chart" },
@@ -75,6 +76,7 @@ export const AREAS = {
       { label: "Indicadores", href: "/diretor", icon: "dashboard", end: true },
       { label: "Minha diretoria", href: "/diretor/diretoria", icon: "team" },
       { label: "Leads", href: "/diretor/leads", icon: "users" },
+      { label: "Painel de leads", href: "/diretor/painel", icon: "clock" },
       { label: "Vendas", href: "/diretor/vendas", icon: "chart" },
       { label: "Desempenho", href: "/diretor/desempenho", icon: "trendingUp" },
       { label: "Configurações", href: "/diretor/configuracoes", icon: "settings" },
