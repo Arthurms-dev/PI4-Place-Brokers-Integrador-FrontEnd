@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
-import { CONTATO } from "@/components/site/SiteFooter";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { VERSAO_POLITICA } from "@/lib/consentimento";
 
 // Texto-base da política de privacidade (LGPD, Lei 13.709/2018).
-// Antes de ir para o domínio oficial, a Place deve revisar com o jurídico e preencher o encarregado (DPO).
+// Antes de ir para o domínio oficial, a Place deve revisar com o jurídico.
+const ENCARREGADO = { nome: "Renan Falcão", email: "renan.mkt@placebrokers.com.br" };
+
 const SECOES = [
   ["Quem somos", [
-    "A Place Brokers Negócios Imobiliários (CRECI 18303-J), com escritório na R. Bruno Veloso, 333A, Boa Viagem, Recife/PE, é a controladora dos dados pessoais coletados neste site.",
+    "A Place Brokers Negócios Imobiliários (CRECI 18303-J), com escritório na R. Bruno Veloso, 333, apto 2, Boa Viagem, Recife/PE, é a controladora dos dados pessoais coletados neste site.",
   ]],
   ["Quais dados coletamos", [
     "Quando você preenche um formulário: nome, telefone (WhatsApp), e-mail, o empreendimento de interesse e a mensagem que escrever. No formulário de venda, também os dados do imóvel que você quer vender.",
@@ -28,7 +29,7 @@ const SECOES = [
   ["Com quem compartilhamos", [
     "Com o corretor e o gerente da Place responsáveis pelo seu atendimento. O corretor é escolhido pela ordem de chegada do dia e pelo empreendimento em que ele atua, e cada distribuição fica registrada.",
     "Com a construtora do empreendimento, só quando você avançar para proposta ou análise de crédito.",
-    "Com os serviços que hospedam o site e o banco de dados (Vercel, Render e Supabase), que só guardam os dados para a Place. Não vendemos nem alugamos seus dados.",
+    "Com os serviços que hospedam o site e o banco de dados (Vercel, Render e Supabase) e enviam os e-mails (Resend), que só guardam os dados para a Place. Não vendemos nem alugamos seus dados.",
   ]],
   ["Transferência internacional", [
     "O banco de dados fica em servidores nos Estados Unidos. A transferência segue o art. 33 da LGPD, com fornecedores que adotam medidas de segurança e confidencialidade.",
@@ -64,8 +65,8 @@ export default function PrivacidadePage() {
         <section>
           <h2 className="text-lg font-semibold">Como falar com a gente</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
-            Este é o canal do encarregado pelo tratamento de dados da Place. Para exercer seus direitos ou tirar dúvidas sobre seus dados, escreva para{" "}
-            <a href={`mailto:${CONTATO.email}`} className="text-gold underline underline-offset-2">{CONTATO.email}</a>{" "}
+            O encarregado pelo tratamento de dados da Place é {ENCARREGADO.nome}. Para exercer seus direitos ou tirar dúvidas sobre seus dados, escreva para{" "}
+            <a href={`mailto:${ENCARREGADO.email}`} className="text-gold underline underline-offset-2">{ENCARREGADO.email}</a>{" "}
             ou fale pelo <Link to="/contato" className="text-gold underline underline-offset-2">contato</Link>. Respondemos em até 15 dias.
           </p>
         </section>
