@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import * as Sentry from "@sentry/react";
+import { ProtecaoDeErro } from "@/components/ui/ProtecaoDeErro";
 import { Navigate, Route, Routes } from "react-router-dom";
 import SiteLayout from "@/components/site/SiteLayout";
 import HomePage from "@/pages/HomePage";
@@ -55,7 +55,7 @@ const DiretorLeadsPage = lazy(() => import("@/pages/diretor/DiretorLeadsPage"));
 export default function App() {
   return (
     // Se uma tela quebrar, mostra um aviso com saída em vez de deixar a página em branco.
-    <Sentry.ErrorBoundary fallback={<ErroDeTela />}>
+    <ProtecaoDeErro fallback={<ErroDeTela />}>
     <Suspense fallback={<div role="status" className="grid min-h-[50vh] place-items-center bg-page px-6 text-sm text-ink-2">Carregando página…</div>}>
       <Routes>
       <Route element={<SiteLayout />}>
@@ -182,6 +182,6 @@ export default function App() {
       <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
-    </Sentry.ErrorBoundary>
+    </ProtecaoDeErro>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import * as Sentry from "@sentry/react";
+import { ProtecaoDeErro } from "./ProtecaoDeErro";
 import ErroDeTela from "./ErroDeTela";
 
 function Quebra() {
@@ -11,9 +11,9 @@ describe("ErroDeTela", () => {
   it("aparece no lugar da tela em branco quando uma página quebra", () => {
     const silencio = vi.spyOn(console, "error").mockImplementation(() => {});
     render(
-      <Sentry.ErrorBoundary fallback={<ErroDeTela />}>
+      <ProtecaoDeErro fallback={<ErroDeTela />}>
         <Quebra />
-      </Sentry.ErrorBoundary>,
+      </ProtecaoDeErro>,
     );
     silencio.mockRestore();
 

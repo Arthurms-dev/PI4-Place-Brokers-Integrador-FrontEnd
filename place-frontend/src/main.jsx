@@ -1,15 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import * as Sentry from "@sentry/react";
 import App from "./App";
 import { capturarUtms } from "./lib/utm";
+import { iniciarMonitoramento } from "./lib/monitoramento";
 import "./index.css";
 
-Sentry.init({
-  dsn: import.meta.env.VITE_SENTRY_DSN,
-  environment: import.meta.env.MODE,
-  tracesSampleRate: 0.1,
+// O Sentry chega depois da primeira tela, para não pesar na abertura do site.
+window.addEventListener("load", () => {
+  (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => iniciarMonitoramento());
 });
 
 // Guarda os utm_* da URL de entrada (anúncios, links de campanha) para irem junto com o lead.
