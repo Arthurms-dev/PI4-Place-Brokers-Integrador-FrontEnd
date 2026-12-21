@@ -5,20 +5,20 @@ import { useUsuarioAtual } from "@/hooks/useUsuarioAtual";
 import { ROLE_HOME } from "@/lib/areas";
 import { comContador, useCandidaturasNovas } from "@/hooks/useCandidaturasNovas";
 
+// Menu em grupos (revisão de 21/12/2026): os números juntos no topo, o dia a dia comercial no meio.
 const MENU = [
-  { label: "Início", href: "/admin/painel", icon: "home" },
-  { label: "Indicadores", href: "/admin/dashboard", icon: "dashboard" },
-  { label: "Empreendimentos", href: "/admin/imoveis", icon: "building" },
-  { label: "Leads", href: "/admin/leads", icon: "users" },
-  { label: "Roleta do dia", href: "/admin/roleta", icon: "refresh" },
-  { label: "Clientes", href: "/admin/clientes", icon: "user" },
-  { label: "Agendamentos", href: "/admin/agendamentos", icon: "calendar" },
-  { label: "Vendas", href: "/admin/vendas", icon: "chart" },
-  { label: "Relatórios", href: "/admin/relatorios", icon: "chart" },
-  { label: "Desempenho", href: "/admin/desempenho", icon: "chart" },
-  { label: "Equipe", href: "/admin/equipe", icon: "team" },
-  { label: "Trabalhe conosco", href: "/admin/rh", icon: "userPlus" },
-  { label: "Configurações", href: "/admin/configuracoes", icon: "settings" },
+  { grupo: "Visão geral", label: "Início", href: "/admin/painel", icon: "home" },
+  { grupo: "Visão geral", label: "Indicadores", href: "/admin/dashboard", icon: "dashboard" },
+  { grupo: "Visão geral", label: "Relatórios", href: "/admin/relatorios", icon: "chart" },
+  { grupo: "Comercial", label: "Leads", href: "/admin/leads", icon: "users" },
+  { grupo: "Comercial", label: "Roleta do dia", href: "/admin/roleta", icon: "refresh" },
+  { grupo: "Comercial", label: "Clientes", href: "/admin/clientes", icon: "user" },
+  { grupo: "Comercial", label: "Agendamentos", href: "/admin/agendamentos", icon: "calendar" },
+  { grupo: "Comercial", label: "Vendas", href: "/admin/vendas", icon: "chart" },
+  { grupo: "Cadastros", label: "Empreendimentos", href: "/admin/imoveis", icon: "building" },
+  { grupo: "Cadastros", label: "Equipe", href: "/admin/equipe", icon: "team" },
+  { grupo: "Cadastros", label: "Trabalhe conosco", href: "/admin/rh", icon: "userPlus" },
+  { grupo: "Conta", label: "Configurações", href: "/admin/configuracoes", icon: "settings" },
 ];
 
 export default function AdminLayout() {

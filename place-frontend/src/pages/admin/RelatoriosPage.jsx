@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import DesempenhoPage from "@/pages/DesempenhoPage";
 import { Meter } from "@/components/admin/dashboard/charts";
 import { Vazio } from "@/components/admin/equipe/ui";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -60,7 +62,40 @@ function Barras({ itens, vazio, formato = (n) => n }) {
   );
 }
 
+const ABAS = [["vendas", "Vendas"], ["pessoas", "Corretores e equipes"]];
+
+/** Relatórios e Desempenho numa tela só (revisão de 21/12/2026): aba Vendas e aba Corretores e equipes. */
 export default function RelatoriosPage() {
+  const [params, setParams] = useSearchParams();
+  const aba = params.get("aba") === "pessoas" ? "pessoas" : "vendas";
+  const abas = (
+    <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Relatórios">
+      {ABAS.map(([id, rotulo]) => (
+        <button key={id} type="button" role="tab" aria-selected={aba === id}
+          onClick={() => setParams(id === "vendas" ? {} : { aba: id }, { replace: true })}
+          className={`h-11 shrink-0 rounded-xl border px-4 text-sm transition-colors ${aba === id ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
+          {rotulo}
+        </button>
+      ))}
+    </div>
+  );
+  if (aba === "pessoas") {
+    return (
+      <div className="space-y-5">
+        <div className="animate-fade-up">
+          <p className="pb-eyebrow">Inteligência de negócio</p>
+          <h1 className="text-xl font-semibold">Relatórios</h1>
+          <p className="text-[13px] text-ink-2">Corretores e equipes no ranking por VGV, com o período anterior.</p>
+        </div>
+        {abas}
+        <DesempenhoPage cargo="admin" embutido />
+      </div>
+    );
+  }
+  return <RelatorioVendas abas={abas} />;
+}
+
+function RelatorioVendas({ abas }) {
   usePageTitle("Relatórios");
   const [filtro, setFiltro] = useState({ tipo: "dias", dias: 30 });
   const [dados, setDados] = useState({ vendas: [], leads: [], agenda: [] });
@@ -114,7 +149,6 @@ export default function RelatoriosPage() {
       conversao: leads.length ? (convertidos / leads.length) * 100 : 0,
       comparecimento: realizados + faltas ? (realizados / (realizados + faltas)) * 100 : 0,
       totalLeads: leads.length,
-      porCorretor: agrupar(confirmadas, (v) => v.corretor?.nome ?? "Sem corretor"),
       porEmpreendimento: agrupar(confirmadas, (v) => v.empreendimento?.nome ?? "Sem empreendimento"),
       funil: conta(leads, "status", FUNIL),
       agenda: conta(agenda, "status", AGENDA),
@@ -154,6 +188,8 @@ export default function RelatoriosPage() {
         </div>
       </div>
 
+      {abas}
+
       {falhas.length > 0 && <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">Não foi possível carregar: {falhas.join(", ")}. Os números dessas partes aparecem zerados.</p>}
 
       {carregando ? (
@@ -170,10 +206,7 @@ export default function RelatoriosPage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Bloco titulo="Ranking de corretores (VGV confirmado)" atraso={120}>
-              {r.porCorretor.length ? <Barras itens={r.porCorretor} formato={(n) => brl(n)} /> : <Vazio>Nenhuma venda confirmada no período.</Vazio>}
-            </Bloco>
-            <Bloco titulo="VGV por empreendimento" atraso={180}>
+            <Bloco titulo="VGV por empreendimento" atraso={120} className="lg:col-span-2">
               {r.porEmpreendimento.length ? <Barras itens={r.porEmpreendimento} formato={(n) => brl(n)} /> : <Vazio>Nenhuma venda confirmada no período.</Vazio>}
             </Bloco>
             <Bloco titulo={`Funil de leads (${r.totalLeads})`} atraso={240}>

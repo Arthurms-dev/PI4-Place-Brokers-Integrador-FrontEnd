@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
@@ -49,16 +50,19 @@ export function Sidebar({
         </div>
 
         <nav aria-label="Menu principal" className="flex flex-col gap-1 px-3 pt-6">
-          <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-[0.19em] text-ink-3">Navegação</p>
-          {items.map((item) => {
+          {!items[0]?.grupo && <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-[0.19em] text-ink-3">Navegação</p>}
+          {items.map((item, i) => {
+            // `grupo`: título de seção no menu, mostrado quando o grupo muda (ex.: Comercial, Cadastros).
+            const titulo = item.grupo && item.grupo !== items[i - 1]?.grupo ? item.grupo : null;
             // `match`: outras rotas que fazem parte da mesma entrada (ex.: mapa e books dentro de Empreendimentos).
             const caminhos = [item.href, ...(item.match ?? [])];
             const active = item.end
               ? pathname === item.href
               : caminhos.some((h) => pathname === h || pathname.startsWith(`${h}/`));
             return (
+              <Fragment key={item.href}>
+              {titulo && <p className={cn("px-4 pb-1.5 text-xs font-semibold uppercase tracking-[0.19em] text-ink-3", i > 0 && "pt-4")}>{titulo}</p>}
               <Link
-                key={item.href}
                 to={item.href}
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
@@ -81,6 +85,7 @@ export function Sidebar({
                 )}
                 {active && <span className={cn("size-1.5 rounded-full bg-gold", item.badge > 0 ? "ml-1.5" : "ml-auto")} aria-hidden="true" />}
               </Link>
+              </Fragment>
             );
           })}
         </nav>

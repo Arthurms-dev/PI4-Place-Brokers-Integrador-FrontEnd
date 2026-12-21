@@ -117,9 +117,10 @@ function Ranking({ titulo, itens, subtitulo, vazio }) {
   );
 }
 
-export default function DesempenhoPage({ cargo, carregar = getPainelDesempenho }) {
+/** @param {{ cargo: string, embutido?: boolean }} props embutido: aba "Corretores e equipes" de Relatórios (o título é o de Relatórios). */
+export default function DesempenhoPage({ cargo, embutido = false, carregar = getPainelDesempenho }) {
   const textos = TEXTOS[cargo] ?? TEXTOS.admin;
-  usePageTitle(textos.titulo);
+  usePageTitle(embutido ? "Relatórios" : textos.titulo);
   const [filtro, setFiltro] = useState({ tipo: "dias", dias: 30 });
   const [equipeId, setEquipeId] = useState("");
   const [opcoesEquipe, setOpcoesEquipe] = useState([]);
@@ -148,12 +149,14 @@ export default function DesempenhoPage({ cargo, carregar = getPainelDesempenho }
 
   return (
     <div className="space-y-5">
-      <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="pb-eyebrow">Indicadores por pessoa</p>
-          <h1 className="text-xl font-semibold">{textos.titulo}</h1>
-          <p className="text-[13px] text-ink-2">{textos.descricao}</p>
-        </div>
+      <div className={`animate-fade-up flex flex-wrap items-end gap-3 ${embutido ? "justify-end" : "justify-between"}`}>
+        {!embutido && (
+          <div>
+            <p className="pb-eyebrow">Indicadores por pessoa</p>
+            <h1 className="text-xl font-semibold">{textos.titulo}</h1>
+            <p className="text-[13px] text-ink-2">{textos.descricao}</p>
+          </div>
+        )}
         <div className="flex flex-wrap items-start gap-2">
           {opcoesEquipe.length > 1 && (
             <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-card-2 px-3 text-xs text-ink-2">

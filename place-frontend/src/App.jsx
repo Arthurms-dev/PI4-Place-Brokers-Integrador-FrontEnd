@@ -168,7 +168,7 @@ export default function App() {
         <Route path="clientes" element={<ClientesPage />} />
         <Route path="agendamentos" element={<AgendamentosPage />} />
         <Route path="vendas" element={<VendasPage />} />
-        <Route path="desempenho" element={<DesempenhoPage cargo="admin" />} />
+        <Route path="desempenho" element={<Navigate to="/admin/relatorios?aba=pessoas" replace />} />
         <Route path="relatorios" element={<RelatoriosPage />} />
         <Route path="equipe" element={<EquipePage />} />
         <Route path="rh" element={<RhPage comAbas />} />
