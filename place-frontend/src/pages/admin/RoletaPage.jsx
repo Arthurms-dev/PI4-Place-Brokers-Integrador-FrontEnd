@@ -44,8 +44,10 @@ const listaDe = (c) => (!c.apto ? "fora" : c.reserva ? "reserva" : "principal");
 
 function LinhaChegada({ c, ocupado, onApto, onRemover }) {
   const [confirmar, setConfirmar] = useState(false);
+  // Chegou depois das 10h: quem libera é o gerente ou o diretor (a API também barra).
+  const semPermissao = c.depoisDas10 && !c.apto && !c.podeLiberar;
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-line-soft bg-card-2 px-3 py-2.5">
+    <li className={cn("flex items-center gap-3 rounded-xl border border-line-soft bg-card-2 px-3 py-2.5", semPermissao && "flex-wrap gap-y-1.5")}>
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold", c.apto ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-3")}>
         {c.ordem}
       </span>
@@ -59,10 +61,10 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
       </span>
       <button
         type="button"
-        disabled={ocupado}
+        disabled={ocupado || semPermissao}
         onClick={() => onApto(!c.apto)}
         aria-pressed={c.apto}
-        title={c.apto ? "Tirar da roleta de hoje" : "Colocar na roleta de hoje"}
+        title={semPermissao ? `Quem libera: ${c.quemLibera}` : c.apto ? "Tirar da roleta de hoje" : "Colocar na roleta de hoje"}
         className={cn(
           "h-11 shrink-0 rounded-full border px-3.5 text-[13px] font-medium disabled:opacity-50",
           c.apto ? "border-ok/50 bg-ok/10 text-ok" : "border-line text-ink-3",
@@ -81,6 +83,7 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
           <Icon name="x" className="size-4" />
         </button>
       )}
+      {semPermissao && <small className="basis-full text-[12px] text-amber-300">Quem libera: {c.quemLibera}</small>}
     </li>
   );
 }
@@ -198,7 +201,7 @@ export default function RoletaPage() {
 
       <div className="order-2 grid gap-5 lg:order-none lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <Card className="order-2 lg:order-none">
-          <CardHeader title="Lista de chegada" description="Até 09h05: lista principal. Das 09h05 às 10h: reserva, que recebe quando todos da principal tiverem 2 leads. Depois das 10h, só recebe quem for marcado como Apto." />
+          <CardHeader title="Lista de chegada" description="Até 09h05: lista principal. Das 09h05 às 10h: reserva, que recebe quando todos da principal com foco no empreendimento tiverem 2 leads. Depois das 10h, só recebe quem o gerente ou o diretor liberar." />
           {painel.chegadas.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line p-6 text-center text-[13px] text-ink-2">Ninguém marcado ainda.</p>
           ) : (
@@ -219,7 +222,7 @@ export default function RoletaPage() {
         <Card className="order-1 lg:order-none">
           <CardHeader
             title="Marcar chegada"
-            description={situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : painel.horario.reservaAberta ? "Já passou das 09h05: quem chegar até as 10h entra na reserva." : "Já passou das 10h: quem chegar agora entra na lista, mas só recebe leads se for marcado como Apto."}
+            description={situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : painel.horario.reservaAberta ? "Já passou das 09h05: quem chegar até as 10h entra na reserva." : "Já passou das 10h: quem chegar agora entra na lista, mas só recebe leads se o gerente ou o diretor liberar."}
           />
           <label className="relative mb-3 block">
             <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -239,7 +242,7 @@ export default function RoletaPage() {
                     )}
                   </span>
                   <button type="button" disabled={ocupado}
-                    onClick={() => executar(() => marcarChegada(c.id), (r) => `${c.nome}: nº ${r.ordem}${!r.apto ? " (depois das 10h, não recebe hoje)" : r.reserva ? " (reserva)" : ""}.`)}
+                    onClick={() => executar(() => marcarChegada(c.id), (r) => `${c.nome}: nº ${r.ordem}${!r.apto ? " (depois das 10h: só recebe se o gerente ou o diretor liberar)" : r.reserva ? " (reserva)" : ""}.`)}
                     className="h-11 shrink-0 rounded-full border border-gold/50 px-4 text-[13px] font-medium text-gold hover:bg-gold/10 disabled:opacity-50">
                     {situacao === "chegada" ? "Chegou" : painel.horario.reservaAberta ? "Chegou (reserva)" : "Chegou (após 10h)"}
                   </button>
@@ -275,7 +278,7 @@ export default function RoletaPage() {
 
       <p className="order-5 text-[12px] text-ink-3 lg:order-none">
         Os leads vão para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.
-        A reserva entra quando todos da lista principal tiverem recebido 2 leads no dia.
+        A reserva recebe os leads de um empreendimento quando todos da lista principal com foco nele tiverem recebido 2 leads no dia, ou quando nenhum tiver esse foco.
         Os focos são definidos pelos gerentes{ehAdmin ? <> em <Link to="/admin/focos" className="inline-flex min-h-11 items-center text-gold hover:underline">Focos dos corretores</Link></> : null}.
       </p>
     </div>

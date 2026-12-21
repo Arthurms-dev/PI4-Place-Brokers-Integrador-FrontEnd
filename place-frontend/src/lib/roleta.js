@@ -43,7 +43,9 @@ export function situacaoDoCorretor(minha) {
     return {
       tom: "neutro",
       titulo: `Chegou às ${horaRecife(chegada.chegouEm)}, depois do fechamento da lista`,
-      detalhe: "Hoje você não recebe leads da roleta. Leads que já são seus continuam com você.",
+      detalhe: horaRecife(chegada.chegouEm) >= "10:00"
+        ? "Para receber leads hoje, peça a liberação ao seu gerente ou diretor. Leads que já são seus continuam com você."
+        : "Hoje você não recebe leads da roleta. Leads que já são seus continuam com você.",
     };
   }
 
@@ -52,7 +54,7 @@ export function situacaoDoCorretor(minha) {
     return {
       tom: "ok",
       titulo: `Roleta de hoje: você está na reserva (nº ${chegada.ordem})`,
-      detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. Você começa a receber quando todos da lista principal tiverem recebido 2 leads.`,
+      detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. Você recebe os leads dos seus focos quando todos da lista principal com o mesmo foco tiverem recebido 2.`,
     };
   }
   return {
@@ -70,7 +72,7 @@ export function motivoAguardando(painel) {
   if (painel.horario?.situacao === "fechada") return painel.horario.mensagem;
   if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a lista fechar (às 09h05 ou no botão).";
   if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h05). Atribua manualmente em Leads.";
-  return "Sem corretor apto com foco no empreendimento (ou só a reserva tem foco e ainda não foi liberada, ou o lead está sem empreendimento). Atribua manualmente em Leads.";
+  return "Sem corretor apto com foco no empreendimento (ou o lead está sem empreendimento). Atribua manualmente em Leads.";
 }
 
 /** Quando o lead entrou na roleta (o devolvido entra de novo); a API antiga só manda criadoEm. */

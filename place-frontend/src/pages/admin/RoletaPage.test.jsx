@@ -11,7 +11,8 @@ const painel = {
   chegadas: [
     { corretorId: "c1", nome: "Ana Reis", ordem: 1, chegouEm: `${hoje}T11:30:00Z`, apto: true, reserva: false, recebidos: 2 },
     { corretorId: "c2", nome: "Bruno Lima", ordem: 2, chegouEm: `${hoje}T12:20:00Z`, apto: true, reserva: true, recebidos: 0 },
-    { corretorId: "c3", nome: "Carla Melo", ordem: 3, chegouEm: `${hoje}T13:10:00Z`, apto: false, reserva: true, recebidos: 0 },
+    { corretorId: "c3", nome: "Carla Melo", ordem: 3, chegouEm: `${hoje}T13:10:00Z`, apto: false, reserva: true, recebidos: 0, depoisDas10: true, podeLiberar: false, quemLibera: "o gerente Rui Paz" },
+    { corretorId: "c5", nome: "Eva Sá", ordem: 4, chegouEm: `${hoje}T11:40:00Z`, apto: false, reserva: false, recebidos: 0 },
   ],
   faltam: [{ id: "c4", nome: "Diego Alves" }],
   aguardando: [],
@@ -43,6 +44,16 @@ describe("Roleta do dia: lista de reserva até as 10h", () => {
     expect(within(ana).getByText("Principal")).toBeInTheDocument();
     expect(within(bruno).getByText("Reserva")).toBeInTheDocument();
     expect(within(carla).getByText("Fora da lista")).toBeInTheDocument();
+  });
+
+  it("quem chegou depois das 10h: a recepção vê quem libera e não consegue liberar", async () => {
+    abrir();
+    const lista = (await screen.findByRole("heading", { name: "Lista de chegada" })).closest("article");
+    const [, , carla, eva] = within(lista).getAllByRole("listitem");
+    expect(within(carla).getByText("Quem libera: o gerente Rui Paz")).toBeInTheDocument();
+    expect(within(carla).getByRole("button", { name: "Não apto" })).toBeDisabled();
+    // Chegou cedo e foi tirada: a recepção põe de volta.
+    expect(within(eva).getByRole("button", { name: "Não apto" })).toBeEnabled();
   });
 
   it("das 09h05 às 10h a recepção marca a chegada na reserva", async () => {

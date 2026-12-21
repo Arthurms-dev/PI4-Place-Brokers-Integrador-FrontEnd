@@ -8,6 +8,9 @@ export const removerChegada = (corretorId) => api.delete(`/roleta/chegada/${enco
 export const iniciarRoleta = () => api.post("/roleta/iniciar", {});
 export const distribuirAgora = () => api.post("/roleta/distribuir", {});
 
+// Gerente e diretor: liberam quem chegou depois das 10h (com definirApto)
+export const listarAtrasados = () => api.get("/roleta/atrasados").then((r) => r.atrasados);
+
 // Corretor
 export const minhaRoleta = () => api.get("/roleta/minha");
 

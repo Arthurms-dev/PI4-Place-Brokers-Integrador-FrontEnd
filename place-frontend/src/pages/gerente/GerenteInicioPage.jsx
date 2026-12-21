@@ -5,6 +5,7 @@ import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
 import { AtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
+import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
 import { brl } from "@/lib/format";
 
 const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -75,6 +76,7 @@ export default function GerenteInicioPage() {
         <Vazio>Você ainda não tem uma equipe. Peça ao admin para atribuir você como gerente de uma equipe em Equipe → Equipes da Place.</Vazio>
       ) : (
         <>
+          <LiberarAtrasados />
           <AtendimentoEquipe membros={membros} />
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
