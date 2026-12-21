@@ -30,6 +30,12 @@ function abrir(Pagina) {
 describe("Meus produtos", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("construtora com nome terminado em ponto não ganha ponto duplo", async () => {
+    getProdutos.mockResolvedValue({ construtora: { nome: "Vi." }, produtos: [produto()] });
+    abrir(MeusProdutosPage);
+    expect(await screen.findByText(/^Produtos da Vi\. Marque/)).toBeInTheDocument();
+  });
+
   it("marcar como esgotado pede confirmação e explica o efeito", async () => {
     getProdutos.mockResolvedValue({ construtora: { nome: "VL" }, produtos: [produto()] });
     atualizarProduto.mockResolvedValue(produto({ disponivel: false }));
