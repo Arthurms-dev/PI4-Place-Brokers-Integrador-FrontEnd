@@ -7,6 +7,7 @@ import { formatPhone } from "@/lib/contact";
 import { formatDateTime } from "@/lib/format";
 import { formatLocation, needsAttention } from "@/lib/leads";
 import { LeadStatusBadge } from "./LeadStatusBadge";
+import { SEGMENTOS } from "@/lib/precoCatalogo";
 
 const PAGE_SIZE = 10;
 const HEAD = "border-b border-line px-3 py-3.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink-3";
@@ -36,7 +37,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                 </span>
                 <LeadStatusBadge status={lead.status} />
               </span>
-              <span className="truncate">{lead.empreendimento?.nome ?? "Sem empreendimento"} · {formatDateTime(lead.criadoEm)}</span>
+              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"} · {formatDateTime(lead.criadoEm)}</span>
               <span className="truncate text-xs text-ink-3">
                 {formatPhone(lead.telefone) || "Sem telefone"} · {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
               </span>
@@ -92,7 +93,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                       <div className="truncate text-xs text-ink-3">{formatLocation(lead.empreendimento)}</div>
                     </>
                   ) : (
-                    "—"
+                    SEGMENTOS[lead.segmento] ?? "—"
                   )}
                 </td>
                 <td className="max-w-40 truncate px-3">

@@ -9,6 +9,7 @@ import { LEAD_STATUSES, formatLocation } from "@/lib/leads";
 import { LeadStatusBadge } from "./LeadStatusBadge";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
+import { SEGMENTOS } from "@/lib/precoCatalogo";
 
 const selectClass =
   "h-11 w-full rounded-lg border border-line bg-card-2 px-3 text-xs text-ink outline-none scheme-dark focus:border-gold";
@@ -120,7 +121,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
               </div>
             </div>
           ) : (
-            <p className="text-xs text-ink-3">Nenhum empreendimento associado.</p>
+            <p className="text-xs text-ink-3">{SEGMENTOS[lead.segmento] ? `${SEGMENTOS[lead.segmento]} (ainda não escolheu o empreendimento)` : "Nenhum empreendimento associado."}</p>
           )}
           <p className="mt-2 text-xs text-ink-3">
             Recebido em {formatDateTime(lead.criadoEm)} · origem: {lead.origem}

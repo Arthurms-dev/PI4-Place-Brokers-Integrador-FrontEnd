@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import { LEAD_STATUSES, formatLocation, needsAttention } from "@/lib/leads";
+import { SEGMENTOS } from "@/lib/precoCatalogo";
 
 export function LeadsKanban({ leads, onSelect, onStatusChange }) {
   const [draggingId, setDraggingId] = useState(null);
@@ -77,6 +78,7 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
                     <span className="text-[13px] font-medium">{lead.nome}</span>
                     {needsAttention(lead) && <span title="Novo e sem corretor" className="mt-1 size-1.5 shrink-0 rounded-full bg-gold" />}
                   </div>
+                  {!lead.empreendimento && lead.segmento && <div className="mt-1.5 truncate text-xs text-ink-2">{SEGMENTOS[lead.segmento]}</div>}
                   {lead.empreendimento && (
                     <>
                       <div className="mt-1.5 truncate text-xs text-ink-2">{lead.empreendimento.nome}</div>

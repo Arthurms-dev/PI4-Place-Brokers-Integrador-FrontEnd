@@ -96,3 +96,13 @@ describe("converter em cliente pede confirmação", () => {
     expect(screen.queryByRole("button", { name: "Converter em cliente" })).not.toBeInTheDocument();
   });
 });
+
+describe("lead sem empreendimento", () => {
+  it("mostra o segmento que o cliente procura na lista e nos detalhes", async () => {
+    getLeads.mockResolvedValue([{ ...lead, segmento: "mcmv" }]);
+    await abrirLead();
+    expect(screen.getByRole("cell", { name: "Minha Casa Minha Vida" })).toBeInTheDocument();
+    expect(screen.getByText(/^Minha Casa Minha Vida · /)).toBeInTheDocument();
+    expect(screen.getByText("Minha Casa Minha Vida (ainda não escolheu o empreendimento)")).toBeInTheDocument();
+  });
+});
