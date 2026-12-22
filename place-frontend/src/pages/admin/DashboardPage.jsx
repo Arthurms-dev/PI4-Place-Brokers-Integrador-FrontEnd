@@ -14,6 +14,7 @@ import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { getDiretoria } from "@/services/diretor";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
+import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 
 const DashMapa = lazy(() => import("@/components/admin/dashboard/DashMapa"));
 
@@ -63,7 +64,8 @@ function Esqueleto() {
 
 export default function DashboardPage() {
   // Diretor: a API já devolve só a diretoria dele e sem os leads de clientes.
-  const ehDiretor = useOutletContext()?.user?.cargo === "diretor";
+  const user = useOutletContext()?.user;
+  const ehDiretor = user?.cargo === "diretor";
   usePageTitle("Indicadores");
   // 90 dias por padrão: no ambiente de teste, 30 dias compara o histórico de demonstração com o uso real e mostra tudo caindo.
   const [filtro, setFiltro] = useState({ tipo: "dias", dias: 90 });
@@ -126,6 +128,11 @@ export default function DashboardPage() {
         <p role="status" className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">
           Sua conta ainda não está ligada a uma diretoria, por isso o VGV aparece zerado. Peça ao admin para escolher a diretoria em Equipe › Acessos internos.
         </p>
+      )}
+
+      {ehDiretor && (
+        <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos da diretoria no celular"
+          texto="O celular toca quando um lead ficar com você para distribuir, mesmo com o site fechado." />
       )}
 
       {ehDiretor && <LiberarAtrasados />}

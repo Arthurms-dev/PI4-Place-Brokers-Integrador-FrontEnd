@@ -5,6 +5,7 @@ import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
 import { AtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
+import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
 import { brl } from "@/lib/format";
@@ -72,6 +73,9 @@ export default function GerenteInicioPage() {
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
+
+      <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos da equipe no celular"
+        texto="Lead que não foi aceito a tempo, lead para você distribuir e cliente para aprovar, mesmo com o site fechado." />
 
       {!equipes.length ? (
         <Vazio>Você ainda não tem uma equipe. Peça ao admin para atribuir você como gerente de uma equipe em Equipe → Equipes da Place.</Vazio>

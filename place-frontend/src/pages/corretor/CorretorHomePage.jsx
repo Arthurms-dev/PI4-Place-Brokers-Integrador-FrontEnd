@@ -278,7 +278,7 @@ export default function CorretorHomePage() {
 
       <LeadsEsperando leads={leads.data ?? []} />
 
-      <AvisoNotificacoes />
+      <AvisoNotificacoes usuarioId={user.id} />
 
       <RoletaDeHoje minha={roleta.data} />
 
