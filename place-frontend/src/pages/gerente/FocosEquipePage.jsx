@@ -87,6 +87,7 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px]">{e.nome}</span>
                     {(e.bairro || e.cidade) && <small className="block truncate text-xs text-ink-3">{[e.bairro, e.cidade].filter(Boolean).join(", ")}</small>}
+                    {e.diretoria && <small className="block truncate text-xs text-amber-300">Leads da roleta só para: {e.diretoria}</small>}
                   </span>
                 </label>
               ))}
@@ -144,7 +145,7 @@ export default function FocosEquipePage() {
         <h1 className="text-xl font-semibold">Focos da equipe</h1>
         <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
           Marque em quais empreendimentos cada corretor recebe leads. Lead de um empreendimento vai só para quem tem foco nele;
-          se ninguém apto tem foco, o lead fica com o administrador para atribuir.
+          se ninguém apto tem foco, o lead fica com o administrador para atribuir, ou com o diretor quando é só da diretoria dele.
         </p>
         {semFoco > 0 && (
           <p role="status" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-300">

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { CAMPO, Campo, Folha } from "@/components/admin/equipe/ui";
+import { listarDiretorias } from "@/services/admin/equipe";
 import { criarConstrutora } from "@/services/construtoras";
 import { atualizarEmpreendimento, criarEmpreendimento } from "@/services/empreendimentos";
 import TipologiasForm from "./TipologiasForm";
@@ -109,6 +110,7 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
     areaMin: emp?.area_min ?? "", areaMax: emp?.area_max ?? "",
     precoMin: emp?.preco_min ?? "", precoMax: emp?.preco_max ?? "",
     segmento: emp?.segmento ?? "",
+    diretoriaId: emp?.diretoria_id ?? "",
     parcelaMin: emp?.parcela_min != null ? String(Number(emp.parcela_min)) : "",
     previsaoEntrega: emp?.previsao_entrega ? String(emp.previsao_entrega).slice(0, 7) : "",
     lazer: (emp?.lazer ?? []).join(", "),
@@ -124,6 +126,12 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
     registroData: emp?.registro_data ? String(emp.registro_data).slice(0, 10) : "",
     andamentoFonteUrl: emp?.andamento_fonte_url ?? "",
   }));
+  // A API só manda diretoria_id para o admin; o cargo cadastro não vê nem muda.
+  const ehAdmin = emp?.diretoria_id !== undefined;
+  const [diretorias, setDiretorias] = useState([]);
+  useEffect(() => {
+    if (ehAdmin) listarDiretorias().then(setDiretorias).catch(() => {});
+  }, [ehAdmin]);
   // Andamento da obra: uma linha por módulo/torre, como a construtora publica.
   const [modulos, setModulos] = useState(() =>
     (Array.isArray(emp?.andamento_obra) ? emp.andamento_obra : []).map((m) => ({ modulo: m.modulo ?? "", percentual: m.percentual != null ? String(m.percentual) : "" }))
@@ -282,6 +290,7 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
         disponivel: f.disponivel,
         // O destaque só é aceito na edição (o cadastro novo entra sem destaque).
         ...(emp ? { destaque: f.destaque } : {}),
+        ...(emp && f.diretoriaId !== (emp.diretoria_id ?? "") ? { diretoriaId: f.diretoriaId || null } : {}),
       };
       const salvo = emp ? await atualizarEmpreendimento(emp.id, base) : await criarEmpreendimento({ ...base, ...arquivos });
       onSalvo(salvo, !emp);
@@ -392,6 +401,14 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
               <input type="month" value={f.previsaoEntrega} onChange={set("previsaoEntrega")} disabled={f.status === "pronto"} className={`${CAMPO} ${borda(erros, "previsaoEntrega")} disabled:opacity-50`} />
             </Campo>
           </div>
+          {ehAdmin && (
+            <Campo rotulo="Diretoria que recebe os leads da roleta" erro={erros.diretoriaId}>
+              <select value={f.diretoriaId} onChange={set("diretoriaId")} className={`${CAMPO} ${borda(erros, "diretoriaId")}`}>
+                <option value="">Todas</option>
+                {diretorias.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
+              </select>
+            </Campo>
+          )}
           {avisoDeSegmento(f) && (
             <p role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-5 text-amber-700 dark:text-amber-300">
               {avisoDeSegmento(f)}

@@ -45,4 +45,13 @@ describe("lead que ficou com o gerente", () => {
     expect(screen.getByText("Davi Melo")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Reatribuir Davi Melo" })).not.toBeInTheDocument();
   });
+
+  it("para o diretor, o aviso fala da diretoria", () => {
+    render(
+      <LeadsDoTime membros={membros} leads={[comGerente]} carregando={false} erro="" atualizarLead={vi.fn()}
+        reatribuir={vi.fn()} escopo="diretoria" titulo="Leads" descricao={() => ""} />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("1 lead está com você para distribuir: nenhum corretor da diretoria com foco");
+    expect(screen.getByRole("combobox", { name: "Reatribuir Carla Souza" })).toBeInTheDocument();
+  });
 });

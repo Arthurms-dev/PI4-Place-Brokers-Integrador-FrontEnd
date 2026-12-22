@@ -6,6 +6,7 @@ vi.mock("@/services/empreendimentos", () => ({
   atualizarEmpreendimento: vi.fn(async (id, dados) => ({ id, ...dados })),
   criarEmpreendimento: vi.fn(),
 }));
+vi.mock("@/services/admin/equipe", () => ({ listarDiretorias: vi.fn(async () => [{ id: "d1", nome: "Diretoria A" }]) }));
 vi.mock("./TipologiasForm", () => ({ default: () => null }));
 vi.mock("./DocumentosComerciaisForm", () => ({ default: () => null }));
 vi.mock("./ImagensEmpreendimentoForm", () => ({ default: () => null }));
@@ -63,5 +64,25 @@ describe("EmpreendimentoForm — andamento da obra", () => {
     expect(atualizarEmpreendimento.mock.calls[0][1].fatosMercado).toEqual([
       { texto: "Porto de Galinhas recebeu mais turistas em 2025.", fonte: "Governo de PE", url: "https://www.pe.gov.br/noticia", mes: "2026-02" },
     ]);
+  });
+});
+
+describe("EmpreendimentoForm — diretoria que recebe os leads", () => {
+  it("o admin escolhe; quem não recebe o campo da API não vê nem envia", async () => {
+    atualizarEmpreendimento.mockClear();
+    const user = userEvent.setup();
+    const { unmount } = render(<EmpreendimentoForm empreendimento={{ ...EMP, diretoria_id: null }} construtoras={[]} onClose={() => {}} onSalvo={() => {}} />);
+    await screen.findByRole("option", { name: "Diretoria A" });
+    await user.selectOptions(screen.getByLabelText("Diretoria que recebe os leads da roleta"), "d1");
+    await user.click(screen.getByRole("button", { name: /Salvar/ }));
+    await waitFor(() => expect(atualizarEmpreendimento).toHaveBeenCalled());
+    expect(atualizarEmpreendimento.mock.calls[0][1]).toMatchObject({ diretoriaId: "d1" });
+    unmount();
+
+    render(<EmpreendimentoForm empreendimento={EMP} construtoras={[]} onClose={() => {}} onSalvo={() => {}} />);
+    expect(screen.queryByLabelText("Diretoria que recebe os leads da roleta")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Salvar/ }));
+    await waitFor(() => expect(atualizarEmpreendimento).toHaveBeenCalledTimes(2));
+    expect(atualizarEmpreendimento.mock.calls[1][1]).not.toHaveProperty("diretoriaId");
   });
 });

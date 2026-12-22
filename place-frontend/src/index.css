@@ -215,6 +215,7 @@ select:-webkit-autofill {
   .pb-workspace :is(h1, h2) { text-wrap: balance; }
 }
 @media print {
+  html, body { background: white !important; }
   body::before, body::after, .pb-workspace aside, .pb-workspace header,
   .pb-workspace footer, .pb-skip-link { display: none !important; }
   .pb-workspace, .pb-workspace main { display: block !important; background: white !important; color: #08152b !important; }

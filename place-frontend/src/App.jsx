@@ -50,6 +50,7 @@ const ViabilizadorInicioPage = lazy(() => import("@/pages/viabilizador/Viabiliza
 const MeusProdutosPage = lazy(() => import("@/pages/viabilizador/MeusProdutosPage"));
 const ViabilizadorBooksPage = lazy(() => import("@/pages/viabilizador/ViabilizadorBooksPage"));
 const OportunidadesPage = lazy(() => import("@/pages/viabilizador/OportunidadesPage"));
+const BasesPage = lazy(() => import("@/pages/BasesPage"));
 const MinhaDiretoriaPage = lazy(() => import("@/pages/diretor/MinhaDiretoriaPage"));
 const DiretorLeadsPage = lazy(() => import("@/pages/diretor/DiretorLeadsPage"));
 
@@ -108,6 +109,7 @@ export default function App() {
         <Route path="leads" element={<GerenteLeadsPage />} />
         <Route path="agendamentos" element={<GerenteAgendaPage />} />
         <Route path="focos" element={<FocosEquipePage />} />
+        <Route path="bases" element={<BasesPage />} />
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
         <Route path="desempenho" element={<DesempenhoPage cargo="gerente" />} />
@@ -147,6 +149,7 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="diretoria" element={<MinhaDiretoriaPage />} />
         <Route path="leads" element={<DiretorLeadsPage />} />
+        <Route path="bases" element={<BasesPage />} />
         <Route path="painel" element={<PainelLeadsPage />} />
         <Route path="vendas" element={<VendasPage />} />
         <Route path="desempenho" element={<DesempenhoPage cargo="diretor" />} />

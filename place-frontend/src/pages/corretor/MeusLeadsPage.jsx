@@ -12,6 +12,7 @@ import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
+import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 
 const STATUS = {
   novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
@@ -319,6 +320,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                     </div>
                     <Badge status={l.status} />
                   </div>
+                  {l.saidaMotivo && <p className="text-[13px] text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[l.saidaMotivo].toLowerCase()}.</p>}
                   {l.vaiAoPainelEm && (
                     <p className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2.5 text-[13px] leading-snug text-ink">
                       <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
@@ -356,7 +358,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                       {l.email && <p className="truncate text-[13px] text-ink-3">{l.email}</p>}
                       {l.status === "convertido" ? (
                         <p className="text-[13px] text-ink-3">Convertido em cliente</p>
-                      ) : (
+                      ) : l.saidaMotivo ? null : (
                         <label className="flex items-center gap-2 text-[13px] text-ink-2">
                           Status
                           <select value={l.status} disabled={salvando === l.id} onChange={(e) => mudarStatus(l.id, e.target.value)} aria-label={`Status de ${l.nome}`}

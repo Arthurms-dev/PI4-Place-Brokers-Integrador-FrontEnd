@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { getAtividadesLead, reatribuirLead } from "@/services/gerente";
+import { getAtividadesLead, marcarSaidaLead, reatribuirLead } from "@/services/gerente";
 import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
 import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
 import { Icon } from "@/components/ui/Icon";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
+import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { MensagemLead } from "@/components/leads/MensagemLead";
 import { useDadosEquipe } from "./useDadosEquipe";
@@ -60,6 +61,39 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
   );
 }
 
+function MarcarSaida({ lead, marcar, onFeito, onErro }) {
+  const [motivo, setMotivo] = useState("");
+  const [salvando, setSalvando] = useState(false);
+
+  async function confirmar() {
+    setSalvando(true);
+    try {
+      onFeito(await marcar(lead.id, motivo));
+    } catch (e) {
+      onErro(e.message);
+      setSalvando(false);
+    }
+  }
+
+  if (lead.saidaMotivo || lead.status === "convertido") return null;
+  return motivo ? (
+    <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
+      <p className="text-[13px] text-ink-2">
+        Marcar a saída de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : ""}.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setMotivo("")} className="h-11 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
+        <button type="button" disabled={salvando} onClick={confirmar} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] disabled:opacity-60">{salvando ? "Marcando..." : "Marcar saída"}</button>
+      </div>
+    </div>
+  ) : (
+    <select value="" onChange={(e) => setMotivo(e.target.value)} aria-label={`Saída de ${lead.nome}`} className="h-11 w-full rounded-xl border border-line bg-card-2 px-3 text-sm text-ink-2 outline-none focus:border-gold">
+      <option value="">Marcar saída do lead…</option>
+      {Object.entries(MOTIVOS_SAIDA).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+    </select>
+  );
+}
+
 export default function GerenteLeadsPage() {
   usePageTitle("Leads da equipe");
   const dados = useDadosEquipe();
@@ -68,13 +102,14 @@ export default function GerenteLeadsPage() {
       {...dados}
       titulo="Leads da equipe"
       historico={getAtividadesLead}
+      marcarSaida={marcarSaidaLead}
       descricao={(n) => `${n} ${n === 1 ? "lead" : "leads"} com os seus corretores. Você pode passar um lead de um corretor para outro da equipe; os que chegam do site são distribuídos pelo admin.`}
     />
   );
 }
 
 /** Lista de leads de um time (equipe do gerente ou diretoria do diretor), com contato e repasse. */
-export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, titulo, descricao, reatribuir, escopo = "equipe", historico }) {
+export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, titulo, descricao, reatribuir, escopo = "equipe", historico, marcarSaida }) {
   const [aviso, setAviso] = useState("");
   const [falha, setFalha] = useState("");
   const [busca, setBusca] = useState("");
@@ -85,7 +120,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
     const q = busca.trim().toLowerCase();
     return leads
       .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!status || l.status === status) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
-      // Lead que ficou com o gerente (corretor desativado, ninguém da equipe com foco) vem primeiro.
+      // Lead que ficou com o gerente ou com o diretor para distribuir vem primeiro.
       .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || new Date(b.criadoEm) - new Date(a.criadoEm));
   }, [leads, busca, corretorId, status]);
   const comVoce = leads.filter((l) => l.comGerente).length;
@@ -102,7 +137,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
       {aviso && <p role="status" className="animate-fade-in rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{aviso}</p>}
       {comVoce > 0 && (
         <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-300">
-          {comVoce === 1 ? "1 lead está" : `${comVoce} leads estão`} com você para distribuir: o corretor foi desativado e ninguém da equipe tem foco no empreendimento.
+          {comVoce === 1 ? "1 lead está" : `${comVoce} leads estão`} com você para distribuir: {escopo === "diretoria" ? "nenhum corretor da diretoria com foco no empreendimento estava na roleta" : "o corretor foi desativado e ninguém da equipe tem foco no empreendimento"}.
         </p>
       )}
       {!carregando && leads.length > 0 && semParaQuemPassar && (
@@ -154,10 +189,12 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                 {l.comGerente ? (
                   <p className="text-[12px] font-medium text-amber-300">Com você para distribuir</p>
                 ) : (
-                  <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome}</span></p>
+                  <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome ?? "nenhum"}</span></p>
                 )}
+                {l.saidaMotivo && <p className="text-[12px] text-ink-3">Saída: <span className="text-ink-2">{MOTIVOS_SAIDA[l.saidaMotivo]}</span></p>}
                 {historico && <LeadAtividadesToggle leadId={l.id} listar={historico} somenteLeitura />}
                 <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} escopo={escopo} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); }} />
+                {marcarSaida && <MarcarSaida lead={l} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
               </li>
             );
           })}
