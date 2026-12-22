@@ -26,6 +26,16 @@ describe("enviarLead (LGPD)", () => {
     expect(corpo.empreendimentoId).toBeUndefined();
   });
 
+  it("sem empreendimento, manda o segmento que o cliente procura; com empreendimento, não", async () => {
+    const contato = { nome: "Ana", email: "ana@x.com", telefone: "81999998888", segmento: "mcmv" };
+    await enviarLead({ ...contato, empreendimento: null });
+    await enviarLead({ ...contato, empreendimento: { id: "00000000-0000-4000-8000-000000000000", title: "Emp" } });
+    const [semImovel, comImovel] = fetch.mock.calls.map((c) => JSON.parse(c[1].body));
+    expect(semImovel.segmento).toBe("mcmv");
+    expect(semImovel.mensagem).toMatch(/^Interesse geral: Minha Casa Minha Vida \(ainda não/);
+    expect(comImovel).not.toHaveProperty("segmento");
+  });
+
   it("leva a origem da campanha (utm) quando o visitante chegou por um anúncio", async () => {
     window.sessionStorage.setItem("pb_utm", JSON.stringify({ utm_source: "instagram", utm_campaign: "lanc-nov" }));
     await enviarLead({ nome: "Ana", email: "ana@x.com", telefone: "81999998888", consentimento: { novidades: false } });

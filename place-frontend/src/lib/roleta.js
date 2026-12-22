@@ -72,7 +72,7 @@ export function motivoAguardando(painel) {
   if (painel.horario?.situacao === "fechada") return painel.horario.mensagem;
   if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a lista fechar (às 09h05 ou no botão).";
   if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h05). Atribua manualmente em Leads.";
-  return "Sem corretor apto com foco no empreendimento (ou o lead está sem empreendimento). Atribua manualmente em Leads.";
+  return "Sem corretor apto com foco no empreendimento (ou o lead está sem empreendimento e sem segmento). Atribua manualmente em Leads.";
 }
 
 /** Quando o lead entrou na roleta (o devolvido entra de novo); a API antiga só manda criadoEm. */

@@ -115,7 +115,7 @@ export default function BasesPage() {
                   <tr key={i} className="border-b border-line-soft">
                     <td className="py-2 pr-3 font-medium">{l.nome}</td>
                     <td className="whitespace-nowrap py-2 pr-3 tabular-nums">{formatarTelefone(l.telefone)}</td>
-                    <td className="py-2 pr-3">{l.empreendimento}</td>
+                    <td className="py-2 pr-3">{l.empreendimento ?? "Ainda não decidiu"}</td>
                     <td className="whitespace-nowrap py-2 pr-3">{new Date(l.criadoEm).toLocaleDateString("pt-BR")}</td>
                     <td className="py-2">{l.corretor}</td>
                   </tr>

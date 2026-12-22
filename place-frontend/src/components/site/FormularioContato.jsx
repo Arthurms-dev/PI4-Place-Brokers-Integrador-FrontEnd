@@ -4,6 +4,7 @@ import { registrarEvento } from "@/services/eventos";
 import { enviarLead } from "@/services/leadsPublico";
 import { aceitaResolverOnline, liberarAcesso, salvarVisitante } from "@/lib/catalogoHome";
 import { normalizarTelefone } from "@/lib/telefone";
+import { SEGMENTOS } from "@/lib/precoCatalogo";
 import { LIMITE_DETALHES } from "@/lib/prontosEUsados";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,7 +43,7 @@ export function Campo({ rotulo, erro, children }) {
  * @param aoVoltar
  */
 export default function FormularioContato({ empreendimento = null, opcoes = [], autoFoco = false, aoVoltar, aoEnviar, canal = "", textoBotao = "Quero falar com um especialista" }) {
-  const [f, setF] = useState({ escolha: "", detalhes: "", nome: "", email: "", telefone: "", website: "", aceite: false, novidades: false, preferencia: "conversar" });
+  const [f, setF] = useState({ escolha: "", segmento: "", detalhes: "", nome: "", email: "", telefone: "", website: "", aceite: false, novidades: false, preferencia: "conversar" });
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -59,12 +60,15 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
   // Dados completos (segmento, etapa) do imóvel escolhido, para decidir se mostra "resolver online".
   const doCatalogo = escolhido ? opcoes.find((o) => String(o.id) === String(escolhido.id)) : null;
   const mostrarOnline = aceitaResolverOnline(pedirDetalhes ? empreendimento : escolhido && { segmento: doCatalogo?.segmento ?? escolhido.segmento, tag: doCatalogo?.tag ?? escolhido.tag });
+  // Ainda não decidiu: o segmento diz para qual corretor o contato vai.
+  const semEscolha = !empreendimento && f.escolha === "geral";
   const preferencia = mostrarOnline ? f.preferencia : "conversar";
 
   async function enviar(ev) {
     ev.preventDefault();
     const e = {};
     if (!empreendimento && !f.escolha) e.escolha = "Escolha o empreendimento de interesse.";
+    if (semEscolha && !f.segmento) e.segmento = "Escolha o que você procura.";
     if (!f.nome.trim()) e.nome = "Informe seu nome.";
     const fone = normalizarTelefone(f.telefone);
     if (!fone.ok) e.telefone = fone.erro;
@@ -86,6 +90,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
         consentimento: { novidades: f.novidades },
         preferencia,
         detalhes: pedirDetalhes ? f.detalhes : "",
+        segmento: semEscolha && f.segmento !== "nao_sei" ? f.segmento : "",
       });
       registrarEvento({ tipo: "contato" });
       // Guarda neste navegador para o próximo pedido sair em 1 clique (no modal do empreendimento).
@@ -129,6 +134,15 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
             <option value="" disabled>Escolha pelo nome...</option>
             {opcoes.map((o) => <option key={o.id} value={o.id}>{o.title} — {o.city}</option>)}
             <option value="geral">Ainda não decidi</option>
+          </select>
+        </Campo>
+      )}
+      {semEscolha && (
+        <Campo rotulo="O que você procura?" erro={erros.segmento}>
+          <select value={f.segmento} onChange={set("segmento")} className={`${CAMPO} ${borda(erros.segmento)}`}>
+            <option value="" disabled>Escolha...</option>
+            {Object.entries(SEGMENTOS).map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}
+            <option value="nao_sei">Ainda não sei</option>
           </select>
         </Campo>
       )}

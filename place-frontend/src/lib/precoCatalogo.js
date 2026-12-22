@@ -12,6 +12,9 @@ export const SEGMENTOS = {
   litoral: "Litoral",
 };
 
+/** Interesse do lead: o empreendimento ou, se ainda não escolheu, o segmento. */
+export const interesseDoLead = (lead) => lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Interesse geral";
+
 const brl = (v) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(v);
 

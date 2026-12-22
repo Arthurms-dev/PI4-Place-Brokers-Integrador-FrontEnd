@@ -12,6 +12,7 @@ import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
+import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 
 const STATUS = {
@@ -303,7 +304,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold">Novo lead da roleta</h3>
-                      <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"}</p>
+                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)}</p>
                       {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
                     </div>
                     <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold">Aguardando aceite</span>
@@ -315,7 +316,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold">{l.nome}</h3>
-                      <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"} · {dataCurta(l.criadoEm)}</p>
+                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
                       {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes · veja o histórico</p>}
                     </div>
                     <Badge status={l.status} />

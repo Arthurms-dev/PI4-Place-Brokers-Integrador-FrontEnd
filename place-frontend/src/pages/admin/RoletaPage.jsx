@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/cn";
 import { tempoDesde } from "@/lib/atendimento";
+import { SEGMENTOS } from "@/lib/precoCatalogo";
 import { avisosDaRoleta, diaPorExtenso, horaRecife, motivoAguardando, naRoletaDesde } from "@/lib/roleta";
 import {
   carregarRoletaHoje,
@@ -265,7 +266,7 @@ export default function RoletaPage() {
               <li key={l.id} className={cn("flex items-center justify-between gap-3 py-2.5", parado(l) && "-mx-2 rounded-xl bg-danger/10 px-2")}>
                 <span className="min-w-0">
                   <b className="block truncate text-[14px] font-medium">{l.nome}</b>
-                  <small className="block truncate text-[12px] text-ink-3">{l.empreendimento?.nome ?? "Sem empreendimento"} · {l.origem ?? "site"}</small>
+                  <small className="block truncate text-[12px] text-ink-3">{l.empreendimento?.nome ?? SEGMENTOS[l.segmento] ?? "Sem empreendimento"} · {l.origem ?? "site"}</small>
                 </span>
                 <span className={cn("shrink-0 text-[12px]", parado(l) ? "font-semibold text-danger" : "text-ink-2")}>
                   {parado(l) ? `parado ${tempoDesde(naRoletaDesde(l))}` : tempoDesde(naRoletaDesde(l))}
@@ -278,6 +279,7 @@ export default function RoletaPage() {
 
       <p className="order-5 text-[12px] text-ink-3 lg:order-none">
         Os leads vão para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.
+        Quem ainda não escolheu o empreendimento vai para corretores com foco em algum do segmento que procura.
         A reserva recebe os leads de um empreendimento quando todos da lista principal com foco nele tiverem recebido 2 leads no dia, ou quando nenhum tiver esse foco.
         Os focos são definidos pelos gerentes{ehAdmin ? <> em <Link to="/admin/focos" className="inline-flex min-h-11 items-center text-gold hover:underline">Focos dos corretores</Link></> : null}.
       </p>

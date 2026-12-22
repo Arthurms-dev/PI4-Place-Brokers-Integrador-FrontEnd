@@ -5,6 +5,7 @@ import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
 import { Icon } from "@/components/ui/Icon";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
+import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { MensagemLead } from "@/components/leads/MensagemLead";
@@ -169,7 +170,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="truncate font-semibold">{l.nome}</h3>
-                    <p className="truncate text-[13px] text-ink-2">{l.empreendimento?.nome ?? "Interesse geral"} · {dataCurta(l.criadoEm)}</p>
+                    <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
                     {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
                   </div>
                   <Selo tom={tom}>{rotulo}</Selo>
