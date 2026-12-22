@@ -131,7 +131,7 @@ function NovoAgendamento({ clientes, empreendimentos, inicial = {}, onClose, onC
         <Rotulo texto="Cliente" erro={erros.clienteId}>
           <select value={f.clienteId} onChange={set("clienteId")} className={`${CAMPO} ${borda("clienteId")}`}>
             <option value="" disabled>{clientes.length ? "Escolha o cliente..." : "Nenhum cliente cadastrado"}</option>
-            {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+            {clientes.filter((c) => !c.aguardaAprovacao).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </Rotulo>
         {clientes.length === 0 && <p className="text-[12px] text-ink-3">Cadastre o cliente em Meus leads para poder agendar.</p>}

@@ -10,7 +10,7 @@ import { esperandoAceite } from "@/lib/aceite";
 import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
-import { listarVendas } from "@/services/vendas";
+import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
 
 const STATUS = {
@@ -98,7 +98,7 @@ function CadastrarClienteModal({ onClose, onCriado }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Cadastrar cliente</h2>
-            <p className="mt-1 text-[13px] text-ink-2">O cliente fica na sua carteira e já pode receber agendamentos.</p>
+            <p className="mt-1 text-[13px] text-ink-2">O cliente entra na sua carteira e, depois que o seu gerente aprovar, já pode receber visita e venda.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 hover:border-gold hover:text-ink">
             <Icon name="x" className="size-5" />
@@ -158,6 +158,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
   const [leads, setLeads] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [vendas, setVendas] = useState([]);
+  const [perdidas, setPerdidas] = useState([]);
   const [retornos, setRetornos] = useState({});
   const [filtro, setFiltro] = useState("ativos");
   const [aberto, setAberto] = useState(null);
@@ -196,8 +197,8 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([listarMeusLeads(), listarClientes(), listarVendas().catch(() => []), listarRetornos().catch(() => [])])
-      .then(([l, c, v, r]) => ativo && (setLeads(l), setClientes(c), setVendas(v), setRetornos(Object.fromEntries(r.map((x) => [x.leadId, x])))))
+    Promise.all([listarMeusLeads(), listarClientes(), listarVendas().catch(() => []), listarRetornos().catch(() => []), listarVendasPerdidas().catch(() => [])])
+      .then(([l, c, v, r, p]) => ativo && (setPerdidas(p), setLeads(l), setClientes(c), setVendas(v), setRetornos(Object.fromEntries(r.map((x) => [x.leadId, x])))))
       .catch((e) => ativo && setErro(e.message))
       .finally(() => ativo && setCarregando(false));
     return () => {
@@ -268,7 +269,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
       </div>
 
       <div className="flex gap-2" role="tablist">
-        {[["leads", `Leads (${leads.length})`], ["clientes", `Clientes (${clientes.length})`]].map(([id, rotulo]) => (
+        {[["leads", `Leads (${leads.length})`], ["clientes", `Clientes (${clientes.length})`], ...(perdidas.length ? [["perdidas", `Vendidos por outro (${perdidas.length})`]] : [])].map(([id, rotulo]) => (
           <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}
             className={`h-11 flex-1 rounded-xl border text-sm transition-colors sm:flex-none sm:px-6 ${aba === id ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
             {rotulo}
@@ -386,21 +387,40 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
               <li key={c.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="truncate font-semibold">{c.nome}</h3>
-                  <span className="shrink-0 text-[12px] text-ink-3">desde {dataCurta(c.criadoEm)}</span>
+                  {c.aguardaAprovacao
+                    ? <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">Aguardando o gerente</span>
+                    : <span className="shrink-0 text-[12px] text-ink-3">desde {dataCurta(c.criadoEm)}</span>}
                 </div>
                 <p className="text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
                 {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{c.observacoes}</p>}
                 <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
                 <div className="flex flex-wrap gap-2">
                   {c.telefone && <BotaoZap telefone={c.telefone} />}
-                  <Link to={`/corretor/vendas?cliente=${c.id}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                    Lançar venda
-                  </Link>
+                  {!c.aguardaAprovacao && (
+                    <Link to={`/corretor/vendas?cliente=${c.id}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
+                      Lançar venda
+                    </Link>
+                  )}
                 </div>
               </li>
             ))}
           </ul>
         )
+      )}
+
+      {!carregando && aba === "perdidas" && (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {perdidas.map((p) => (
+            <li key={p.id} className="space-y-1.5 rounded-2xl border border-line bg-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="truncate font-semibold">{p.cliente ?? "Cliente"}</h3>
+                <span className="shrink-0 text-[12px] text-ink-3">{dataCurta(/^\d{4}-\d{2}-\d{2}$/.test(p.dataVenda) ? `${p.dataVenda}T12:00:00` : p.dataVenda)}</span>
+              </div>
+              {p.empreendimento && <p className="truncate text-[13px] text-ink-2">{p.empreendimento}</p>}
+              <p className="text-[13px] text-ink-2">Vendido por <b className="font-medium text-ink">{p.vendidoPor}</b>{p.gerente ? `, gerente ${p.gerente}` : ""}</p>
+            </li>
+          ))}
+        </ul>
       )}
 
       {modal && (

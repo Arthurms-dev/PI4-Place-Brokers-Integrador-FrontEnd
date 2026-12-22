@@ -5,6 +5,7 @@ import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
 import { AtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
+import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
 import { brl } from "@/lib/format";
 
@@ -77,6 +78,7 @@ export default function GerenteInicioPage() {
       ) : (
         <>
           <LiberarAtrasados />
+          <AprovarClientes />
           <AtendimentoEquipe membros={membros} />
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -6,6 +6,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { listarClientes } from "@/services/meusLeads";
 import { criarVenda, decidirVenda, listarVendas } from "@/services/vendas";
+import { VendaDaBase } from "@/components/vendas/VendaDaBase";
 import { brl } from "@/lib/format";
 import Contagem from "@/components/ui/Contagem";
 
@@ -43,7 +44,8 @@ function LancarVenda({ clienteInicial = "", empreendimentoInicial = "", onClose,
 
   useEffect(() => {
     listarEmpreendimentos().then(setEmpreendimentos).catch(() => {});
-    listarClientes().then(setClientes).catch(() => setClientes([]));
+    // Cliente que o gerente ainda não aprovou não recebe venda.
+    listarClientes().then((l) => setClientes(l.filter((c) => !c.aguardaAprovacao))).catch(() => setClientes([]));
   }, []);
 
   const borda = (c) => (erros[c] ? "border-danger" : "border-line focus:border-gold");
@@ -140,6 +142,7 @@ function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
           <p className="truncate text-[13px] text-ink-2">
             {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? ` · ${v.corretor.nome}` : ""}
           </p>
+          {v.da_base && <p className="text-[12px] text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? ` · antes com ${v.corretor_anterior.nome}` : ""}</p>}
         </div>
         <div className="shrink-0 text-right">
           <Selo tom={st.tom}>{rotulo}</Selo>
@@ -190,6 +193,7 @@ export default function VendasPage() {
   const [filtro, setFiltro] = useState("");
   const [busca, setBusca] = useState("");
   const [lancando, setLancando] = useState(ehCorretor && Boolean(clienteInicial));
+  const [daBase, setDaBase] = useState(false);
   const filtroDefinido = useRef(false);
 
   useEffect(() => {
@@ -255,6 +259,11 @@ export default function VendasPage() {
             <Icon name="chart" className="size-4.5" /> Lançar venda
           </button>
         )}
+        {user.cargo === "gerente" && (
+          <button type="button" onClick={() => setDaBase(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
+            <Icon name="chart" className="size-4.5" /> Venda da base
+          </button>
+        )}
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
@@ -303,6 +312,8 @@ export default function VendasPage() {
           {visiveis.map((v, i) => <Venda key={v.id} v={v} indice={i} decide={decide} mostrarCorretor={!ehCorretor} onDecidir={decidir} />)}
         </ul>
       )}
+
+      {daBase && <VendaDaBase onClose={() => setDaBase(false)} onRegistrada={(nova) => { setVendas((l) => [nova, ...l]); setFiltro(""); setDaBase(false); }} />}
 
       {lancando && (
         <LancarVenda clienteInicial={clienteInicial} empreendimentoInicial={empreendimentoInicial} onClose={fecharLancamento} onCriada={(nova) => { setVendas((l) => [nova, ...l]); setFiltro(""); fecharLancamento(); }} />

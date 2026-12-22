@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { CAMPO, Campo, Folha, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarMembros } from "@/services/admin/equipe";
 import { criarCliente, listarClientes } from "@/services/meusLeads";
@@ -139,6 +140,8 @@ export default function ClientesPage() {
           <button type="button" onClick={() => setNovo(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"><Icon name="userPlus" className="size-4.5" /> Cadastrar cliente</button>
         </div>
       </div>
+
+      <AprovarClientes onDecidido={(id, aprovado) => { if (!aprovado) setClientes((l) => l.filter((c) => c.id !== id)); }} />
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
