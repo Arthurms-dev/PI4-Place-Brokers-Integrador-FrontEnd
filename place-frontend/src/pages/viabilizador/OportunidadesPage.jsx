@@ -32,7 +32,6 @@ export default function OportunidadesPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Negócios</p>
           <h1 className="text-xl font-semibold">Oportunidades</h1>
           <p className="text-[13px] text-ink-2">A procura pelos seus produtos: visualização vale 1 ponto, lead 5 e visita marcada 8.</p>
         </div>
@@ -54,7 +53,7 @@ export default function OportunidadesPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[["Visualizações", r.visualizacoes, (n) => Math.round(n)], ["Leads", r.leads, (n) => Math.round(n)], ["Visitas marcadas", r.visitas, (n) => Math.round(n)], ["VGV confirmado", r.vgv, (n) => brl(n)]].map(([rotulo, valor, formato], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
+                <p className="text-[13px] text-ink-3">{rotulo}</p>
                 <p className="mt-1 text-2xl font-semibold"><Contagem valor={valor} formato={formato} /></p>
               </div>
             ))}

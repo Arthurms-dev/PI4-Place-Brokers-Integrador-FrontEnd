@@ -90,7 +90,7 @@ export default function SiteHeader() {
   const compacto = rolou || menu;
 
   const linkDesktop = (item) =>
-    `relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[14px] min-[1440px]:px-2 font-medium transition-colors ${item.soTelaGrande ? "hidden xl:block" : ""} after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 ${
+    `relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[15px] min-[1440px]:px-2 font-medium transition-colors ${item.soTelaGrande ? "hidden xl:block" : ""} after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 ${
       ativo(item) ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0"
     }`;
 
@@ -125,7 +125,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => abrirContato(null, "cabeçalho")}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-[14px]"
+            className="hidden h-11 items-center gap-2 rounded-full bg-gold-gradient lg:inline-flex px-4 text-sm font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-[15px]"
           >
             <Icon name="messageCircle" className="size-4.5" />
             {/* Texto curto no celular e de 1024 a 1439 px: com as abas e a barra de rolagem do Windows, o texto longo passava da tela. */}
@@ -162,7 +162,7 @@ export default function SiteHeader() {
             <button type="button" onClick={() => { setMenu(false); abrirContato(null, "menu do celular"); }} className="h-12 rounded-xl bg-gold-gradient text-[15px] font-semibold text-[#1a1408]">
               Fale com um especialista
             </button>
-            <Link to={destinoAreaRestrita} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-[14px] text-ink-2">
+            <Link to={destinoAreaRestrita} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-[15px] text-ink-2">
               <Icon name="user" className="size-4" /> {textoAreaRestrita}
             </Link>
           </div>

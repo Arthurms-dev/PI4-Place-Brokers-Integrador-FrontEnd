@@ -101,7 +101,7 @@ export function SidebarPromo() {
       <div className="rounded-2xl border border-line bg-card-2 p-4">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Acesso rápido</p>
         <h4 className="mt-2 text-[14px] font-semibold leading-snug">Seu catálogo em um lugar</h4>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-ink-2">Consulte e gerencie os empreendimentos da plataforma.</p>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">Consulte e gerencie os empreendimentos da plataforma.</p>
         <ButtonLink to="/admin/imoveis" className="mt-4 w-full">Ver empreendimentos</ButtonLink>
       </div>
     </div>

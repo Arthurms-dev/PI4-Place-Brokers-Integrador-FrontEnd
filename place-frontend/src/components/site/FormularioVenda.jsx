@@ -58,7 +58,7 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
   if (enviado) {
     return (
       <div className="animate-fade-up space-y-3 py-6 text-center" role="status">
-        <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-500/15 text-emerald-300">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok/15 text-ok">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="size-7" aria-hidden="true">
             <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" strokeDasharray="1" style={{ animation: "check-draw 0.6s 0.15s ease-out both" }} />
           </svg>
@@ -66,7 +66,7 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
         <p className="text-sm text-ink-2">
           Recebemos os dados do seu imóvel. <strong className="text-ink">Um corretor da Place liga para combinar a avaliação</strong>, sem compromisso.
         </p>
-        <button type="button" onClick={() => { setF(VAZIO); setEnviado(false); }} className="min-h-11 text-[13px] font-semibold text-gold underline-offset-4 hover:underline">
+        <button type="button" onClick={() => { setF(VAZIO); setEnviado(false); }} className="min-h-11 text-sm font-semibold text-gold underline-offset-4 hover:underline">
           Cadastrar outro imóvel
         </button>
       </div>
@@ -129,7 +129,7 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-2.5 text-[12px] leading-snug text-ink-2">
+      <label className="flex items-start gap-2.5 text-sm leading-snug text-ink-2">
         <input type="checkbox" checked={f.aceite} onChange={(e) => setF((s) => ({ ...s, aceite: e.target.checked }))}
           aria-invalid={Boolean(erros.aceite)} className="mt-0.5 size-4.5 shrink-0 accent-[#c9a54c]" />
         <span>
@@ -137,13 +137,13 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
           <Link to="/privacidade" target="_blank" className="-my-3.5 inline-block py-3.5 text-gold underline">política de privacidade</Link>.
         </span>
       </label>
-      {erros.aceite && <span className="block text-xs text-danger">{erros.aceite}</span>}
+      {erros.aceite && <span className="block text-sm text-danger">{erros.aceite}</span>}
 
-      {erroGeral && <p role="alert" className="text-xs text-danger">{erroGeral}</p>}
+      {erroGeral && <p role="alert" className="text-sm text-danger">{erroGeral}</p>}
       <button type="submit" disabled={enviando} className="h-12 w-full rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
         {enviando ? "Enviando..." : "Quero uma avaliação do meu imóvel"}
       </button>
-      <p className="text-center text-xs text-ink-3">Sem custo e sem compromisso. A Place só anuncia depois de combinar tudo com você.</p>
+      <p className="text-center text-sm text-ink-3">Sem custo e sem compromisso. A Place só anuncia depois de combinar tudo com você.</p>
     </form>
   );
 }

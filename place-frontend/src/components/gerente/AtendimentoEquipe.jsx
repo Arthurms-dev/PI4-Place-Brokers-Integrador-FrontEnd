@@ -31,7 +31,7 @@ function LeadParado({ lead, membros, onRepassado }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <b className="block truncate text-[14px] font-medium">{lead.nome}</b>
-          <small className="block truncate text-[12px] text-ink-3">
+          <small className="block truncate text-[13px] text-ink-3">
             com {lead.corretor.nome}{lead.empreendimento ? ` · ${lead.empreendimento}` : ""}
           </small>
         </div>
@@ -52,7 +52,7 @@ function LeadParado({ lead, membros, onRepassado }) {
           </button>
         </div>
       )}
-      {erro && <p role="alert" className="text-[12px] text-danger">{erro}</p>}
+      {erro && <p role="alert" className="text-[13px] text-danger">{erro}</p>}
     </li>
   );
 }
@@ -90,8 +90,8 @@ export function AtendimentoEquipe({ membros }) {
             <Icon name="clock" className="size-4.5 text-danger" />
             {semAtendimento.length === 1 ? "1 lead sem atendimento" : `${semAtendimento.length} leads sem atendimento`}
           </h2>
-          <p className="mt-0.5 text-[12px] text-ink-2">Sem ligação nem WhatsApp há {limiteMin} min ou mais. Cobre o corretor ou repasse.</p>
-          {aviso && <p role="status" className="mt-2 text-[12px] text-ok">{aviso}</p>}
+          <p className="mt-0.5 text-[13px] text-ink-2">Sem ligação nem WhatsApp há {limiteMin} min ou mais. Cobre o corretor ou repasse.</p>
+          {aviso && <p role="status" className="mt-2 text-[13px] text-ok">{aviso}</p>}
           <ul className="mt-3 space-y-2">
             {semAtendimento.map((l) => (
               <LeadParado key={l.id} lead={l} membros={membros}
@@ -111,7 +111,7 @@ export function AtendimentoEquipe({ membros }) {
       <section className="rounded-2xl border border-line bg-card p-5">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[15px] font-semibold">Atendimento nos últimos {dias} dias</h2>
-          <p className="text-[12px] text-ink-3">
+          <p className="text-[13px] text-ink-3">
             Equipe: {equipe.recebidos} leads · {pct(equipe.atendidos, equipe.recebidos)} atendidos · 1º contato em {duracao(equipe.tempoRespostaMin)}
           </p>
         </div>
@@ -128,7 +128,7 @@ export function AtendimentoEquipe({ membros }) {
                     1º contato {duracao(c.tempoRespostaMin)}
                   </span>
                 </div>
-                <p className="text-[12px] text-ink-3">
+                <p className="text-[13px] text-ink-3">
                   {c.recebidos} leads · {pct(c.atendidos, c.recebidos)} atendidos · {c.visitas} {c.visitas === 1 ? "visita" : "visitas"} · {c.vendas} {c.vendas === 1 ? "venda" : "vendas"}
                 </p>
               </li>

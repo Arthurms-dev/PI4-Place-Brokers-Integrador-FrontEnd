@@ -98,7 +98,7 @@ export function SinoLeads() {
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]"><Icon name="bell" className="size-5" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-semibold text-ink">{esperandoAceite(l) ? "Novo lead: aceite em Meus leads" : `Lead novo: ${nomeDoLead(l)}`}</span>
-              <span className="block truncate text-[12px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>
+              <span className="block truncate text-[13px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>
             </span>
           </Link>
         ))}

@@ -21,7 +21,6 @@ export default function PainelAdmPage (){
     return (
         <div className="pb-painel-animado flex flex-col gap-6">
         <div>
-            <p className="pb-eyebrow">Painel administrativo</p>
             <h1 className="text-[22px] font-medium tracking-tight sm:text-[26px]">Olá, {user.name.split(" ")[0]}</h1>
             <p className="mt-0.5 text-sm text-ink-2"> Acompanhe o que precisa da sua atenção no painel.</p>
             </div>
@@ -32,9 +31,9 @@ export default function PainelAdmPage (){
             <ResumoOperacional/>
 
             <section className="grid gap-4 lg:grid-cols-3">
-                <FeedCard title="Registros de Segurança" description="Ocorrências cadastradas; não representa monitoramento automático" icon="bell" feed={alerts} emptyLabel="Nenhum registro cadastrado. Isso não garante ausência de incidentes." />
-                <FeedCard title="Pendências dos Imóveis" description="Itens faltantes em empreendimentos publicados" icon="activity" feed={pendencias} emptyLabel="Nenhuma pendência identificada nos imóveis publicados." />
-                <FeedCard title="Cadastros Atualizados" description="Últimas alterações cadastrais; não é histórico de auditoria" icon="refresh" feed={atualizacoes} emptyLabel="Nenhum cadastro atualizado encontrado." />
+                <FeedCard title="Avisos de segurança" description="Acessos e tentativas que merecem atenção" icon="bell" feed={alerts} emptyLabel="Nenhum registro cadastrado. Isso não garante ausência de incidentes." />
+                <FeedCard title="Pendências dos imóveis" description="Itens faltantes em empreendimentos publicados" icon="activity" feed={pendencias} emptyLabel="Nenhuma pendência identificada nos imóveis publicados." />
+                <FeedCard title="Cadastros atualizados" description="O que mudou nos empreendimentos" icon="refresh" feed={atualizacoes} emptyLabel="Nenhum cadastro atualizado encontrado." />
             </section>
         </div>
     );

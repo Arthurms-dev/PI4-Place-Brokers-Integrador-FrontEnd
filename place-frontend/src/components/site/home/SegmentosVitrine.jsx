@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { resumirProntos, resumirSegmentos } from "@/lib/catalogoHome";
-import Reveal from "../Reveal";
 
 const FILEIRA =
   "max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-2";
@@ -24,12 +23,11 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
 
   return (
     <section aria-labelledby="pb-d-perfis" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12">
-      <Reveal className="mb-5">
-        <p className="pb-site-eyebrow">Para cada momento de vida</p>
+      <div className="mb-5">
         <h2 id="pb-d-perfis" className="text-2xl font-extrabold tracking-tight text-[#0b203b] sm:text-[29px]">
           Comece pelo seu perfil
         </h2>
-      </Reveal>
+      </div>
 
       {/* No celular os perfis viram uma fileira que desliza para o lado; do tablet para cima, a grade de sempre. */}
       <div className={FILEIRA}>
@@ -40,7 +38,7 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
         {segmentos.map((segmento, posicao) => {
           const selecionado = ativo === segmento.id;
           return (
-            <Reveal key={segmento.id} atraso={posicao * 70} className={ITEM_FILEIRA}>
+            <div key={segmento.id} className={ITEM_FILEIRA}>
               <button
                 type="button"
                 onClick={() => onEscolher(selecionado ? "" : segmento.id)}
@@ -59,18 +57,18 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
                 <span className="min-w-0 flex-1">
                   <strong className="block text-[15px] leading-tight text-[#102843] xl:whitespace-nowrap">{segmento.rotulo}</strong>
                   {segmento.chamadaPreco && (
-                    <span className="mt-1 block text-[12px] text-[#61748b] xl:whitespace-nowrap">
+                    <span className="mt-1 block text-sm text-[#61748b] xl:whitespace-nowrap">
                       {segmento.chamadaPreco.rotulo}{" "}
                       <b className="font-extrabold text-[#9a6a2c]">{segmento.chamadaPreco.valor}</b>
                     </span>
                   )}
-                  <span className="mt-0.5 block text-[12px] text-[#5b6e86]">
+                  <span className="mt-0.5 block text-sm text-[#5b6e86]">
                     {segmento.quantidade} {segmento.quantidade === 1 ? "imóvel" : "imóveis"}
                   </span>
                 </span>
                 <Icon name="arrowRight" className="size-4 shrink-0 text-[#8f6129] transition-transform group-hover:translate-x-1" />
               </button>
-            </Reveal>
+            </div>
           );
         })}
       </div>
@@ -78,7 +76,7 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
       {((prontos && onPronto) || onBuscarUsado) && (
         <div className={`mt-3 grid gap-3 max-sm:contents ${prontos && onPronto && onBuscarUsado ? "md:grid-cols-2" : ""}`}>
           {prontos && onPronto && (
-            <Reveal className={`h-full ${ITEM_FILEIRA}`}>
+            <div className={`h-full ${ITEM_FILEIRA}`}>
               <button
                 type="button"
                 onClick={onPronto}
@@ -90,15 +88,15 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-[16px] leading-tight">Pronto para morar</strong>
-                  <span className="mt-1 block text-[12.5px] text-white/70">Mude já, sem esperar obra. {prontos.chamadaPreco && <>{prontos.chamadaPreco.rotulo} <b className="text-[#f3c47a]">{prontos.chamadaPreco.valor}</b></>}</span>
-                  <span className="mt-0.5 block text-[12px] text-white/55">{prontos.quantidade} {prontos.quantidade === 1 ? "imóvel" : "imóveis"}</span>
+                  <span className="mt-1 block text-sm text-white/70">Mude já, sem esperar obra. {prontos.chamadaPreco && <>{prontos.chamadaPreco.rotulo} <b className="text-[#f3c47a]">{prontos.chamadaPreco.valor}</b></>}</span>
+                  <span className="mt-0.5 block text-sm text-white/55">{prontos.quantidade} {prontos.quantidade === 1 ? "imóvel" : "imóveis"}</span>
                 </span>
                 <Icon name="arrowRight" className="size-4 shrink-0 text-[#f3c47a] transition-transform group-hover:translate-x-1" />
               </button>
-            </Reveal>
+            </div>
           )}
           {onBuscarUsado && (
-            <Reveal atraso={70} className={`h-full ${ITEM_FILEIRA}`}>
+            <div className={`h-full ${ITEM_FILEIRA}`}>
               <button
                 type="button"
                 onClick={onBuscarUsado}
@@ -109,11 +107,11 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
                 </span>
                 <span className="min-w-0 flex-1">
                   <strong className="block text-[16px] leading-tight text-[#102843]">Procura um usado ou pronto?</strong>
-                  <span className="mt-1 block text-[12.5px] leading-snug text-[#5d7088]">Diga bairro, quartos e valor. A gente busca com as imobiliárias parceiras e volta com opções.</span>
+                  <span className="mt-1 block text-sm leading-snug text-[#5d7088]">Diga bairro, quartos e valor. A gente busca com as imobiliárias parceiras e volta com opções.</span>
                 </span>
                 <Icon name="arrowRight" className="size-4 shrink-0 text-[#8f6129] transition-transform group-hover:translate-x-1" />
               </button>
-            </Reveal>
+            </div>
           )}
         </div>
       )}

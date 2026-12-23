@@ -134,7 +134,7 @@ function NovoAgendamento({ clientes, empreendimentos, inicial = {}, onClose, onC
             {clientes.filter((c) => !c.aguardaAprovacao).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </Rotulo>
-        {clientes.length === 0 && <p className="text-[12px] text-ink-3">Cadastre o cliente em Meus leads para poder agendar.</p>}
+        {clientes.length === 0 && <p className="text-[13px] text-ink-3">Cadastre o cliente em Meus leads para poder agendar.</p>}
 
         {visita ? (
           <Rotulo texto="Imóvel" erro={erros.empreendimentoId}>
@@ -355,7 +355,6 @@ export default function AgendaPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Programação</p>
           <h1 className="text-xl font-semibold">Agenda</h1>
           <p className="text-[13px] text-ink-2">Suas visitas e reuniões com clientes.</p>
         </div>

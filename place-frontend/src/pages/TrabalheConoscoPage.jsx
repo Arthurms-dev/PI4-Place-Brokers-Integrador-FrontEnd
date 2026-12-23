@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Campo, CAMPO, CAMPO_TEXTO, borda, mascarar } from "@/components/site/FormularioContato";
-import Reveal from "@/components/site/Reveal";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { normalizarTelefone } from "@/lib/telefone";
@@ -27,7 +26,7 @@ function Chips({ vaga }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Detalhes da vaga">
       {chips.map((c) => (
-        <li key={c.texto} className={`rounded-full px-2.5 py-1 text-xs font-medium ${c.urgente ? "bg-gold/15 text-gold" : "bg-white/8 text-ink-2"}`}>{c.texto}</li>
+        <li key={c.texto} className={`rounded-full px-2.5 py-1 text-sm font-medium ${c.urgente ? "bg-gold/15 text-gold" : "bg-white/8 text-ink-2"}`}>{c.texto}</li>
       ))}
     </ul>
   );
@@ -40,14 +39,14 @@ function Requisitos({ texto }) {
   const mostrados = todos ? itens : itens.slice(0, REQUISITOS_VISIVEIS);
   return (
     <div className="mt-3">
-      <p className="text-[13px] font-medium text-ink">Requisitos</p>
-      <ul className="mt-1 space-y-1 text-[13px] leading-relaxed text-ink-2">
+      <p className="text-sm font-medium text-ink">Requisitos</p>
+      <ul className="mt-1 space-y-1 text-sm leading-relaxed text-ink-2">
         {mostrados.map((r) => (
           <li key={r} className="flex gap-2"><span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-gold/70" />{r}</li>
         ))}
       </ul>
       {itens.length > REQUISITOS_VISIVEIS && (
-        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">
+        <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos} className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">
           {todos ? "Ver menos" : `Ver todos (${itens.length})`}
         </button>
       )}
@@ -132,36 +131,35 @@ export default function TrabalheConoscoPage() {
   }
 
   return (
-    <main className="pb-editorial-page mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
-      <Reveal>
-        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Trabalhe conosco</p>
+    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+      <div>
         <h1 className="mt-3 max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
           Estamos sempre conhecendo corretores e profissionais para as nossas unidades. Se não houver uma vaga aberta para o seu perfil,
           o seu contato fica no banco de talentos e o RH chama quando surgir a oportunidade.
         </p>
-      </Reveal>
+      </div>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="min-w-0 space-y-8">
           <ul className="space-y-3">
             {MOTIVOS.map(([icone, titulo, texto], i) => (
-              <Reveal key={titulo} atraso={i * 80}>
+              <div key={titulo}>
                 <li className="flex items-start gap-4 rounded-2xl border border-line bg-card p-4">
                   <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
                   <span className="min-w-0">
                     <span className="block text-[15px] font-medium">{titulo}</span>
-                    <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{texto}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-ink-2">{texto}</span>
                   </span>
                 </li>
-              </Reveal>
+              </div>
             ))}
           </ul>
 
           <section aria-labelledby="vagas-abertas">
             <h2 id="vagas-abertas" className="text-lg font-semibold">Vagas abertas</h2>
             {vagas.length === 0 ? (
-              <p className="mt-2 text-[14px] text-ink-2">Nenhuma vaga específica no momento. Envie seus dados pelo banco de talentos.</p>
+              <p className="mt-2 text-[15px] text-ink-2">Nenhuma vaga específica no momento. Envie seus dados pelo banco de talentos.</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {vagas.map((v) => (
@@ -169,15 +167,15 @@ export default function TrabalheConoscoPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium">{v.titulo}</p>
-                        <p className="text-[12px] text-ink-3">{NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}</p>
+                        <p className="text-sm text-ink-3">{NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}</p>
                       </div>
                       <button type="button" onClick={() => escolherVaga(v)}
-                        className="h-11 shrink-0 rounded-full border border-gold/60 px-4 text-[13px] font-medium text-gold transition-colors hover:bg-gold/10">
+                        className="h-11 shrink-0 rounded-full border border-gold/60 px-4 text-sm font-medium text-gold transition-colors hover:bg-gold/10">
                         {f.vagaId === v.id ? "Selecionada" : "Candidatar-se"}
                       </button>
                     </div>
                     <Chips vaga={v} />
-                    {v.descricao && <p className="mt-3 whitespace-pre-line text-[13px] leading-relaxed text-ink-2">{v.descricao}</p>}
+                    {v.descricao && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-2">{v.descricao}</p>}
                     <Requisitos texto={v.requisitos} />
                   </li>
                 ))}
@@ -186,11 +184,11 @@ export default function TrabalheConoscoPage() {
           </section>
         </div>
 
-        <Reveal atraso={120} className="min-w-0">
+        <div className="min-w-0">
           <div ref={formulario} className="scroll-mt-24 rounded-3xl border border-gold/40 bg-card p-6 shadow-xl shadow-black/30 sm:p-8">
             {enviado ? (
               <div className="animate-fade-up space-y-3 py-2 text-center" role="status">
-                <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-500/15 text-emerald-300">
+                <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok/15 text-ok">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="size-7" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
@@ -202,7 +200,7 @@ export default function TrabalheConoscoPage() {
             ) : (
               <>
                 <h2 className="text-xl font-semibold">Envie seus dados</h2>
-                <p className="mb-5 mt-1 text-[13px] text-ink-2">Leva menos de 2 minutos. O currículo é opcional.</p>
+                <p className="mb-5 mt-1 text-sm text-ink-2">Leva menos de 2 minutos. O currículo é opcional.</p>
                 <form onSubmit={enviar} noValidate className="space-y-3.5">
                   <Campo rotulo="Vaga" erro={erros.vagaId}>
                     <select value={f.vagaId} onChange={(e) => escolherVaga(vagas.find((v) => v.id === e.target.value) ?? null)} className={`${CAMPO} ${borda(erros.vagaId)}`}>
@@ -211,7 +209,7 @@ export default function TrabalheConoscoPage() {
                     </select>
                   </Campo>
                   {vaga && (
-                    <p className="-mt-2 text-xs text-ink-3">
+                    <p className="-mt-2 text-sm text-ink-3">
                       {[NOME_DA_AREA[vaga.area], vaga.unidade, ...detalhesDaVaga(vaga).map((c) => c.texto)].filter(Boolean).join(" · ")}
                     </p>
                   )}
@@ -250,7 +248,7 @@ export default function TrabalheConoscoPage() {
                   </Campo>
                   <Campo rotulo="Currículo em PDF (opcional, até 5 MB)" erro={erros.curriculo}>
                     <input type="file" accept="application/pdf" onChange={escolherArquivo}
-                      className={`${CAMPO} ${borda(erros.curriculo)} py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-gold/15 file:px-3 file:py-1.5 file:text-[12px] file:text-gold`} />
+                      className={`${CAMPO} ${borda(erros.curriculo)} py-2.5 file:mr-3 file:rounded-lg file:border-0 file:bg-gold/15 file:px-3 file:py-1.5 file:text-sm file:text-gold`} />
                   </Campo>
                   <Campo rotulo="Conte um pouco sobre você (opcional)" erro={erros.mensagem}>
                     <textarea value={f.mensagem} onChange={set("mensagem")} maxLength={1500} rows={3}
@@ -265,7 +263,7 @@ export default function TrabalheConoscoPage() {
                     </label>
                   </div>
 
-                  <label className="flex items-start gap-2.5 pt-1 text-[12px] leading-snug text-ink-2">
+                  <label className="flex items-start gap-2.5 pt-1 text-sm leading-snug text-ink-2">
                     <input type="checkbox" checked={f.aceite} onChange={(e) => setF((s) => ({ ...s, aceite: e.target.checked }))}
                       aria-invalid={Boolean(erros.aceite)} className="mt-0.5 size-4.5 shrink-0 accent-[#c9a54c]" />
                     <span>
@@ -273,18 +271,18 @@ export default function TrabalheConoscoPage() {
                       <Link to="/privacidade" target="_blank" className="-my-3.5 inline-block py-3.5 text-gold underline">política de privacidade</Link>.
                     </span>
                   </label>
-                  {erros.aceite && <span className="block text-xs text-danger">{erros.aceite}</span>}
+                  {erros.aceite && <span className="block text-sm text-danger">{erros.aceite}</span>}
 
-                  {erroGeral && !Object.keys(erros).length && <p role="alert" className="text-xs text-danger">{erroGeral}</p>}
+                  {erroGeral && !Object.keys(erros).length && <p role="alert" className="text-sm text-danger">{erroGeral}</p>}
                   <button type="submit" disabled={enviando} className="h-12 w-full rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
                     {enviando ? "Enviando..." : "Enviar candidatura"}
                   </button>
-                  <p className="text-center text-xs text-ink-3">Você pode pedir para apagar seus dados quando quiser.</p>
+                  <p className="text-center text-sm text-ink-3">Você pode pedir para apagar seus dados quando quiser.</p>
                 </form>
               </>
             )}
           </div>
-        </Reveal>
+        </div>
       </div>
     </main>
   );

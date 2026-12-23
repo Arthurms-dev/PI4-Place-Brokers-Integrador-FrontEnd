@@ -32,9 +32,9 @@ function JanelaContato({ inicial, canal, onClose }) {
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight">Fale com um especialista</h2>
-            <p className="mt-1 text-[13px] text-ink-2">{inicial?.chamada ?? "Deixe seus dados e um corretor entra em contato."}</p>
+            <p className="mt-1 text-sm text-ink-2">{inicial?.chamada ?? "Deixe seus dados e um corretor entra em contato."}</p>
             {inicial?.title && !inicial.chamada && (
-              <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-[12px] text-gold">
+              <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-sm text-gold">
                 <Icon name="building" className="size-3.5" /> <span className="truncate">{inicial.title}</span>
               </p>
             )}
@@ -62,7 +62,7 @@ export function ContatoProvider({ children }) {
   }, []);
   const fechar = useCallback(() => setAberto(false), []);
   const valor = useMemo(() => ({ abrirContato }), [abrirContato]);
-  // PC e tablet: no topo o header já tem "Fale com especialista" e o flutuante cobriria o "Buscar" da home.
+  // No topo da página o botão cobriria a foto em destaque: ele entra depois da primeira rolagem.
   const [rolou, setRolou] = useState(false);
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 160);
@@ -70,20 +70,18 @@ export function ContatoProvider({ children }) {
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
   }, []);
-  // No Trabalhe conosco o visitante é candidato, não comprador: o botão de especialista só confundiria.
-  const mostrarBotao = !ROTAS_PRIVADAS.test(pathname) && !pathname.startsWith("/imoveis/") && pathname !== "/trabalhe-conosco" && !aberto;
+  // No Trabalhe conosco o visitante é candidato, não comprador; no Contato o formulário já está na tela.
+  const mostrarBotao = rolou && !ROTAS_PRIVADAS.test(pathname) && !pathname.startsWith("/imoveis/") && !["/trabalhe-conosco", "/contato"].includes(pathname) && !aberto;
 
   return (
     <ContatoContext.Provider value={valor}>
       {children}
 
       {mostrarBotao && (
-        <button type="button" onClick={() => abrirContato(null, "botão flutuante")} aria-label="Fale com especialista" className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-3 sm:right-6 ${rolou ? "" : "sm:hidden"}`}>
-          <span className="animate-fade-in hidden rounded-full border border-line bg-card/95 px-4 py-2 text-[13px] font-medium text-ink shadow-lg backdrop-blur sm:block">Fale com especialista</span>
-          <span className="relative grid size-14 place-items-center rounded-full bg-[#25D366] text-[#06210f] shadow-xl shadow-black/40 transition-transform hover:scale-105 active:scale-95">
-            <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25D366]/40" />
-            <Icon name="messageCircle" className="size-7" />
-          </span>
+        // Só no celular e no tablet: no PC, o botão do cabeçalho acompanha a tela.
+        <button type="button" onClick={() => abrirContato(null, "botão flutuante")}
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-13 items-center gap-2.5 rounded-full bg-[#0b203b] px-5 text-[15px] font-bold text-white shadow-xl shadow-black/25 transition active:scale-95 lg:hidden">
+          <Icon name="messageCircle" className="size-5 text-[#f3c47a]" /> Falar com corretor
         </button>
       )}
 

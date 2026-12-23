@@ -32,7 +32,7 @@ export default function AgendamentosSummary({ agendamentos = [], onFiltrar }) {
       {cartoes.map((c, i) => {
         const conteudo = (
           <>
-            <p className="text-[12px] text-ink-3">{c.label}</p>
+            <p className="text-[13px] text-ink-3">{c.label}</p>
             <p className="mt-1 text-2xl font-semibold">{c.valor}</p>
           </>
         );

@@ -131,7 +131,7 @@ function Compartilhar({ emp }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[12px] text-ink-3">Mandar para o cliente: vai o link com fotos, valores e mapa (book e tabela ficam para a reunião).</p>
+      <p className="text-[13px] text-ink-3">Mandar para o cliente: vai o link com fotos, valores e mapa (book e tabela ficam para a reunião).</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-4 text-sm font-semibold text-white transition hover:brightness-110">
@@ -194,7 +194,7 @@ function Detalhe({ resumo, onClose }) {
           <dl className="grid grid-cols-2 gap-3">
             {dados.map(([rotulo, valor]) => (
               <div key={rotulo} className="rounded-xl border border-line-soft bg-card-2 p-3">
-                <dt className="text-[12px] text-ink-3">{rotulo}</dt>
+                <dt className="text-[13px] text-ink-3">{rotulo}</dt>
                 <dd className="mt-0.5 text-[15px] font-semibold">{valor}</dd>
               </div>
             ))}
@@ -202,7 +202,7 @@ function Detalhe({ resumo, onClose }) {
         )}
         <DadosParaDecidir interno andamento={emp.status !== "pronto" ? lerAndamento(emp) : null} evolucao={emp.evolucao_preco ?? null} fatos={fatosVisiveis(emp)} />
         {emp.descricao && <p className="text-sm leading-relaxed text-ink-2">{emp.descricao}</p>}
-        {emp.lazer?.length > 0 && <div className="flex flex-wrap gap-2">{emp.lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1 text-[12px] text-ink-2">{l}</span>)}</div>}
+        {emp.lazer?.length > 0 && <div className="flex flex-wrap gap-2">{emp.lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1 text-[13px] text-ink-2">{l}</span>)}</div>}
 
         <DocumentosCorretor empreendimentoId={emp.id} temBook={emp.tem_book} temTabela={emp.tem_tabela} />
 
@@ -215,7 +215,7 @@ function Detalhe({ resumo, onClose }) {
                 <MiniMapa lat={emp.latitude} lng={emp.longitude} />
               </Suspense>
             </div>
-            {emp.localizacao_aproximada && <p className="text-[12px] text-ink-3">Localização aproximada (centro do bairro ou da rua). Confirme o endereço com a construtora antes de mandar para o cliente.</p>}
+            {emp.localizacao_aproximada && <p className="text-[13px] text-ink-3">Localização aproximada (centro do bairro ou da rua). Confirme o endereço com a construtora antes de mandar para o cliente.</p>}
             <a href={linkGoogleMaps({ nome: emp.nome, endereco: emp.endereco, bairro: emp.bairro, cidade: emp.cidade, uf: emp.uf, latitude: emp.latitude, longitude: emp.longitude, aproximada: emp.localizacao_aproximada })} target="_blank" rel="noreferrer"
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium transition-colors hover:border-gold">
               <Icon name="mapPin" className="size-4 text-gold" /> Ver no Google Maps
@@ -255,7 +255,7 @@ function Cartao({ e, indice, onAbrir }) {
         </div>
         <div className="min-w-0 flex-1 space-y-1 py-0.5 sm:space-y-1.5 sm:p-4">
           <h3 className="truncate text-[15px] font-semibold sm:text-base">{e.nome}</h3>
-          <p className="truncate text-[12px] text-ink-2 sm:text-[13px]">
+          <p className="truncate text-[13px] text-ink-2 sm:text-[13px]">
             <Fase status={e.status} className="mr-1 text-ink-2 sm:hidden" />
             <span className="sm:hidden">· </span>{[e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ")}
           </p>
@@ -269,7 +269,7 @@ function Cartao({ e, indice, onAbrir }) {
               </>
             ) : "Valores sob consulta"}
           </p>
-          {detalhes.length > 0 && <p className="truncate text-[12px] text-ink-3 sm:whitespace-normal sm:text-[13px]">{detalhes.join(" · ")}</p>}
+          {detalhes.length > 0 && <p className="truncate text-[13px] text-ink-3 sm:whitespace-normal sm:text-[13px]">{detalhes.join(" · ")}</p>}
           {(e.tem_book || e.tem_tabela || !e.disponivel || !e.publicado) && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
               {e.tem_book && <Selo tom="ok">Book</Selo>}

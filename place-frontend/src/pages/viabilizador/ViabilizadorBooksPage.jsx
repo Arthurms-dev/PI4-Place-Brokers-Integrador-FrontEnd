@@ -73,7 +73,7 @@ function Documento({ produto, tipo, rotulo, tem, onAtualizado }) {
         </button>
       </div>
       <input ref={entrada} type="file" accept="application/pdf" className="hidden" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-      {erro && <p role="alert" className="text-[12px] text-danger">{erro}</p>}
+      {erro && <p role="alert" className="text-[13px] text-danger">{erro}</p>}
       {escolhido && (
         <Confirmar
           titulo={`Substituir ${rotulo.toLowerCase()} do ${produto.nome}?`}
@@ -110,7 +110,6 @@ export default function ViabilizadorBooksPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Materiais de apoio</p>
         <h1 className="text-xl font-semibold">Books e tabelas</h1>
         <p className="text-[13px] text-ink-2">Envie o PDF atual de cada produto. O novo arquivo substitui o anterior na hora para todos os corretores.</p>
       </div>
@@ -129,7 +128,7 @@ export default function ViabilizadorBooksPage() {
                   <h3 className="truncate font-semibold">{p.nome}</h3>
                   <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
                 </div>
-                <span className="text-[12px] text-ink-3">{p.documentosAtualizadosEm ? `Última atualização em ${dataCurta(p.documentosAtualizadosEm)}` : p.temBook || p.temTabela ? "Sem data de envio" : "Nenhum documento enviado ainda"}</span>
+                <span className="text-[13px] text-ink-3">{p.documentosAtualizadosEm ? `Última atualização em ${dataCurta(p.documentosAtualizadosEm)}` : p.temBook || p.temTabela ? "Sem data de envio" : "Nenhum documento enviado ainda"}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Documento produto={p} tipo="book" rotulo="Book" tem={p.temBook} onAtualizado={trocar} />

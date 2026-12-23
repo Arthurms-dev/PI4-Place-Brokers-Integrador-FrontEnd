@@ -31,19 +31,18 @@ function ConteudoExclusivo({ fotosOcultas, plantas, temAndamento, temFatos, onLi
   return (
     <div className="pb-d-bloqueio relative overflow-hidden rounded-2xl border border-[#e9ad5a]/50 p-5 sm:p-6">
       <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[#e9ad5a]/15 blur-2xl" aria-hidden="true" />
-      <p className="text-xs font-extrabold uppercase tracking-[.14em] text-[#b07a35]">Material exclusivo</p>
-      <h2 className="mt-1 text-xl font-extrabold tracking-tight">Veja o empreendimento por completo</h2>
+      <h2 className="text-xl font-extrabold tracking-tight">Veja o empreendimento por completo</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {itens.map((texto) => (
-          <li key={texto} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-[12.5px] font-semibold">
-            <span aria-hidden="true">🔒</span> {texto}
+          <li key={texto} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm font-semibold">
+            <Icon name="star" className="size-4 text-gold" /> {texto}
           </li>
         ))}
       </ul>
       <button type="button" onClick={onLiberar} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-extrabold text-[#1a1408] transition hover:brightness-110">
         Liberar acesso gratuito <Icon name="arrowRight" className="size-4" />
       </button>
-      <p className="mt-2 text-xs text-ink-3">Cadastro rápido. Um especialista te apresenta os valores do mês do jeito que você preferir: numa conversa ou tudo online.</p>
+      <p className="mt-2 text-sm text-ink-3">Cadastro rápido. Um especialista te apresenta os valores do mês do jeito que você preferir: numa conversa ou tudo online.</p>
     </div>
   );
 }
@@ -97,8 +96,8 @@ function usePedidoRapido(sobre) {
 
 function ConfirmacaoPedido({ nome, compacta = false }) {
   return (
-    <p role="status" className={`flex items-start gap-2 text-ink-2 ${compacta ? "text-[12.5px]" : "text-sm"}`}>
-      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-300" aria-hidden="true">✓</span>
+    <p role="status" className={`flex items-start gap-2 text-ink-2 ${compacta ? "text-sm" : "text-sm"}`}>
+      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok/15 text-ok" aria-hidden="true">✓</span>
       <span>Pedido enviado{nome ? `, ${nome.split(" ")[0]}` : ""}. <strong className="text-ink">Um especialista vai te chamar</strong> com as condições deste imóvel.</span>
     </p>
   );
@@ -186,22 +185,21 @@ export default function EmpreendimentoModal({ item, onClose }) {
           <button type="button" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium transition-colors hover:border-gold">
             <Icon name="chevronLeft" className="size-5" /> Voltar
           </button>
-          <BotaoFavorito id={item.id} titulo={item.title} className="border border-line" />
+          <BotaoFavorito id={item.id} titulo={item.title} className="border border-line bg-white! text-ink!" />
         </div>
 
         <div className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto pb-24 sm:pb-6">
           <div className="grid min-w-0 grid-cols-1 gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <div className="space-y-6">
+            <div className="flex min-w-0 flex-col gap-6">
               {erroDetalhes && <p role="status" className="mx-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-ink-2 sm:mx-0">{erroDetalhes}</p>}
-              <GaleriaImovelPremium imagens={imagens} titulo={item.title} />
+              <div className="space-y-3 px-4 max-sm:order-2 sm:px-0">
+                <Etiquetas p={item} comSegmento />
+                <h1 className="font-sans text-3xl font-extrabold tracking-tight sm:text-4xl">{item.title}</h1>
+                <p className="flex items-center gap-1.5 text-[15px] text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {[item.bairro, item.city].filter(Boolean).join(", ")}{item.construtora ? `, por ${item.construtora}` : ""}</p>
+              </div>
+              <div className="min-w-0 max-sm:order-1"><GaleriaImovelPremium imagens={imagens} titulo={item.title} /></div>
 
-              <div className="space-y-6 px-4 sm:px-0">
-                <div className="space-y-3">
-                  <Etiquetas p={item} comSegmento />
-                  <h1 className="font-sans text-3xl font-extrabold tracking-tight sm:text-4xl">{item.title}</h1>
-                  <p className="flex items-center gap-1.5 text-[14px] text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {item.bairro ? `${item.bairro} · ` : ""}{item.city}{item.construtora ? ` · ${item.construtora}` : ""}</p>
-                </div>
-
+              <div className="space-y-6 px-4 max-sm:order-3 sm:px-0">
                 {!item.disponivel && (
                   <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-ink-2">Unidades esgotadas neste lançamento. Fale com um especialista para conhecer opções parecidas.</p>
                 )}
@@ -210,13 +208,13 @@ export default function EmpreendimentoModal({ item, onClose }) {
                   <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {dados.map(([rotulo, valor]) => (
                       <div key={rotulo} className="rounded-xl border border-line-soft bg-card-2 p-3">
-                        <dt className="text-[12px] text-ink-3">{rotulo}</dt>
-                        <dd className="mt-0.5 text-[14px] font-semibold leading-snug">{valor}</dd>
+                        <dt className="text-sm text-ink-3">{rotulo}</dt>
+                        <dd className="mt-0.5 text-[15px] font-semibold leading-snug">{valor}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
-                <p className="px-4 text-xs leading-relaxed text-ink-3 sm:px-0">As informações descrevem o empreendimento; tipologia, condições e disponibilidade variam conforme a unidade. Confirme com um especialista.</p>
+                <p className="px-4 text-sm leading-relaxed text-ink-3 sm:px-0">As informações descrevem o empreendimento; tipologia, condições e disponibilidade variam conforme a unidade. Confirme com um especialista.</p>
 
                 {descricao && <p className="text-[15px] leading-relaxed text-ink-2">{descricao}</p>}
                 {liberado
@@ -224,8 +222,8 @@ export default function EmpreendimentoModal({ item, onClose }) {
                   : <ConteudoExclusivo fotosOcultas={fotosOcultas} plantas={plantas.length} temAndamento={Boolean(andamento)} temFatos={fatos.length > 0} onLiberar={() => abrirContato(sobre, "material exclusivo do empreendimento")} />}
                 {lazer?.length > 0 && (
                   <div>
-                    <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-gold">Lazer e diferenciais</h2>
-                    <div className="flex flex-wrap gap-2">{lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1.5 text-[13px] text-ink-2">{l}</span>)}</div>
+                    <h2 className="mb-2 text-xl font-extrabold tracking-tight">Lazer e diferenciais</h2>
+                    <div className="flex flex-wrap gap-2">{lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1.5 text-sm text-ink-2">{l}</span>)}</div>
                   </div>
                 )}
 
@@ -233,13 +231,13 @@ export default function EmpreendimentoModal({ item, onClose }) {
 
                 {lat != null && lng != null && (
                   <div className="space-y-3">
-                    <h2 className="text-[13px] font-semibold uppercase tracking-wide text-gold">Localização</h2>
+                    <h2 className="text-xl font-extrabold tracking-tight">Localização</h2>
                     <div className="h-60 overflow-hidden rounded-2xl border border-line sm:h-72">
                       <Suspense fallback={<div className="grid size-full place-items-center text-sm text-ink-3">Carregando mapa…</div>}>
                         <MiniMapa lat={lat} lng={lng} />
                       </Suspense>
                     </div>
-                    {aproximada && <p className="text-[12px] text-ink-3">{AVISO_APROXIMADA}</p>}
+                    {aproximada && <p className="text-sm text-ink-3">{AVISO_APROXIMADA}</p>}
                     <a href={linkGoogleMaps({ nome: item.title, endereco: det?.endereco, bairro: item.bairro, cidade: item.cidade, uf: det?.uf ?? item.uf, latitude: lat, longitude: lng, aproximada })} target="_blank" rel="noreferrer" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium transition-colors hover:border-gold sm:w-auto sm:px-6">
                       <Icon name="mapPin" className="size-4 text-gold" /> Ver no Google Maps
                     </a>
@@ -251,9 +249,9 @@ export default function EmpreendimentoModal({ item, onClose }) {
             <aside className="pb-detalhe-lateral hidden lg:block">
               <div className="sticky top-0 space-y-4 rounded-2xl border border-gold/40 bg-card p-6 shadow-xl shadow-black/30">
                 <div>
-                  <p className="text-[12px] uppercase tracking-wide text-ink-3">{item.precoRotulo}</p>
+                  <p className="text-sm text-ink-2">{item.precoRotulo}</p>
                   <p className="text-3xl font-semibold text-gold">{item.precoValor}</p>
-                  {prazoCurto(item) && <p className="mt-1 text-[13px] text-ink-2">Prazo: <strong className="text-ink">{prazoCurto(item)}</strong></p>}
+                  {prazoCurto(item) && <p className="mt-1 text-sm text-ink-2">Prazo: <strong className="text-ink">{prazoCurto(item)}</strong></p>}
                 </div>
                 <div className="hairline-gold" />
                 {umClique ? (
@@ -265,8 +263,8 @@ export default function EmpreendimentoModal({ item, onClose }) {
                           className="h-12 w-full rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">
                           {pedido.estado === "enviando" ? "Enviando..." : "Solicitar condições deste imóvel"}
                         </button>
-                        {pedido.erro && <p role="alert" className="text-xs text-danger">{pedido.erro}</p>}
-                        <p className="text-[12px] leading-relaxed text-ink-3">
+                        {pedido.erro && <p role="alert" className="text-sm text-danger">{pedido.erro}</p>}
+                        <p className="text-sm leading-relaxed text-ink-3">
                           Vamos usar os dados do seu cadastro: {pedido.visitante.nome} · {mascarar(pedido.visitante.telefone)}.{" "}
                           <button type="button" onClick={pedido.usarOutrosDados} className="text-gold underline underline-offset-2">Usar outros dados</button>
                         </p>
@@ -286,7 +284,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
 
         <div className="flex items-center gap-3 border-t border-line-soft bg-page/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
           <div className="min-w-0 flex-1">
-            <p className="text-xs uppercase tracking-wide text-ink-3">{item.precoRotulo}</p>
+            <p className="text-sm text-ink-2">{item.precoRotulo}</p>
             <p className="truncate text-lg font-semibold text-gold">{item.precoValor}</p>
           </div>
           {umClique && pedido.estado === "enviado" ? (
@@ -297,8 +295,8 @@ export default function EmpreendimentoModal({ item, onClose }) {
                 className="min-h-12 rounded-xl bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] disabled:opacity-60 sm:px-6">
                 {pedido.estado === "enviando" ? "Enviando..." : <><span className="sm:hidden">Solicitar condições</span><span className="hidden sm:inline">Solicitar condições deste imóvel</span></>}
               </button>
-              {pedido.erro && <span role="alert" className="max-w-[220px] text-right text-xs text-danger">{pedido.erro}</span>}
-              <button type="button" onClick={() => { pedido.usarOutrosDados(); abrirContato(sobre, "detalhe do empreendimento"); }} className="inline-flex min-h-11 items-center text-xs text-ink-3 underline underline-offset-2">
+              {pedido.erro && <span role="alert" className="max-w-[220px] text-right text-sm text-danger">{pedido.erro}</span>}
+              <button type="button" onClick={() => { pedido.usarOutrosDados(); abrirContato(sobre, "detalhe do empreendimento"); }} className="inline-flex min-h-11 items-center text-sm text-ink-3 underline underline-offset-2">
                 Usar outros dados
               </button>
             </div>

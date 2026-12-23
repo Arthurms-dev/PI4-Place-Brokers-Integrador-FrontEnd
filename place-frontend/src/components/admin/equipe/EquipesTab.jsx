@@ -61,7 +61,7 @@ function CartaoEquipe({ time, membros, times, onMudar, onEditar, onRemover, indi
               <button type="button" onClick={() => setRemovendo(true)} className="h-11 rounded-xl border border-danger/40 text-sm text-danger transition-colors hover:bg-danger/10">Excluir</button>
             )}
           </div>
-          {removendo && <p className="text-[12px] text-ink-3">Os corretores ficam sem equipe; nada é apagado deles.</p>}
+          {removendo && <p className="text-[13px] text-ink-3">Os corretores ficam sem equipe; nada é apagado deles.</p>}
         </div>
       )}
     </li>

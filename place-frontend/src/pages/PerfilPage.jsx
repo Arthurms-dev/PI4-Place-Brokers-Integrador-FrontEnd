@@ -159,13 +159,13 @@ export default function PerfilPage() {
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold">{user.name}</h1>
           <p className="text-[13px] text-ink-2">{user.role}</p>
-          <div className="mt-1.5 flex flex-wrap gap-x-3 text-[12px]">
+          <div className="mt-1.5 flex flex-wrap gap-x-3 text-[13px]">
             <button type="button" onClick={() => seletorFoto.current?.click()} disabled={enviandoFoto} className="inline-flex min-h-11 items-center text-gold hover:underline disabled:opacity-60">
               {enviandoFoto ? "Enviando..." : foto ? "Trocar foto" : "Adicionar foto"}
             </button>
             {foto && !enviandoFoto && <button type="button" onClick={tirarFoto} className="inline-flex min-h-11 items-center text-ink-3 hover:text-danger">Remover</button>}
           </div>
-          {erroFoto && <p role="alert" className="mt-1 text-[12px] text-danger">{erroFoto}</p>}
+          {erroFoto && <p role="alert" className="mt-1 text-[13px] text-danger">{erroFoto}</p>}
         </div>
         <input ref={seletorFoto} type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherFoto} className="hidden" aria-hidden="true" tabIndex={-1} />
       </header>
@@ -188,7 +188,7 @@ export default function PerfilPage() {
       <form onSubmit={trocarSenha} noValidate style={{ animationDelay: "140ms" }} className="animate-fade-up space-y-4 rounded-2xl border border-line bg-card p-5">
         <div>
           <h2 className="text-[15px] font-semibold">Alterar senha</h2>
-          <p className="text-[12px] text-ink-3">Mínimo de 8 caracteres. Misturar letras, números e símbolos deixa a senha mais forte.</p>
+          <p className="text-[13px] text-ink-3">Mínimo de 8 caracteres. Misturar letras, números e símbolos deixa a senha mais forte.</p>
         </div>
         <CampoSenha rotulo="Senha atual" valor={senha.senhaAtual} onChange={set("senhaAtual")} erro={errosSenha.senhaAtual} auto="current-password" />
         <div>

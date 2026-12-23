@@ -163,7 +163,6 @@ export default function PainelLeadsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p>
           <h1 className="text-xl font-semibold">{titulo}</h1>
           <p className="mt-1 max-w-[60ch] text-[13px] text-ink-2">
             Leads que ficaram 72 horas sem atendimento. {ehCorretor ? "Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Os corretores veem esta mesma lista, sem os dados do cliente."}

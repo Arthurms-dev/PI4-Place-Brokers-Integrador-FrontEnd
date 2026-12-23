@@ -40,7 +40,7 @@ export function ResumoOperacional() {
     <section aria-labelledby="painel-resumo-title" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="painel-resumo-title" className="text-base font-semibold">Resumo operacional</h2>
-        <p className="text-xs text-ink-3">{data ? periodo : "Indicadores consultados na API"}</p>
+        <p className="text-xs text-ink-3">{data ? periodo : ""}</p>
       </div>
       {loading && !data && (
         <Card role="status" aria-live="polite" className="text-sm text-ink-2">
@@ -49,7 +49,7 @@ export function ResumoOperacional() {
       )}
       {error && (
         <Card role="alert" className="border-danger/40 text-sm text-danger">
-          Não foi possível consultar os indicadores. Verifique a API, as permissões do administrador e as consultas do banco. Nenhum número estimado foi exibido.
+          Não conseguimos carregar os números agora. Atualize a página ou tente de novo em alguns minutos.
         </Card>
       )}
       {data && (
@@ -57,7 +57,7 @@ export function ResumoOperacional() {
           {indicadores.map((item) => (
             <Link key={item.id} to={item.link} className="block min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
               <Card className="h-full min-w-0 transition-colors hover:border-gold">
-                <p className="text-[12px] text-ink-2">{item.titulo}</p>
+                <p className="text-[13px] text-ink-2">{item.titulo}</p>
                 <p className="mt-2 break-words text-[clamp(1.4rem,2vw,1.85rem)] font-bold tracking-tight tabular-nums text-ink"><NumeroAnimado texto={item.valor} /></p>
                 <p className="mt-3 text-xs text-gold">Ver detalhes →</p>
               </Card>

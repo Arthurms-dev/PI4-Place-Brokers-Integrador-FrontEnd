@@ -14,7 +14,7 @@ function Objecao({ o, aberta, onAlternar }) {
         </span>
         <span className="min-w-0 flex-1">
           <b className="block text-[15px] font-semibold leading-snug">“{o.frase}”</b>
-          <small className="mt-0.5 block text-[12px] text-ink-3">{TEMAS[o.tema]}</small>
+          <small className="mt-0.5 block text-[13px] text-ink-3">{TEMAS[o.tema]}</small>
         </span>
         <Icon name="chevronDown" className={`mt-1 size-5 shrink-0 text-ink-3 transition-transform ${aberta ? "rotate-180" : ""}`} />
       </button>
@@ -55,7 +55,6 @@ export default function TreinamentoPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="pb-eyebrow">Treinamento</p>
         <h1 className="text-xl font-semibold">Treinamento: quebra de objeções</h1>
         <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
           Material de estudo para quem está começando. São caminhos, não scripts: adapte ao seu jeito de falar.
@@ -88,7 +87,7 @@ export default function TreinamentoPage() {
         </ul>
       )}
 
-      <p className="text-[12px] text-ink-3">Conteúdo de exemplo para a gerência revisar e completar com o jeito Place de atender.</p>
+      <p className="text-[13px] text-ink-3">Conteúdo de exemplo para a gerência revisar e completar com o jeito Place de atender.</p>
     </div>
   );
 }

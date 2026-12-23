@@ -67,7 +67,6 @@ export default function GerenteInicioPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão comercial</p>
         <h1 className="text-2xl font-semibold">Olá, {primeiroNome}!</h1>
         <p className="text-[13px] text-ink-2">{equipes.length ? `${equipes.map((e) => e.nome).join(" · ")} — ${membros.length} ${membros.length === 1 ? "corretor" : "corretores"}` : "Acompanhe a sua equipe."}</p>
       </div>
@@ -88,7 +87,7 @@ export default function GerenteInicioPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {indicadores.map(([rotulo, valor, destaque], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
+                <p className="text-[13px] text-ink-3">{rotulo}</p>
                 <p className={`mt-1 whitespace-nowrap text-xl font-semibold sm:text-2xl ${destaque ? "text-gold" : ""}`}>{valor}</p>
               </div>
             ))}
@@ -101,7 +100,7 @@ export default function GerenteInicioPage() {
                   <li key={v.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{v.empreendimento?.nome ?? "Empreendimento"}</p>
-                      <p className="truncate text-[12px] text-ink-3">{v.corretor?.nome} · {v.cliente?.nome}</p>
+                      <p className="truncate text-[13px] text-ink-3">{v.corretor?.nome} · {v.cliente?.nome}</p>
                     </div>
                     <span className="shrink-0 font-semibold text-gold">{brl(v.valor)}</span>
                   </li>
@@ -120,7 +119,7 @@ export default function GerenteInicioPage() {
                     <li key={r.id}>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="truncate">{r.nome}</span>
-                        <span className="shrink-0 text-ink-2">{brl(r.vgv)} <span className="ml-1 text-[12px] text-ink-3">{r.vendas} {r.vendas === 1 ? "venda" : "vendas"} · {r.leads} {r.leads === 1 ? "lead" : "leads"} no total</span></span>
+                        <span className="shrink-0 text-ink-2">{brl(r.vgv)} <span className="ml-1 text-[13px] text-ink-3">{r.vendas} {r.vendas === 1 ? "venda" : "vendas"} · {r.leads} {r.leads === 1 ? "lead" : "leads"} no total</span></span>
                       </div>
                       <Meter pct={(r.vgv / maior) * 100} atraso={i * 70} className="mt-1.5" />
                     </li>
@@ -142,7 +141,7 @@ export default function GerenteInicioPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{a.cliente?.nome ?? "—"}</p>
-                        <p className="truncate text-[12px] text-ink-3">{a.corretor?.nome} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
+                        <p className="truncate text-[13px] text-ink-3">{a.corretor?.nome} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
                       </div>
                       <Selo tom={a.status === "confirmado" ? "azul" : "neutro"}>{a.status === "confirmado" ? "Confirmado" : "Agendado"}</Selo>
                     </li>

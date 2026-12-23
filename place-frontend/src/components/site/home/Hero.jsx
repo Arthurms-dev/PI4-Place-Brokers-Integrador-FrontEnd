@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import LogoHero from "./LogoHero";
@@ -6,10 +6,10 @@ import pinoPlace from "@/assets/logo-pino.svg";
 import { ETAPAS_HOME, PRAZOS_HOME, numerosDoCatalogo, opcoesDeFaixa } from "@/lib/catalogoHome";
 
 const campo =
-  "h-12 w-full min-w-0 rounded-xl border border-[#d5dce6] bg-[#fff] px-3.5 text-[13px] text-[#102843] shadow-sm outline-none transition-[border-color,box-shadow] focus:border-[#c99041] focus:shadow-[0_0_0_3px_rgba(233,173,90,.15)]";
-const rotulo = "mb-1 block text-[12px] font-semibold text-[#51657d]";
+  "h-12 w-full min-w-0 rounded-xl border border-[#d5dce6] bg-[#fff] px-3.5 text-sm text-[#102843] shadow-sm outline-none transition-[border-color,box-shadow] focus:border-[#c99041] focus:shadow-[0_0_0_3px_rgba(233,173,90,.15)]";
+const rotulo = "mb-1 block text-sm font-semibold text-[#51657d]";
 
-export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, onBuscar }) {
+export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar }) {
   const [comErro, setComErro] = useState([]);
   const [indice, setIndice] = useState(0);
 
@@ -25,12 +25,6 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
   const destaqueTemValor = destaque && (destaque.precoMin != null || destaque.parcelaMin != null);
 
   const atualizar = (chave) => (evento) => onFiltros({ ...filtros, [chave]: evento.target.value });
-
-  useEffect(() => {
-    if (fotos.length < 2 || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
-    const intervalo = window.setInterval(() => setIndice((atual) => (atual + 1) % fotos.length), 8500);
-    return () => window.clearInterval(intervalo);
-  }, [fotos.length]);
 
   return (
     <section className="pb-c-hero relative isolate overflow-hidden" aria-labelledby="pb-home-hero-title">
@@ -58,23 +52,10 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                 {numeros.menorParcela != null && <li>parcelas a partir de <strong>R$ {numeros.menorParcela}</strong></li>}
               </ul>
             )}
-
-            <div className="mt-7 flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => onBuscar()}
-                type="button"
-                className="pb-c-primary inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0c2846] px-6 text-[13px] font-bold text-white shadow-lg transition-colors hover:bg-[#163c61]"
-              >
-                Explorar imóveis <Icon name="arrowRight" className="size-4" />
-              </button>
-              <a href="#acesso-exclusivo" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-[#9a6a2c] underline-offset-4 hover:underline">
-                Ver plantas e tabelas
-              </a>
-            </div>
           </div>
 
           <div className="pb-c-hero-visual relative min-w-0">
-            <div className="pb-c-photo relative h-[320px] overflow-hidden rounded-[26px] bg-[#1a334f] shadow-[0_25px_65px_-30px_rgba(8,21,43,.46)] sm:h-[440px] lg:h-[500px]">
+            <div className="pb-c-photo relative h-[320px] overflow-hidden rounded-[26px] bg-[#1a334f] shadow-[0_25px_65px_-30px_rgba(8,21,43,.46)] sm:h-[440px] lg:h-[430px]">
               {destaque ? (
                 <img
                   key={destaque.id}
@@ -95,7 +76,6 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                     </span>
                   </span>
                   <div className="absolute inset-x-6 bottom-6 sm:inset-x-8 sm:bottom-8">
-                    <p className="text-[12px] font-bold uppercase tracking-[.19em] text-[#eec37e]">Place Brokers</p>
                     <p className="mt-1 text-lg font-extrabold text-white sm:text-xl">Separando os melhores destaques</p>
                     <span className="pb-hero-fundo-barra mt-3 block h-1 w-40 overflow-hidden rounded-full bg-white/15" />
                   </div>
@@ -107,22 +87,21 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
               {destaque && (
                 <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white sm:bottom-7 sm:left-7 sm:right-7">
                   <div className="min-w-0">
-                    <p className="text-[12px] font-bold uppercase tracking-[.19em] text-[#eec37e]">EM DESTAQUE</p>
-                    <h2 className="mt-1 text-lg font-extrabold sm:text-xl">{destaque.title}</h2>
-                    <p className="mt-1 text-xs text-white/80">
-                      {[destaque.bairro, destaque.city].filter(Boolean).join(" · ")}
+                    <h2 className="text-lg font-extrabold sm:text-xl">{destaque.title}</h2>
+                    <p className="mt-1 text-sm text-white/85">
+                      {[destaque.bairro, destaque.city].filter(Boolean).join(", ")}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
                     {destaqueTemValor && (
-                      <p className="hidden text-right text-[12px] leading-tight text-white/75 sm:block">
+                      <p className="hidden text-right text-sm leading-tight text-white/75 sm:block">
                         {destaque.precoRotulo}
                         <strong className="block text-[17px] font-extrabold text-white">{destaque.precoValor}</strong>
                       </p>
                     )}
                     <Link
                       to={`/imoveis/${destaque.id}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/45 bg-white/20 px-5 text-xs font-bold text-white backdrop-blur-md hover:bg-white/30"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/45 bg-white/20 px-5 text-sm font-bold text-white backdrop-blur-md hover:bg-white/30"
                     >
                       Conhecer <Icon name="arrowRight" className="size-4" />
                     </Link>
@@ -187,7 +166,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
               onClick={() => setAvancados((v) => !v)}
               aria-expanded={avancados}
               aria-controls="pb-c-filtros-avancados"
-              className="inline-flex h-12 min-w-0 items-center justify-between gap-2 rounded-xl border border-[#d5dce6] px-3.5 text-[13px] font-semibold text-[#102843] lg:hidden"
+              className="inline-flex h-12 min-w-0 items-center justify-between gap-2 rounded-xl border border-[#d5dce6] px-3.5 text-sm font-semibold text-[#102843] lg:hidden"
             >
               <span className="truncate">Mais filtros{filtrosAtivos > 0 ? ` (${filtrosAtivos})` : ""}</span>
               <Icon name="chevronDown" className={`size-4 transition-transform ${avancados ? "rotate-180" : ""}`} />
@@ -239,22 +218,6 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
             </button>
           </div>
         </form>
-
-        {cidades.length > 0 && (
-          <div className="pb-c-cities mt-1 flex flex-wrap items-center gap-2 text-[#536881]">
-            <span className="text-[12px]">Populares:</span>
-            {cidades.slice(0, 5).map((cidade) => (
-              <button
-                key={cidade}
-                type="button"
-                onClick={() => onBuscar({ ...filtros, texto: cidade })}
-                className="inline-flex min-h-11 items-center rounded-full border border-[#cdd8e3] bg-white/80 px-3.5 text-[13px] hover:border-[#be8b43] hover:text-[#986827]"
-              >
-                {cidade}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );

@@ -116,9 +116,8 @@ export default function DashboardPage() {
     <div className="pb-dashboard-motion space-y-5">
       <div className="pb-page-header animate-fade-up flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="pb-eyebrow">{ehDiretor && diretoria ? diretoria.nome : "Visão executiva"}</p>
           <h1 className="pb-page-title">Indicadores</h1>
-          <p className="mt-1 text-[12px] text-ink-3">Período: {rotuloDoIntervalo(intervalo)}</p>
+          <p className="mt-1 text-[13px] text-ink-3">Período: {rotuloDoIntervalo(intervalo)}</p>
           <p className="mt-2 text-[13px] text-ink-2">{ehDiretor ? "VGV e vendas das equipes da sua diretoria; acessos e agendamentos são da Place toda." : "Acompanhe a performance dos seus imóveis, contatos e agendamentos."}</p>
         </div>
         <SeletorPeriodo filtro={filtro} onMudar={setFiltro} />
@@ -140,7 +139,7 @@ export default function DashboardPage() {
       {erro && (
         <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm">
           <p className="text-danger">{erro}</p>
-          <p className="mt-1 text-xs text-ink-2">Verifique a conexão com a API, suas permissões e as tabelas necessárias no banco de dados.</p>
+          <p className="mt-1 text-xs text-ink-2">Atualize a página ou tente de novo em alguns minutos.</p>
           <button type="button" onClick={carregar} className="mt-3 inline-flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm hover:border-gold">
             <Icon name="refresh" className="size-4" /> Tentar de novo
           </button>

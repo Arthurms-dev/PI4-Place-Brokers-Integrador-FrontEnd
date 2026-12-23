@@ -27,4 +27,4 @@ export function AdminShell({ user, children, items, home, promo, atalhos }) {
       {atalhos && <BarraInferior atalhos={atalhos} menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((v) => !v)} />}
     </div>
   );
-}
+}

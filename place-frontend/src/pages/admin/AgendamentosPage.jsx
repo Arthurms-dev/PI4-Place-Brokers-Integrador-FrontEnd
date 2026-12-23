@@ -105,7 +105,6 @@ export default function AgendamentosPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Operação comercial</p>
         <h1 className="text-xl font-semibold">Agendamentos</h1>
         <p className="text-[13px] text-ink-2">Visitas a imóveis e reuniões marcadas com os clientes.</p>
       </div>

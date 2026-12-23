@@ -131,7 +131,6 @@ export default function ClientesPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p>
           <h1 className="text-xl font-semibold">Clientes</h1>
           <p className="text-[13px] text-ink-2">Carteira de todos os corretores.</p>
         </div>
@@ -148,7 +147,7 @@ export default function ClientesPage() {
       <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1 sm:grid-cols-3">
         {[["Clientes", clientes.length], ["Com venda confirmada", comVenda], ["Novos no mês", novosNoMes]].map(([r, n], i) => (
           <div key={r} style={{ animationDelay: `${i * 70}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-            <p className="text-[12px] text-ink-3">{r}</p>
+            <p className="text-[13px] text-ink-3">{r}</p>
             <p className="mt-1 text-2xl font-semibold">{n}</p>
           </div>
         ))}
@@ -178,7 +177,7 @@ export default function ClientesPage() {
                     <p className="truncate text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-[12px] text-ink-3">{dataCurta(c.criadoEm)}</span>
+                    <span className="text-[13px] text-ink-3">{dataCurta(c.criadoEm)}</span>
                     {c.telefone && (
                       <a href={zap(c.telefone, c.nome)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${c.nome}`} title="Abrir WhatsApp"
                         className="grid size-11 place-items-center rounded-full border border-[#25D366]/40 text-[#25D366] transition-colors hover:bg-[#25D366]/10">

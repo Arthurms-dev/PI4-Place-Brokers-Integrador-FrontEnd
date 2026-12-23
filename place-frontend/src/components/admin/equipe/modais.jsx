@@ -120,7 +120,7 @@ export function ModalUsuarioInterno({ diretorias, construtoras = [], cargoInicia
             {CARGOS_INTERNOS.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
           </select>
         </Campo>
-        {descricao && <p className="text-[12px] text-ink-3">{descricao}</p>}
+        {descricao && <p className="text-[13px] text-ink-3">{descricao}</p>}
         {f.cargo === "diretor" && (
           <Campo rotulo="Diretoria" erro={erros.diretoriaId}>
             <select value={f.diretoriaId} onChange={set("diretoriaId")} className={`${CAMPO} ${borda(erros, "diretoriaId")}`}>
@@ -140,7 +140,7 @@ export function ModalUsuarioInterno({ diretorias, construtoras = [], cargoInicia
         <Campo rotulo="Nome" erro={erros.nome}><input value={f.nome} onChange={set("nome")} autoComplete="off" className={`${CAMPO} ${borda(erros, "nome")}`} /></Campo>
         <Campo rotulo="E-mail" erro={erros.email}><input type="email" value={f.email} onChange={set("email")} autoComplete="off" className={`${CAMPO} ${borda(erros, "email")}`} /></Campo>
         <Campo rotulo="Senha temporária" erro={erros.password}><PasswordField value={f.password} onChange={set("password")} autoComplete="new-password" inputClassName={`${CAMPO} ${borda(erros, "password")} pr-12`} /></Campo>
-        <p className="text-[12px] text-ink-3">Já entra aprovado. Combine a senha temporária por fora: no primeiro login o site pede para a pessoa criar a própria senha.</p>
+        <p className="text-[13px] text-ink-3">Já entra aprovado. Combine a senha temporária por fora: no primeiro login o site pede para a pessoa criar a própria senha.</p>
         <Erro texto={erroGeral && !Object.keys(erros).length ? erroGeral : ""} />
         <Botao enviando={enviando}>Criar acesso</Botao>
       </form>

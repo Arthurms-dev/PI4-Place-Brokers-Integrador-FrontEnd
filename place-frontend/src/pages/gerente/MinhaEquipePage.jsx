@@ -20,7 +20,6 @@ export default function MinhaEquipePage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Pessoas e desempenho</p>
         <h1 className="text-xl font-semibold">Minha equipe</h1>
         <p className="text-[13px] text-ink-2">Os corretores que respondem a você e como cada um está.</p>
       </div>
@@ -37,7 +36,7 @@ export default function MinhaEquipePage() {
                 <h2 className="text-[15px] font-semibold">{eq.nome}</h2>
                 {eq.sede && <Selo tom="ouro">{eq.sede}</Selo>}
                 {eq.diretoria && <Selo tom="azul">{eq.diretoria}</Selo>}
-                <span className="text-[12px] text-ink-3">{doTime.length} {doTime.length === 1 ? "corretor" : "corretores"}</span>
+                <span className="text-[13px] text-ink-3">{doTime.length} {doTime.length === 1 ? "corretor" : "corretores"}</span>
               </div>
               {doTime.length === 0 ? (
                 <Vazio>Nenhum corretor nesta equipe ainda. O admin move os corretores em Equipe.</Vazio>

@@ -4,6 +4,7 @@ import { deveVoltarAoTopo } from "@/lib/rolagem";
 import { ContatoProvider } from "./ContatoProvider";
 import SiteFooter from "./SiteFooter";
 import SiteHeader from "./SiteHeader";
+import "@/styles/home.css";
 
 // Trocou de página pelo menu ou por um link: abre no topo (o React Router não faz isso sozinho).
 function VoltarAoTopo() {
@@ -25,7 +26,7 @@ export default function SiteLayout() {
       <VoltarAoTopo />
       <div className="pb-site min-h-screen bg-page text-ink">
         <SiteHeader />
-        <Outlet />
+        <div className="pb-home-clara"><Outlet /></div>
         <SiteFooter />
       </div>
     </ContatoProvider>

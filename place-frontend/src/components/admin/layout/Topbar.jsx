@@ -85,7 +85,7 @@ export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = 
 
       <div className="flex items-center gap-2 sm:gap-4">
         <Link to="/" aria-label="Ver site público da Place Brokers"
-          className="hidden h-11 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-[12px] font-medium text-ink-2 transition-colors hover:border-gold/50 hover:text-gold md:inline-flex">
+          className="hidden h-11 shrink-0 items-center gap-2 rounded-lg border border-line px-3 text-[13px] font-medium text-ink-2 transition-colors hover:border-gold/50 hover:text-gold md:inline-flex">
           <Icon name="home" className="size-4" /> Ver site
         </Link>
         {user?.cargo === "corretor" && <SinoLeads />}

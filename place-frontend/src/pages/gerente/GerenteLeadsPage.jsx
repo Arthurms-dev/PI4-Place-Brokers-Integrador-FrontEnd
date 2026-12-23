@@ -130,7 +130,6 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão do funil</p>
         <h1 className="text-xl font-semibold">{titulo}</h1>
         <p className="text-[13px] text-ink-2">{descricao(leads.length)}</p>
       </div>
@@ -171,7 +170,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                   <div className="min-w-0">
                     <h3 className="truncate font-semibold">{l.nome}</h3>
                     <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
-                    {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
+                    {l.atendidoAntes && <p className="mt-0.5 text-[13px] font-medium text-gold">Já foi atendido antes</p>}
                   </div>
                   <Selo tom={tom}>{rotulo}</Selo>
                 </div>
@@ -188,11 +187,11 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
                 )}
                 {l.mensagem && <MensagemLead texto={l.mensagem} />}
                 {l.comGerente ? (
-                  <p className="text-[12px] font-medium text-amber-300">Com você para distribuir</p>
+                  <p className="text-[13px] font-medium text-amber-300">Com você para distribuir</p>
                 ) : (
-                  <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome ?? "nenhum"}</span></p>
+                  <p className="text-[13px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome ?? "nenhum"}</span></p>
                 )}
-                {l.saidaMotivo && <p className="text-[12px] text-ink-3">Saída: <span className="text-ink-2">{MOTIVOS_SAIDA[l.saidaMotivo]}</span></p>}
+                {l.saidaMotivo && <p className="text-[13px] text-ink-3">Saída: <span className="text-ink-2">{MOTIVOS_SAIDA[l.saidaMotivo]}</span></p>}
                 {historico && <LeadAtividadesToggle leadId={l.id} listar={historico} somenteLeitura />}
                 <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} escopo={escopo} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); }} />
                 {marcarSaida && <MarcarSaida lead={l} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}

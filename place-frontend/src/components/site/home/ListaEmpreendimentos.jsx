@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
-import { SEGMENTOS_HOME, ordenarCatalogo } from "@/lib/catalogoHome";
+import { useAcessoExclusivo } from "@/hooks/useAcessoExclusivo";
+import { FOTOS_LIVRES, SEGMENTOS_HOME, ordenarCatalogo } from "@/lib/catalogoHome";
 import { BotaoFavorito, useFavoritos } from "../favoritos";
-import Reveal from "../Reveal";
 import { Etiquetas, Foto } from "./pecas";
 
 const POR_PAGINA = 6;
@@ -16,11 +16,12 @@ export function CartaoImovel({ p, i, onFalar }) {
   const destino = `/imoveis/${p.id}`;
   const ehParcela = p.precoRotulo === "Parcelas a partir de";
   const temValor = p.precoMin != null || ehParcela;
-  const fotos = (p.galeria?.length ?? 0) + (p.image ? 1 : 0);
-  const ficha = [p.quartosTexto, p.area].filter(Boolean).join(" · ");
+  const total = (p.galeria?.length ?? 0) + (p.image ? 1 : 0);
+  const fotos = useAcessoExclusivo() ? total : Math.min(total, FOTOS_LIVRES); // o que a pessoa vai ver ao abrir
+  const ficha = [p.quartosTexto, p.area].filter(Boolean).join(", ");
 
   return (
-    <Reveal atraso={(i % 3) * 60}>
+    <div>
       <article className="pb-home-imovel group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce4ed] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#c99e64] hover:shadow-xl">
         <div className="relative overflow-hidden">
           <Link to={destino} aria-label={`Ver detalhes de ${p.title}`} className="block aspect-[1.45] overflow-hidden">
@@ -28,11 +29,11 @@ export function CartaoImovel({ p, i, onFalar }) {
           </Link>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
           <div className="absolute left-3 top-3">
-            <Etiquetas p={p} comSegmento tamanho="text-[12px]" />
+            <Etiquetas p={p} comSegmento tamanho="text-sm" />
           </div>
           <BotaoFavorito id={p.id} titulo={p.title} className="absolute right-2 top-2 size-11!" />
           {fotos > 1 && (
-            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[#08152b]/75 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur">
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[#08152b]/75 px-2.5 py-1 text-sm font-semibold text-white backdrop-blur">
               {fotos} fotos
             </span>
           )}
@@ -40,7 +41,7 @@ export function CartaoImovel({ p, i, onFalar }) {
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
           {p.construtora && (
-            <p className="text-[12px] font-bold uppercase tracking-[.12em] text-[#8f6129]">{p.construtora}</p>
+            <p className="text-sm font-semibold text-[#8f6129]">{p.construtora}</p>
           )}
           {/* Área de toque de 44 px sem mudar o espaço do título (padding compensado pela margem negativa). */}
           <Link
@@ -49,22 +50,22 @@ export function CartaoImovel({ p, i, onFalar }) {
           >
             <span className="line-clamp-2">{p.title}</span>
           </Link>
-          <p className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-[#61748b]">
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#61748b]">
             <Icon name="mapPin" className="size-3.5 shrink-0" />
             <span className="truncate">{[p.bairro, p.cidade].filter((v) => v && v !== "A confirmar").join(", ")}</span>
           </p>
-          {ficha && <p className="mt-2 text-[12.5px] font-medium text-[#43566c]">{ficha}</p>}
+          {ficha && <p className="mt-2 text-sm font-medium text-[#43566c]">{ficha}</p>}
 
           <div className="h-4 shrink-0" aria-hidden="true" />
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#e6ebf1] pt-4">
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#5b6e86]">{temValor ? p.precoRotulo : "Valores"}</p>
+              <p className="text-sm font-semibold text-[#5b6e86]">{temValor ? p.precoRotulo : "Valores"}</p>
               <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-[#102843]">
                 {temValor ? (
                   ehParcela ? (
                     <>
                       {p.precoValor.replace("/mês", "")}
-                      <span className="ml-0.5 text-[13px] font-bold text-[#8f6129]">/mês</span>
+                      <span className="ml-0.5 text-sm font-bold text-[#8f6129]">/mês</span>
                     </>
                   ) : p.precoValor
                 ) : "Sob consulta"}
@@ -73,14 +74,14 @@ export function CartaoImovel({ p, i, onFalar }) {
             <button
               type="button"
               onClick={() => onFalar(p)}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#0c2846] px-3.5 text-[12px] font-bold text-white transition-colors hover:bg-[#163c61]"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#0c2846] px-3.5 text-sm font-bold text-white transition-colors hover:bg-[#163c61]"
             >
-              Quero saber mais
+              Tenho interesse
             </button>
           </div>
         </div>
       </article>
-    </Reveal>
+    </div>
   );
 }
 
@@ -113,7 +114,6 @@ export default function ListaEmpreendimentos({
     <section id="lista" aria-labelledby="titulo-lista" className="pb-c-catalog mx-auto max-w-7xl scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-16">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-site-eyebrow">Catálogo atualizado</p>
           <h2 id="titulo-lista" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-[32px]">
             {chips.length ? "Resultados para você" : "Empreendimentos à venda"}
           </h2>
@@ -127,17 +127,17 @@ export default function ListaEmpreendimentos({
             type="button"
             onClick={() => setSoFavoritos((valor) => !valor)}
             aria-pressed={soFavoritos}
-            className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+            className={`min-h-11 rounded-xl border px-3 text-sm font-semibold transition-colors ${
               soFavoritos ? "border-[#c89650] bg-[#fff5e5] text-[#83561b]" : "border-line bg-white text-ink-2 hover:text-ink"
             }`}
           >
-            ♥ Favoritos{ids.length ? ` (${ids.length})` : ""}
+            Favoritos{ids.length ? ` (${ids.length})` : ""}
           </button>
           <select
             value={ordem}
             onChange={(evento) => setOrdem(evento.target.value)}
             aria-label="Ordenar imóveis"
-            className="min-h-11 rounded-xl border border-line bg-white px-3 text-xs font-semibold text-ink-2 outline-none focus:border-[#c89650]"
+            className="min-h-11 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink-2 outline-none focus:border-[#c89650]"
           >
             <option value="relevancia">Em destaque</option>
             <option value="menor">Menor valor</option>
@@ -156,7 +156,7 @@ export default function ListaEmpreendimentos({
               type="button"
               onClick={() => onSegmento(opcao.id)}
               aria-pressed={ativo}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-[12.5px] font-bold transition-colors ${
+              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-bold transition-colors ${
                 ativo ? "border-[#0c2846] bg-[#0c2846] text-white" : "border-[#d5dee8] bg-white text-[#2b4058] hover:border-[#c89650]"
               }`}
             >
@@ -173,12 +173,12 @@ export default function ListaEmpreendimentos({
               key={campo}
               type="button"
               onClick={() => onRemoverChip(campo)}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#dabd92] bg-[#fff5e6] px-3 text-xs font-semibold text-[#77511d]"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full border border-[#dabd92] bg-[#fff5e6] px-3 text-sm font-semibold text-[#77511d]"
             >
               {texto} <Icon name="x" className="size-3.5" />
             </button>
           ))}
-          <button type="button" onClick={onLimpar} className="min-h-11 px-2 text-xs font-medium text-ink-2 underline-offset-2 hover:underline">
+          <button type="button" onClick={onLimpar} className="min-h-11 px-2 text-sm font-medium text-ink-2 underline-offset-2 hover:underline">
             Limpar filtros
           </button>
         </div>

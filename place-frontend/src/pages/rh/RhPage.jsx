@@ -67,7 +67,7 @@ function Candidatura({ c, onAtualizada, onApagada }) {
             <Selo tom={st.tom}>{st.rotulo}</Selo>
             {c.reenvios > 0 && <Selo>Reenviou {c.reenvios}x</Selo>}
           </div>
-          <p className="truncate text-[12px] text-ink-3">
+          <p className="truncate text-[13px] text-ink-3">
             {NOME_DA_AREA[c.area] ?? c.area}{c.unidade ? ` · ${c.unidade}` : ""} · {c.vaga?.titulo ?? "Banco de talentos"} · {dataCurta(c.criado_em)}
           </p>
         </div>
@@ -97,7 +97,7 @@ function Candidatura({ c, onAtualizada, onApagada }) {
       </div>
 
       {aprovadoCorretor && (
-        <p className="mt-3 rounded-xl bg-emerald-500/10 px-3 py-2 text-[12px] text-emerald-300">
+        <p className="mt-3 rounded-xl bg-emerald-500/10 px-3 py-2 text-[13px] text-emerald-300">
           Aprovado como corretor: o botão do WhatsApp já leva o link de cadastro. Depois ele aparece em Equipe → Aprovações.
         </p>
       )}
@@ -120,19 +120,19 @@ function Candidatura({ c, onAtualizada, onApagada }) {
             </button>
             {confirmarApagar ? (
               <span className="flex items-center gap-2">
-                <span className="text-[12px] text-ink-2">Apagar dados e currículo?</span>
+                <span className="text-[13px] text-ink-2">Apagar dados e currículo?</span>
                 <button type="button" disabled={salvando} onClick={apagar} className="h-11 rounded-xl border border-danger/50 px-3 text-[13px] text-danger hover:bg-danger/10">Apagar</button>
                 <button type="button" onClick={() => setConfirmarApagar(false)} className="h-11 rounded-xl border border-line px-3 text-[13px] text-ink-2">Cancelar</button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirmarApagar(true)} className="h-11 rounded-xl px-3 text-[12px] text-ink-3 hover:text-danger">
+              <button type="button" onClick={() => setConfirmarApagar(true)} className="h-11 rounded-xl px-3 text-[13px] text-ink-3 hover:text-danger">
                 Apagar a pedido da pessoa (LGPD)
               </button>
             )}
           </div>
         </div>
       )}
-      {erro && <p role="alert" className="mt-2 text-[12px] text-danger">{erro}</p>}
+      {erro && <p role="alert" className="mt-2 text-[13px] text-danger">{erro}</p>}
     </li>
   );
 }
@@ -365,7 +365,7 @@ function Vagas({ vagas, setVagas }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{v.titulo}</p>
-                  <p className="text-[12px] text-ink-3">
+                  <p className="text-[13px] text-ink-3">
                     {NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}{v.vinculo ? ` · ${NOME_DO_VINCULO[v.vinculo]}` : ""} · criada em {dataCurta(v.criado_em)}
                     {v.prazo ? ` · até ${dataLonga(v.prazo)}` : ""}
                   </p>
@@ -405,7 +405,6 @@ export default function RhPage({ aba: abaInicial = "candidaturas", comAbas = fal
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Trabalhe conosco</p>
         <h1 className="text-xl font-semibold">{aba === "vagas" ? "Vagas" : "Candidaturas"}</h1>
         <p className="text-[13px] text-ink-2">
           {aba === "vagas" ? "Vaga aberta aparece no site. Sem vaga, a candidatura vai para o banco de talentos." : "Quem se candidatou pelo site. Mude o status, anote e abra o currículo."}

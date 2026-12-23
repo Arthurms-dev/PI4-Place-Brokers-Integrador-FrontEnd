@@ -66,7 +66,7 @@ export default function TipologiasPublicas({ tipologias = [] }) {
                   {caracteristicas.map((caracteristica) => (
                     <span
                       key={caracteristica}
-                      className="rounded-lg bg-card-2 px-3 py-2 text-xs font-medium text-ink-2"
+                      className="rounded-lg bg-card-2 px-3 py-2 text-sm font-medium text-ink-2"
                     >
                       {caracteristica}
                     </span>
@@ -82,7 +82,7 @@ export default function TipologiasPublicas({ tipologias = [] }) {
         })}
       </ul>
 
-      <p className="text-xs leading-relaxed text-ink-3">
+      <p className="text-sm leading-relaxed text-ink-3">
         As características podem variar conforme a unidade.
         Consulte um especialista para confirmar a disponibilidade.
       </p>

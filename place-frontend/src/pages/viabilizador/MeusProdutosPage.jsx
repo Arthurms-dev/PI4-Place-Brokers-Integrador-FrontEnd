@@ -159,7 +159,6 @@ export default function MeusProdutosPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Portfólio</p>
         <h1 className="text-xl font-semibold">Meus produtos</h1>
         <p className="text-[13px] text-ink-2">{construtora ? `Produtos da ${construtora.nome.replace(/\.$/, "")}. ` : ""}Marque como esgotado quando as unidades acabarem e mantenha o preço em dia. O restante do cadastro é do admin.</p>
       </div>

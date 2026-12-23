@@ -28,7 +28,7 @@ function Situacao({ painel }) {
   const { situacao, mensagem } = painel.horario;
   const cor = situacao === "fechada" ? "border-line text-ink-2" : situacao === "chegada" ? "border-gold/50 text-gold" : "border-ok/50 text-ok";
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px]", cor)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px]", cor)}>
       <Icon name="clock" className="size-3.5" />
       {mensagem}
     </span>
@@ -54,8 +54,8 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
       </span>
       <span className="min-w-0 flex-1">
         <b className="block truncate text-[14px] font-medium">{c.nome}</b>
-        <small className="block text-[12px] text-ink-3">
-          <span className={cn("mr-1.5 inline-block rounded-full px-2 py-px text-[11px] font-medium", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
+        <small className="block text-[13px] text-ink-3">
+          <span className={cn("mr-1.5 inline-block rounded-full px-2 py-px text-[13px] font-medium", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
           Chegou às {horaRecife(c.chegouEm)}
           {c.recebidos > 0 && ` · ${c.recebidos} lead${c.recebidos > 1 ? "s" : ""} hoje`}
         </small>
@@ -84,7 +84,7 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
           <Icon name="x" className="size-4" />
         </button>
       )}
-      {semPermissao && <small className="basis-full text-[12px] text-amber-300">Quem libera: {c.quemLibera}</small>}
+      {semPermissao && <small className="basis-full text-[13px] text-amber-300">Quem libera: {c.quemLibera}</small>}
     </li>
   );
 }
@@ -150,7 +150,6 @@ export default function RoletaPage() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Recepção</p>
           <h1 className="text-xl font-semibold">Roleta do dia</h1>
           <p className="mt-1 text-[13px] text-ink-2">{primeiraMaiuscula(diaPorExtenso(painel.dia))}</p>
         </div>
@@ -258,7 +257,7 @@ export default function RoletaPage() {
         <CardHeader
           title={`Leads aguardando corretor (${painel.aguardando.length})`}
           description={painel.aguardando.length ? motivoAguardando(painel) : semRoletaHoje ? "Nenhum lead parado. Sem roleta hoje: lead novo do site espera o admin distribuir em Leads." : "Nenhum lead parado. Quem chega pelo site entra na roleta na hora."}
-          action={ehAdmin ? <Link to="/admin/leads" className="inline-flex min-h-11 items-center text-[12px] text-gold hover:underline">Abrir Leads</Link> : null}
+          action={ehAdmin ? <Link to="/admin/leads" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Abrir Leads</Link> : null}
         />
         {painel.aguardando.length > 0 && (
           <ul className="divide-y divide-line-soft">
@@ -266,9 +265,9 @@ export default function RoletaPage() {
               <li key={l.id} className={cn("flex items-center justify-between gap-3 py-2.5", parado(l) && "-mx-2 rounded-xl bg-danger/10 px-2")}>
                 <span className="min-w-0">
                   <b className="block truncate text-[14px] font-medium">{l.nome}</b>
-                  <small className="block truncate text-[12px] text-ink-3">{l.empreendimento?.nome ?? SEGMENTOS[l.segmento] ?? "Sem empreendimento"} · {l.origem ?? "site"}</small>
+                  <small className="block truncate text-[13px] text-ink-3">{l.empreendimento?.nome ?? SEGMENTOS[l.segmento] ?? "Sem empreendimento"} · {l.origem ?? "site"}</small>
                 </span>
-                <span className={cn("shrink-0 text-[12px]", parado(l) ? "font-semibold text-danger" : "text-ink-2")}>
+                <span className={cn("shrink-0 text-[13px]", parado(l) ? "font-semibold text-danger" : "text-ink-2")}>
                   {parado(l) ? `parado ${tempoDesde(naRoletaDesde(l))}` : tempoDesde(naRoletaDesde(l))}
                 </span>
               </li>
@@ -277,7 +276,7 @@ export default function RoletaPage() {
         )}
       </Card>
 
-      <p className="order-5 text-[12px] text-ink-3 lg:order-none">
+      <p className="order-5 text-[13px] text-ink-3 lg:order-none">
         Os leads vão para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.
         Quem ainda não escolheu o empreendimento vai para corretores com foco em algum do segmento que procura.
         A reserva recebe os leads de um empreendimento quando todos da lista principal com foco nele tiverem recebido 2 leads no dia, ou quando nenhum tiver esse foco.

@@ -4,7 +4,6 @@ import { useAcessoExclusivo } from "@/hooks/useAcessoExclusivo";
 import { acessoLiberado } from "@/lib/catalogoHome";
 import { rolarAteSecao } from "@/lib/rolagem";
 import FormularioContato from "../FormularioContato";
-import Reveal from "../Reveal";
 
 const BENEFICIOS = [
   ["book", "Plantas e implantação", "Veja a distribuição de cada apartamento e do condomínio."],
@@ -30,12 +29,12 @@ export default function AcessoExclusivo({ opcoes }) {
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="pb-d-exclusivo-curto" className="text-[16px]! font-extrabold leading-tight">Acesso liberado</h2>
-            <p className="mt-0.5 text-[13px] leading-snug text-white/75">Galeria completa, plantas e condições em cada empreendimento.</p>
+            <p className="mt-0.5 text-sm leading-snug text-white/75">Galeria completa, plantas e condições em cada empreendimento.</p>
           </div>
           <button
             type="button"
             onClick={() => rolarAteSecao("lista")}
-            className="min-h-11 shrink-0 rounded-full bg-gold-gradient px-4 text-[13px] font-bold text-[#1a1408]"
+            className="min-h-11 shrink-0 rounded-full bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]"
           >
             Ver imóveis
           </button>
@@ -43,16 +42,13 @@ export default function AcessoExclusivo({ opcoes }) {
       </section>
     )}
     <section id="acesso-exclusivo" aria-labelledby="pb-d-exclusivo" className={`mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 ${jaChegouLiberado ? "max-sm:hidden" : ""}`}>
-      <Reveal>
+      <div>
         <div className="pb-d-exclusivo relative overflow-hidden rounded-[28px] p-6 text-white sm:p-10 lg:p-12">
           <div className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-[#e9ad5a]/20 blur-3xl" aria-hidden="true" />
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
             <div>
-              <p className="pb-d-overline">
-                <span className="inline-block h-[2px] w-7 bg-[#e9ad5a]" /> Área do comprador
-              </p>
-              <h2 id="pb-d-exclusivo" className="mt-4 text-[28px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
-                O material completo fica com quem <span className="text-gold-gradient">se cadastra.</span>
+              <h2 id="pb-d-exclusivo" className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
+                O material completo fica com quem se cadastra.
               </h2>
               <p className="mt-3 max-w-lg text-[15px] leading-7 text-white/75">
                 Cadastro rápido e gratuito. Um especialista da Place tira suas dúvidas e você acessa tudo que os portais não mostram.
@@ -64,8 +60,8 @@ export default function AcessoExclusivo({ opcoes }) {
                       <Icon name={icone} className="size-5" />
                     </span>
                     <span>
-                      <strong className="block text-[14px]">{titulo}</strong>
-                      <span className="text-[12.5px] leading-5 text-white/65">{texto}</span>
+                      <strong className="block text-[15px]">{titulo}</strong>
+                      <span className="text-sm leading-5 text-white/65">{texto}</span>
                     </span>
                   </li>
                 ))}
@@ -86,14 +82,14 @@ export default function AcessoExclusivo({ opcoes }) {
               ) : (
                 <>
                   <h3 className="text-xl font-extrabold">Liberar meu acesso</h3>
-                  <p className="mb-4 mt-1 text-[13px] text-[#516783]">Leva menos de 1 minuto.</p>
+                  <p className="mb-4 mt-1 text-sm text-[#516783]">Leva menos de 1 minuto.</p>
                   <FormularioContato opcoes={opcoes} canal="home - acesso exclusivo" textoBotao="Quero ver o material completo" />
                 </>
               )}
             </div>
           </div>
         </div>
-      </Reveal>
+      </div>
     </section>
     </>
   );

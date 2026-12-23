@@ -49,7 +49,6 @@ export default function GerenteAgendaPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Programação</p>
         <h1 className="text-xl font-semibold">Agenda da equipe</h1>
         <p className="text-[13px] text-ink-2">Visitas e reuniões dos seus corretores.</p>
       </div>
@@ -85,7 +84,7 @@ export default function GerenteAgendaPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{a.cliente?.nome ?? "—"}</p>
                       <p className="truncate text-[13px] text-ink-2">{a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
-                      <p className="truncate text-[12px] text-ink-3">Corretor: {a.corretor?.nome}</p>
+                      <p className="truncate text-[13px] text-ink-3">Corretor: {a.corretor?.nome}</p>
                     </div>
                     <Selo tom={tom}>{rotulo}</Selo>
                   </li>

@@ -1,6 +1,5 @@
 import { useId, useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import Reveal from "../Reveal";
 import { Foto } from "./pecas";
 
 const EM_DESTAQUE = 6;
@@ -41,32 +40,32 @@ export default function Cidades({ itens, ativa, onEscolher }) {
 
   return (
     <section id="cidades" aria-labelledby="titulo-cidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6">
-      <Reveal className="mb-5">
+      <div className="mb-5">
         <h2 id="titulo-cidades" className="text-2xl font-semibold sm:text-3xl">Explore por cidade</h2>
-        <p className="mt-1 text-[14px] text-ink-2">Do litoral sul à Região Metropolitana.</p>
-      </Reveal>
+        <p className="mt-1 text-[15px] text-ink-2">Do litoral sul à Região Metropolitana.</p>
+      </div>
       <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${outras.length ? "md:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-5"}`}>
         {destaque.map((g, i) => {
           // Com "Outras cidades", a maior cidade ocupa 2 colunas em todas as telas e a grade fecha certinho.
           const larga = i === 0;
           const larguraPc = outras.length ? "md:col-span-2" : "md:col-span-1";
           return (
-            <Reveal key={g.cidade} atraso={i * 60} className={larga ? `col-span-2 ${larguraPc} md:h-full` : ""}>
+            <div key={g.cidade} className={larga ? `col-span-2 ${larguraPc} md:h-full` : ""}>
               <button type="button" onClick={() => escolher(g.cidade)} aria-pressed={ativa === g.cidade}
                 className={`group relative block aspect-5/4 w-full overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-1 md:aspect-4/3 ${larga && outras.length ? "md:aspect-auto md:h-full" : ""} ${ativa === g.cidade ? "border-gold ring-2 ring-gold/40" : "border-line hover:border-gold/60"}`}>
                 {g.exemplo ? <Foto p={g.exemplo} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="absolute inset-0 bg-card-2" />}
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <p className="text-lg font-semibold leading-tight">{g.cidade}</p>
-                  <p className="text-[12px] text-ink-2">{plural(g.total)}</p>
+                  <p className="text-sm text-ink-2">{plural(g.total)}</p>
                 </div>
               </button>
-            </Reveal>
+            </div>
           );
         })}
 
         {outras.length > 0 && (
-          <Reveal atraso={destaque.length * 60}>
+          <div>
             <button
               type="button"
               onClick={() => setAbertas((v) => !v)}
@@ -79,16 +78,16 @@ export default function Cidades({ itens, ativa, onEscolher }) {
               </span>
               <span>
                 <span className="block text-lg font-semibold leading-tight">Outras cidades</span>
-                <span className="block text-[12px] text-ink-2">
+                <span className="block text-sm text-ink-2">
                   {outras.length} cidades · {plural(totalOutras)}
                 </span>
-                <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-[13px] font-semibold">
+                <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-sm font-semibold">
                   {mostrarOutras ? "Fechar" : "Ver todas"}
                   <Icon name="arrowRight" className={`size-4 text-[#f3c47a] transition-transform ${mostrarOutras ? "-rotate-90" : "rotate-90"}`} />
                 </span>
               </span>
             </button>
-          </Reveal>
+          </div>
         )}
       </div>
 
@@ -100,10 +99,10 @@ export default function Cidades({ itens, ativa, onEscolher }) {
                 type="button"
                 onClick={() => escolher(g.cidade)}
                 aria-pressed={ativa === g.cidade}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full border bg-[#0b203b] px-4 text-[14px] font-semibold text-white transition hover:bg-[#13315a] ${ativa === g.cidade ? "border-[#e9ad5a] ring-2 ring-[#e9ad5a]/40" : "border-[#0b203b]"}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border bg-[#0b203b] px-4 text-[15px] font-semibold text-white transition hover:bg-[#13315a] ${ativa === g.cidade ? "border-[#e9ad5a] ring-2 ring-[#e9ad5a]/40" : "border-[#0b203b]"}`}
               >
                 {g.cidade}
-                <span className="text-[12px] font-normal opacity-70">{g.total}</span>
+                <span className="text-sm font-normal opacity-70">{g.total}</span>
               </button>
             </li>
           ))}

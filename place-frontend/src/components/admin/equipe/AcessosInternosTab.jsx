@@ -30,7 +30,7 @@ function Linha({ m, diretorias, onMudar }) {
         <Avatar nome={m.nome} src={m.avatar_url} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{m.nome}</p>
-          <p className="truncate text-[12px] text-ink-3">{m.email}</p>
+          <p className="truncate text-[13px] text-ink-3">{m.email}</p>
         </div>
         <Selo tom="ouro">{NOME_DO_CARGO[m.cargo] ?? m.cargo}</Selo>
         {!m.ativo && <Selo tom="perigo">Inativo</Selo>}
@@ -61,7 +61,7 @@ export default function AcessosInternosTab({ membros, diretorias, onMudar, onNov
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <ul className="grid gap-1 text-[12px] text-ink-3 sm:grid-cols-2">
+        <ul className="grid gap-1 text-[13px] text-ink-3 sm:grid-cols-2">
           {CARGOS_INTERNOS.map(([v, rotulo, faz]) => <li key={v}><b className="font-medium text-ink-2">{rotulo}:</b> {faz}</li>)}
         </ul>
         <button type="button" onClick={onNovo} className="inline-flex h-11 shrink-0 items-center rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">

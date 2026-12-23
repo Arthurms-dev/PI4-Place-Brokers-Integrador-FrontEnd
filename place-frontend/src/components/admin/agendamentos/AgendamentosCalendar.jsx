@@ -63,7 +63,7 @@ export default function AgendamentosCalendar({ agendamentos = [], semanaBase, on
                 </span>
               </p>
               <div className="space-y-1.5">
-                {doDia.length === 0 && <p className="text-[12px] text-ink-3 md:hidden">Sem compromissos</p>}
+                {doDia.length === 0 && <p className="text-[13px] text-ink-3 md:hidden">Sem compromissos</p>}
                 {doDia.map((a) => (
                   <button
                     key={a.id}

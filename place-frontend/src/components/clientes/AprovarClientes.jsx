@@ -43,18 +43,18 @@ export function AprovarClientes({ onDecidido }) {
         <Icon name="userPlus" className="size-4.5 text-gold" />
         {clientes.length === 1 ? "1 cliente para aprovar" : `${clientes.length} clientes para aprovar`}
       </h2>
-      <p className="mt-0.5 text-[12px] text-ink-2">Cadastrados pelo próprio corretor. Confira se não são de uma base da Place antes de aprovar.</p>
-      {erro && <p role="alert" className="mt-2 text-[12px] text-danger">{erro}</p>}
+      <p className="mt-0.5 text-[13px] text-ink-2">Cadastrados pelo próprio corretor. Confira se não são de uma base da Place antes de aprovar.</p>
+      {erro && <p role="alert" className="mt-2 text-[13px] text-danger">{erro}</p>}
       <ul className="mt-3 grid gap-2 lg:grid-cols-2">
         {clientes.map((c) => (
           <li key={c.id} className="space-y-2.5 rounded-xl bg-card px-3 py-3">
             <div className="min-w-0">
               <b className="block truncate text-[14px] font-medium">{c.nome}</b>
               <span className="block text-[13px] tabular-nums text-ink-2">{c.telefone ? formatarTelefone(c.telefone) : "Sem telefone"}</span>
-              <small className="block truncate text-[12px] text-ink-3">{c.corretor?.nome ?? "Sem corretor"} · cadastrado em {dataCurta(c.criadoEm)}</small>
+              <small className="block truncate text-[13px] text-ink-3">{c.corretor?.nome ?? "Sem corretor"} · cadastrado em {dataCurta(c.criadoEm)}</small>
             </div>
-            {c.observacoes && <p className="text-[12px] text-ink-2">{c.observacoes}</p>}
-            {recusando === c.id && <p className="text-[12px] text-ink-2">Recusar apaga este cadastro da carteira de {c.corretor?.nome ?? "quem cadastrou"}.</p>}
+            {c.observacoes && <p className="text-[13px] text-ink-2">{c.observacoes}</p>}
+            {recusando === c.id && <p className="text-[13px] text-ink-2">Recusar apaga este cadastro da carteira de {c.corretor?.nome ?? "quem cadastrou"}.</p>}
             <div className="grid grid-cols-2 gap-2">
               {recusando === c.id ? (
                 <>

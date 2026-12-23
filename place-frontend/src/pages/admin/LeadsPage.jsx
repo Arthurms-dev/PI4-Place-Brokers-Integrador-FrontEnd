@@ -82,7 +82,7 @@ export default function LeadsPage() {
     <>
       <section className="pb-page-header mb-1.5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p><h1 className="pb-page-title">Leads</h1>
+          <h1 className="pb-page-title">Leads</h1>
           <p className="mt-0.5 text-sm text-ink-2">
             Contatos recebidos pelo formulário do site, do mais recente para o mais antigo.
           </p>

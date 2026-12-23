@@ -21,7 +21,7 @@ function Variacao({ atual, anterior, taxa, menorMelhor }) {
   const tom = c.melhorou == null ? "text-ink-3" : c.melhorou ? "text-ok" : "text-danger";
   const seta = c.valor > 0 ? "arrowUp" : "arrowDown";
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${tom}`}>
+    <span className={`inline-flex items-center gap-0.5 text-[13px] font-medium ${tom}`}>
       {c.valor !== 0 && <Icon name={seta} className="size-3" strokeWidth={2.4} />}
       {Math.abs(c.valor).toLocaleString("pt-BR")}{c.unidade === "%" ? "%" : ` ${c.unidade}`}
     </span>
@@ -32,13 +32,13 @@ function Cartao({ indicador, atual, anterior, atraso }) {
   const { rotulo, formato, destaque, taxa, menorMelhor, nota } = indicador;
   return (
     <div style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up flex min-w-0 flex-col rounded-2xl border border-line bg-card p-4">
-      <p className="text-[12px] text-ink-3">{rotulo}</p>
+      <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`mt-1 truncate text-2xl font-semibold tabular-nums ${destaque ? "text-gold" : ""}`}>{formato(atual)}</p>
       <div className="mt-auto flex flex-wrap items-center gap-x-2 pt-2">
         <Variacao atual={atual} anterior={anterior} taxa={taxa} menorMelhor={menorMelhor} />
-        <span className="text-[11px] text-ink-3">{anterior == null ? "sem base no período anterior" : `antes ${formato(anterior)}`}</span>
+        <span className="text-[13px] text-ink-3">{anterior == null ? "sem base no período anterior" : `antes ${formato(anterior)}`}</span>
       </div>
-      {nota && <p className="mt-1 text-[11px] text-ink-3/80">{nota}</p>}
+      {nota && <p className="mt-1 text-[13px] text-ink-3/80">{nota}</p>}
     </div>
   );
 }
@@ -71,7 +71,7 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
           <span className="truncate">{item.nome}</span>
           {item.ativo === false && <Selo>Inativo</Selo>}
         </p>
-        {subtitulo && <p className="truncate text-[12px] text-ink-3">{subtitulo}</p>}
+        {subtitulo && <p className="truncate text-[13px] text-ink-3">{subtitulo}</p>}
       </div>
       <div className="text-right lg:text-left">
         <p className={`text-sm font-semibold tabular-nums ${item.posicao === 1 && a.vgv > 0 ? "text-gold" : ""}`}>{brlCurto(a.vgv)}</p>
@@ -96,13 +96,13 @@ function Ranking({ titulo, itens, subtitulo, vazio }) {
     <section className="animate-fade-up rounded-2xl border border-line bg-card p-5">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[15px] font-semibold">{titulo}</h2>
-        <p className="text-[12px] text-ink-3">ordem por VGV confirmado</p>
+        <p className="text-[13px] text-ink-3">ordem por VGV confirmado</p>
       </div>
       {!itens.length ? (
         <Vazio>{vazio}</Vazio>
       ) : (
         <>
-          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-[11px] uppercase tracking-wider text-ink-3 lg:grid">
+          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-[13px] uppercase tracking-wider text-ink-3 lg:grid">
             <span className="w-8" />
             <span />
             <span>VGV</span>
@@ -152,7 +152,6 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
       <div className={`animate-fade-up flex flex-wrap items-end gap-3 ${embutido ? "justify-end" : "justify-between"}`}>
         {!embutido && (
           <div>
-            <p className="pb-eyebrow">Indicadores por pessoa</p>
             <h1 className="text-xl font-semibold">{textos.titulo}</h1>
             <p className="text-[13px] text-ink-2">{textos.descricao}</p>
           </div>
@@ -172,7 +171,7 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
       </div>
 
       {dados && (
-        <p className="animate-fade-in text-[12px] text-ink-3">
+        <p className="animate-fade-in text-[13px] text-ink-3">
           {rotuloDoIntervalo(dados.periodo)} · comparado a {rotuloDoIntervalo(dados.anterior)}
         </p>
       )}

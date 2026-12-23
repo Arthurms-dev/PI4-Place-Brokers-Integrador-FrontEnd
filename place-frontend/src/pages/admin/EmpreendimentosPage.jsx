@@ -158,7 +158,7 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
             {e.bairro} · {e.cidade}/{e.uf}
           </p>
           {e.construtora?.nome && (
-            <p className="truncate text-[12px] text-ink-3">
+            <p className="truncate text-[13px] text-ink-3">
               {e.construtora.nome}
             </p>
           )}
@@ -313,7 +313,6 @@ export default function EmpreendimentosPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Portfólio imobiliário</p>
           <h1 className="text-xl font-semibold">Empreendimentos</h1>
           <p className="text-[13px] text-ink-2">
             {total} cadastrados · {publicados} publicados

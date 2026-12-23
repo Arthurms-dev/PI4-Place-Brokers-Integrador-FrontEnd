@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
-import { AtendimentoLead } from "@/components/leads/AtendimentoLead";
-import { MensagemLead } from "@/components/leads/MensagemLead";
+import { useAsyncData } from "@/hooks/useAsyncData";
+import { FichaDoLead } from "@/components/corretor/FichaDoLead";
+import { ListaDeLeads } from "@/components/corretor/ListaDeLeads";
+import { useAgora } from "@/components/leads/AtendimentoLead";
 import { AceiteLead } from "@/components/leads/AceiteLead";
 import { esperandoAceite } from "@/lib/aceite";
-import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
+import { linkWhatsApp } from "@/lib/atendimento";
+import { filaDeLeads } from "@/lib/filaLeads";
+import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
 import { interesseDoLead } from "@/lib/precoCatalogo";
-import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 
-const STATUS = {
-  novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
-  em_atendimento: { label: "Em atendimento", cls: "bg-sky-500/15 text-sky-300" },
-  convertido: { label: "Convertido", cls: "bg-emerald-500/15 text-emerald-300" },
-  perdido: { label: "Perdido", cls: "bg-white/10 text-ink-3" },
-};
-const OPCOES_CORRETOR = ["novo", "em_atendimento", "perdido"];
 const ATIVOS = ["novo", "em_atendimento"];
+const VAZIO = {
+  abertos: "Nenhum lead em aberto agora. Quando a roleta ou o gerente te passar um contato, ele aparece aqui.",
+  convertido: "Nenhum lead virou cliente ainda.",
+  perdido: "Nenhum lead perdido.",
+};
 
 const digitos = (v = "") => v.replace(/\D/g, "");
 function mascarar(v) {
@@ -34,12 +34,8 @@ function mascarar(v) {
 }
 const dataCurta = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 
+const LINK = "inline-flex min-h-11 items-center text-[15px] text-ink-2 underline decoration-line underline-offset-4 hover:text-ink";
 const CAMPO = "h-12 w-full rounded-xl border bg-card-2 px-3.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 scheme-dark";
-
-function Badge({ status }) {
-  const s = STATUS[status] ?? STATUS.novo;
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.cls}`}>{s.label}</span>;
-}
 
 function BotaoZap({ telefone }) {
   return (
@@ -47,7 +43,7 @@ function BotaoZap({ telefone }) {
       href={linkWhatsApp(telefone)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-[#06210f] transition hover:brightness-105"
+      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-[15px] font-bold text-[#06210f] transition hover:brightness-110"
     >
       <Icon name="messageCircle" className="size-4.5" /> WhatsApp
     </a>
@@ -112,13 +108,13 @@ function CadastrarClienteModal({ onClose, onCriado }) {
           ["telefone", "WhatsApp (com DDD)", "tel", "tel"],
           ["email", "E-mail (opcional)", "email", "email"],
         ].map(([campo, rotulo, tipo, auto]) => (
-          <label key={campo} className="block text-xs text-ink-2">
+          <label key={campo} className="block text-sm text-ink-2">
             {rotulo}
             <input type={tipo} autoComplete={auto} value={f[campo]} onChange={set(campo)} placeholder={campo === "telefone" ? "(81) 99999-9999" : undefined} className={`${CAMPO} mt-1.5 ${borda(campo)}`} />
-            {erros[campo] && <span className="mt-1 block text-xs text-danger">{erros[campo]}</span>}
+            {erros[campo] && <span className="mt-1 block text-sm text-danger">{erros[campo]}</span>}
           </label>
         ))}
-        <label className="block text-xs text-ink-2">
+        <label className="block text-sm text-ink-2">
           Observações (opcional)
           <textarea value={f.observacoes} onChange={set("observacoes")} rows={3} className="mt-1.5 w-full rounded-xl border border-line bg-card-2 px-3.5 py-3 text-sm text-ink outline-none focus:border-gold scheme-dark" />
         </label>
@@ -133,37 +129,36 @@ function CadastrarClienteModal({ onClose, onCriado }) {
 }
 
 const VENDA = {
-  confirmada: ["bg-emerald-500/15 text-emerald-300", "Venda confirmada"],
-  pendente: ["bg-amber-500/15 text-amber-300", "Venda aguardando"],
-  recusada: ["bg-danger/15 text-danger", "Venda recusada"],
+  confirmada: ["text-ok", "Venda confirmada"],
+  pendente: ["text-gold", "Venda aguardando"],
+  recusada: ["text-[#ff9d94]", "Venda recusada"],
 };
 
 function VendasDoCliente({ vendas = [] }) {
-  if (!vendas.length) return null;
-  return (
-    <div className="flex flex-wrap gap-2">
-      {vendas.map((v) => {
-        const [cls, rotulo] = VENDA[v.status] ?? VENDA.pendente;
-        return (
-          <span key={v.id} className={`rounded-full px-3 py-1 text-[12px] font-medium ${cls}`}>
-            {rotulo} · {brl(v.valor)}{v.empreendimento?.nome ? ` · ${v.empreendimento.nome}` : ""}
-          </span>
-        );
-      })}
-    </div>
-  );
+  return vendas.map((v) => {
+    const [cls, rotulo] = VENDA[v.status] ?? VENDA.pendente;
+    return (
+      <p key={v.id} className="text-[15px] text-ink-2">
+        <b className={`font-semibold ${cls}`}>{rotulo}:</b> {brl(v.valor)}{v.empreendimento?.nome ? `, ${v.empreendimento.nome}` : ""}
+      </p>
+    );
+  });
 }
 
 export default function MeusLeadsPage({ abrirCadastro = false }) {
   usePageTitle("Meus leads");
-  const [aba, setAba] = useState("leads");
+  const [aba, setAba] = useState("abertos");
   const [leads, setLeads] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [vendas, setVendas] = useState([]);
   const [perdidas, setPerdidas] = useState([]);
   const [retornos, setRetornos] = useState({});
-  const [filtro, setFiltro] = useState("ativos");
-  const [aberto, setAberto] = useState(null);
+  const [params, setParams] = useSearchParams();
+  const [primeiro, setPrimeiro] = useState(null);
+  const agora = useAgora();
+  const { data: empreendimentos } = useAsyncData(listarEmpreendimentos);
+  const fotos = useMemo(() => new Map((empreendimentos ?? []).map((e) => [String(e.id), e.capa_url])), [empreendimentos]);
+  const fotoDe = (e) => fotos.get(String(e?.id));
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const navigate = useNavigate();
@@ -236,7 +231,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
   }, []);
 
   // Lead aceito volta com o contato; lead que venceu e foi para outro corretor sai da lista.
-  const aceitou = useCallback((lead) => setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l))), []);
+  const aceitou = useCallback((lead) => {
+    setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l)));
+    setAba("abertos");
+    setParams({ lead: lead.id }, { replace: true });
+  }, [setParams]);
   const perdeu = useCallback((lead, mensagem) => {
     setLeads((lista) => lista.filter((l) => l.id !== lead.id));
     setErro(mensagem);
@@ -248,170 +247,106 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     return mapa;
   }, [vendas]);
 
-  // Leads novos primeiro (o que espera há mais tempo no topo): quem retorna primeiro leva o cliente.
-  const visiveis = useMemo(() => {
-    const lista = leads.filter((l) => (filtro === "ativos" ? ATIVOS.includes(l.status) : !filtro || l.status === filtro));
-    const novos = lista.filter((l) => l.status === "novo").sort((a, b) => new Date(a.atribuidoEm ?? a.criadoEm) - new Date(b.atribuidoEm ?? b.criadoEm));
-    return [...novos, ...lista.filter((l) => l.status !== "novo")];
-  }, [leads, filtro]);
+  const abertos = leads.filter((l) => ATIVOS.includes(l.status));
+  const paraAceitar = abertos.filter(esperandoAceite);
+  const abas = [
+    ["abertos", "Em aberto", abertos.length],
+    ["clientes", "Minha carteira", clientes.length],
+    ["convertido", "Convertidos", leads.filter((l) => l.status === "convertido").length],
+    ["perdido", "Perdidos", leads.filter((l) => l.status === "perdido").length],
+    ...(perdidas.length ? [["perdidas", "Vendidos por outro", perdidas.length]] : []),
+  ];
+  const abaDeLeads = aba in VAZIO;
 
-  const contagem = (k) => (k === "ativos" ? leads.filter((l) => ATIVOS.includes(l.status)).length : k ? leads.filter((l) => l.status === k).length : leads.length);
+  // Em aberto vem na ordem do que fazer; os encerrados, do mais recente para o mais antigo.
+  const grupos = aba === "abertos"
+    ? filaDeLeads(abertos.filter((l) => !esperandoAceite(l)), retornos, agora)
+    : [{ id: aba, itens: leads.filter((l) => l.status === aba).map((lead) => ({ lead })) }];
+  const visiveis = grupos.flatMap((g) => g.itens.map((i) => i.lead));
+  // No computador há sempre uma ficha aberta; no celular, só depois do toque (?lead=).
+  const escolhido = visiveis.find((l) => l.id === params.get("lead"));
+  const ativo = escolhido ?? visiveis.find((l) => l.id === primeiro) ?? visiveis[0];
+  if (!carregando && ativo && ativo.id !== primeiro) setPrimeiro(ativo.id); // não troca de ficha quando a ordem da lista muda
+  const abrir = (lead) => {
+    setParams({ lead: lead.id }, { replace: Boolean(escolhido) });
+    if (!escolhido) window.scrollTo(0, 0);
+  };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="pb-eyebrow">Relacionamento</p>
-          <h1 className="text-xl font-semibold">Meus leads</h1>
-          <p className="text-[13px] text-ink-2">Leads que chegaram para você e a sua carteira de clientes.</p>
-        </div>
-        <button type="button" onClick={() => setModal(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
-          <Icon name="userPlus" className="size-4.5" /> Cadastrar cliente
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className={`flex flex-wrap items-center justify-between gap-3 ${escolhido ? "max-lg:hidden" : ""}`}>
+        <h1>Meus leads</h1>
+        <button type="button" onClick={() => setModal(true)} className="inline-flex h-12 items-center gap-2.5 rounded-2xl border border-line px-5 text-[15px] font-semibold transition-colors hover:border-gold hover:text-gold">
+          <Icon name="userPlus" className="size-5" /> Cadastrar cliente
         </button>
       </div>
 
-      <div className="flex gap-2" role="tablist">
-        {[["leads", `Leads (${leads.length})`], ["clientes", `Clientes (${clientes.length})`], ...(perdidas.length ? [["perdidas", `Vendidos por outro (${perdidas.length})`]] : [])].map(([id, rotulo]) => (
+      <div role="tablist" className={`-mx-4 flex gap-6 overflow-x-auto border-b border-line px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 ${escolhido ? "max-lg:hidden" : ""}`}>
+        {abas.map(([id, rotulo, total]) => (
           <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}
-            className={`h-11 flex-1 rounded-xl border text-sm transition-colors sm:flex-none sm:px-6 ${aba === id ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {rotulo}
+            className={`-mb-px h-12 shrink-0 border-b-2 text-[15px] font-semibold transition-colors ${aba === id ? "border-gold text-ink" : "border-transparent text-ink-2 hover:text-ink"}`}>
+            {rotulo} <span className="font-medium text-ink-3">{total}</span>
           </button>
         ))}
       </div>
 
-      {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
-      {carregando && <p className="py-8 text-center text-sm text-ink-2">Carregando...</p>}
+      {erro && <p role="alert" className="rounded-2xl bg-danger/15 px-5 py-4 text-[15px]">{erro}</p>}
+      {carregando && <p className="py-8 text-center text-[15px] text-ink-2">Carregando...</p>}
 
-      {!carregando && aba === "leads" && (
-        <>
-          <div className="flex flex-wrap gap-2">
-            {[["ativos", "Ativos"], ...Object.entries(STATUS).map(([k, v]) => [k, v.label]), ["", "Todos"]].map(([k, rotulo]) => (
-              <button key={k} type="button" onClick={() => setFiltro(k)} aria-pressed={filtro === k}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] ${filtro === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-                {rotulo} <span className="text-ink-3">{contagem(k)}</span>
-              </button>
-            ))}
+      {!carregando && paraAceitar.map((l) => (
+        <section key={l.id} aria-label="Novo lead da roleta" className="rounded-3xl border border-gold/60 bg-gold/10 p-5 sm:px-7">
+          <h2 className="text-xl font-bold tracking-tight">Novo lead da roleta: {interesseDoLead(l)}</h2>
+          {l.atendidoAntes && <p className="mt-1 text-[15px] text-gold">Este cliente já foi atendido antes.</p>}
+          <div className="mt-3"><AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} /></div>
+        </section>
+      ))}
+
+      {!carregando && abaDeLeads && (visiveis.length === 0 ? (
+        !(aba === "abertos" && paraAceitar.length) && <p className="rounded-3xl bg-card px-6 py-8 text-[15px] text-ink-2">{VAZIO[aba]}</p>
+      ) : (
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
+          <div className={escolhido ? "max-lg:hidden" : ""}>
+            <ListaDeLeads grupos={grupos} fotoDe={fotoDe} ativoId={ativo.id} onAbrir={abrir} onIniciarAtendimento={(l) => mudarStatus(l.id, "em_atendimento")} />
           </div>
-
-          {visiveis.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink-2">
-              {leads.length === 0 ? "Você ainda não tem leads. Quando a roleta ou o gerente te passar um contato, ele aparece aqui." : filtro === "ativos" ? "Nenhum lead em aberto agora." : "Nenhum lead com esse status."}
-            </div>
-          ) : (
-            <ul className="grid gap-3 lg:grid-cols-2">
-              {visiveis.map((l) => esperandoAceite(l) ? (
-                <li key={l.id} className="space-y-3 rounded-2xl border border-gold/50 bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-semibold">Novo lead da roleta</h3>
-                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)}</p>
-                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
-                    </div>
-                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold">Aguardando aceite</span>
-                  </div>
-                  <AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} />
-                </li>
-              ) : (
-                <li key={l.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-semibold">{l.nome}</h3>
-                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
-                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes · veja o histórico</p>}
-                    </div>
-                    <Badge status={l.status} />
-                  </div>
-                  {l.saidaMotivo && <p className="text-[13px] text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[l.saidaMotivo].toLowerCase()}.</p>}
-                  {l.vaiAoPainelEm && (
-                    <p className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2.5 text-[13px] leading-snug text-ink">
-                      <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
-                      <span>
-                        <b className="font-semibold">Vai para o painel a partir de {new Date(l.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
-                        Está há mais de 48 horas sem movimentação: fale com o cliente e registre o atendimento para ficar com ele.
-                      </span>
-                    </p>
-                  )}
-                  {l.status !== "convertido" && l.status !== "perdido" ? (
-                    <AtendimentoLead
-                      lead={l}
-                      retorno={retornos[l.id]}
-                      onIniciarAtendimento={(lead) => mudarStatus(lead.id, "em_atendimento")}
-                      onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
-                    />
-                  ) : (
-                    l.telefone && <p className="select-all text-[14px] tabular-nums text-ink-2">{formatarTelefone(l.telefone)}</p>
-                  )}
-                  {l.mensagem && <MensagemLead texto={l.mensagem} />}
-                  <div className="flex flex-wrap gap-2">
-                    {ATIVOS.includes(l.status) && (
-                      <button type="button" onClick={() => agendarVisita(l)} disabled={agendando === l.id}
-                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-gold/40 px-3.5 text-[13px] font-medium text-gold transition-colors hover:bg-gold/10 disabled:opacity-60">
-                        <Icon name="calendar" className="size-4" /> {agendando === l.id ? "Abrindo agenda..." : "Agendar visita"}
-                      </button>
-                    )}
-                    {ATIVOS.includes(l.status) && (
-                      <Link to={`/corretor/simulador${l.empreendimento?.id ? `?empreendimento=${l.empreendimento.id}` : ""}`} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                        <Icon name="calculator" className="size-4" /> Simular
-                      </Link>
-                    )}
-                    <button type="button" onClick={() => setAberto((v) => (v === l.id ? null : l.id))} aria-expanded={aberto === l.id}
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                      Mais <Icon name="chevronDown" className={`size-4 transition-transform ${aberto === l.id ? "rotate-180" : ""}`} />
-                    </button>
-                  </div>
-                  {aberto === l.id && (
-                    <div className="space-y-3 border-t border-line-soft pt-3">
-                      {l.email && <p className="truncate text-[13px] text-ink-3">{l.email}</p>}
-                      {l.status === "convertido" ? (
-                        <p className="text-[13px] text-ink-3">Convertido em cliente</p>
-                      ) : l.saidaMotivo ? null : (
-                        <label className="flex items-center gap-2 text-[13px] text-ink-2">
-                          Status
-                          <select value={l.status} disabled={salvando === l.id} onChange={(e) => mudarStatus(l.id, e.target.value)} aria-label={`Status de ${l.nome}`}
-                            className="h-11 rounded-xl border border-line bg-card-2 px-3 text-sm text-ink outline-none focus:border-gold scheme-dark">
-                            {OPCOES_CORRETOR.map((st) => <option key={st} value={st}>{STATUS[st].label}</option>)}
-                          </select>
-                        </label>
-                      )}
-                      <LeadAtividadesToggle leadId={l.id} />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+          <div className={`lg:sticky lg:top-24 lg:self-start ${escolhido ? "" : "max-lg:hidden"}`}>
+            <FichaDoLead
+              key={ativo.id}
+              lead={ativo}
+              foto={fotoDe(ativo.empreendimento)}
+              retorno={retornos[ativo.id]}
+              agora={agora}
+              agendando={agendando === ativo.id}
+              salvando={salvando === ativo.id}
+              onVoltar={() => setParams({}, { replace: true })}
+              onAgendar={agendarVisita}
+              onStatus={mudarStatus}
+              onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
+            />
+          </div>
+        </div>
+      ))}
 
       {!carregando && aba === "clientes" && (
         clientes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink-2">
+          <p className="rounded-3xl bg-card px-6 py-8 text-[15px] text-ink-2">
             Sua carteira está vazia.
             <button type="button" onClick={() => setModal(true)} className="ml-1 inline-flex min-h-11 items-center text-gold hover:underline">Cadastrar o primeiro cliente</button>
-          </div>
+          </p>
         ) : (
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="divide-y divide-line">
             {clientes.map((c) => (
-              <li key={c.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="truncate font-semibold">{c.nome}</h3>
-                  {c.aguardaAprovacao
-                    ? <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">Aguardando o gerente</span>
-                    : <span className="shrink-0 text-[12px] text-ink-3">desde {dataCurta(c.criadoEm)}</span>}
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5 first:pt-0">
+                <div className="min-w-0 flex-1 basis-72 space-y-1">
+                  <h2 className="truncate text-lg font-bold">{c.nome}</h2>
+                  <p className="truncate text-[15px] text-ink-2">{[mascarar(c.telefone ?? ""), c.email].filter(Boolean).join(", ")}</p>
+                  {c.observacoes && <p className="text-[15px] text-ink-2">{c.observacoes}</p>}
+                  {c.aguardaAprovacao && <p className="text-[15px] font-semibold text-gold">Aguardando a aprovação do gerente</p>}
+                  <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
                 </div>
-                <p className="text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
-                {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{c.observacoes}</p>}
-                <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   {c.telefone && <BotaoZap telefone={c.telefone} />}
-                  <Link to="/corretor/simulador" className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                    Simular
-                  </Link>
-                  {!c.aguardaAprovacao && (
-                    <Link to={`/corretor/vendas?cliente=${c.id}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                      Lançar venda
-                    </Link>
-                  )}
+                  <Link to="/corretor/simulador" className={LINK}>Simular</Link>
+                  {!c.aguardaAprovacao && <Link to={`/corretor/vendas?cliente=${c.id}`} className={LINK}>Lançar venda</Link>}
                 </div>
               </li>
             ))}
@@ -420,15 +355,13 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
       )}
 
       {!carregando && aba === "perdidas" && (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="divide-y divide-line">
           {perdidas.map((p) => (
-            <li key={p.id} className="space-y-1.5 rounded-2xl border border-line bg-card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="truncate font-semibold">{p.cliente ?? "Cliente"}</h3>
-                <span className="shrink-0 text-[12px] text-ink-3">{dataCurta(/^\d{4}-\d{2}-\d{2}$/.test(p.dataVenda) ? `${p.dataVenda}T12:00:00` : p.dataVenda)}</span>
-              </div>
-              {p.empreendimento && <p className="truncate text-[13px] text-ink-2">{p.empreendimento}</p>}
-              <p className="text-[13px] text-ink-2">Vendido por <b className="font-medium text-ink">{p.vendidoPor}</b>{p.gerente ? `, gerente ${p.gerente}` : ""}</p>
+            <li key={p.id} className="space-y-1 py-5 first:pt-0">
+              <h2 className="text-lg font-bold">{p.cliente ?? "Cliente"}</h2>
+              <p className="text-[15px] text-ink-2">
+                {p.empreendimento ? `${p.empreendimento}, ` : ""}vendido por <b className="font-semibold text-ink">{p.vendidoPor}</b>{p.gerente ? `, gerente ${p.gerente}` : ""}, em {dataCurta(/^\d{4}-\d{2}-\d{2}$/.test(p.dataVenda) ? `${p.dataVenda}T12:00:00` : p.dataVenda)}
+              </p>
             </li>
           ))}
         </ul>

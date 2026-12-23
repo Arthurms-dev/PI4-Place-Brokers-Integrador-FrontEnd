@@ -36,8 +36,8 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
     } catch(err) { setErro(err.message); }
     finally { setSalvando(false); }
   }
-  const campo = 'w-full min-h-10 rounded-lg border border-line bg-card-2 px-3 py-2 text-xs text-ink outline-none focus:border-gold';
-  return <div className="space-y-4 text-xs">
+  const campo = 'w-full min-h-11 rounded-xl border border-line bg-card-2 px-3 py-2 text-[15px] text-ink outline-none focus:border-gold';
+  return <div className="space-y-4 text-sm">
     {proximo && <p className={`rounded-lg border p-3 ${new Date(proximo) < new Date() ? 'border-danger/40 bg-danger/10 text-danger' : 'border-gold/30 bg-gold/10 text-ink'}`}>
       <strong>Próximo contato:</strong> {exibir(proximo)}{new Date(proximo) < new Date() ? ' · Atrasado' : ''}
     </p>}
@@ -73,9 +73,9 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
 
 export function LeadAtividadesToggle({ leadId, ...opcoes }) {
   const [aberto,setAberto] = useState(false);
-  return <div className="border-t border-line-soft pt-2">
+  return <div className="border-t border-line pt-3">
     <button type="button" onClick={()=>setAberto(v=>!v)} aria-expanded={aberto}
-      className="min-h-10 text-xs font-medium text-gold hover:underline">
+      className="min-h-11 text-[15px] font-semibold text-gold hover:underline">
       {aberto ? 'Ocultar histórico' : opcoes.somenteLeitura ? 'Ver histórico' : 'Histórico e próximo contato'}
     </button>
     {aberto && <LeadAtividades leadId={leadId} {...opcoes} />}

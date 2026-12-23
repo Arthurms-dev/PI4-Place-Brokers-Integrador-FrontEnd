@@ -54,7 +54,7 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
         <div className="flex items-start justify-between gap-3 border-b border-line-soft p-4">
           <div>
             <h2 className="text-[16px] font-semibold">Focos de {corretor.nome.split(" ")[0]}</h2>
-            <p className="text-[12px] text-ink-2">{marcados.size} empreendimento{marcados.size === 1 ? "" : "s"} marcado{marcados.size === 1 ? "" : "s"}</p>
+            <p className="text-[13px] text-ink-2">{marcados.size} empreendimento{marcados.size === 1 ? "" : "s"} marcado{marcados.size === 1 ? "" : "s"}</p>
           </div>
           <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-11 place-items-center rounded-full hover:bg-white/5">
             <Icon name="x" className="size-5" />
@@ -141,7 +141,6 @@ export default function FocosEquipePage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="pb-eyebrow">Roleta de leads</p>
         <h1 className="text-xl font-semibold">Focos da equipe</h1>
         <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
           Marque em quais empreendimentos cada corretor recebe leads. Lead de um empreendimento vai só para quem tem foco nele;
@@ -172,7 +171,7 @@ export default function FocosEquipePage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <b className="block truncate text-[15px] font-semibold">{c.nome}</b>
-                    {c.equipe && <small className="text-[12px] text-ink-3">{c.equipe}</small>}
+                    {c.equipe && <small className="text-[13px] text-ink-3">{c.equipe}</small>}
                   </div>
                   <button type="button" onClick={() => setEditando(c.id)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/50 px-4 text-[13px] text-gold hover:bg-gold/10">
                     Editar
@@ -185,7 +184,7 @@ export default function FocosEquipePage() {
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {c.focos.map((id) => (
-                      <span key={id} className={cn("rounded-full bg-gold/10 px-2.5 py-1 text-[12px] text-gold")}>{nomes.get(id) ?? "Empreendimento"}</span>
+                      <span key={id} className={cn("rounded-full bg-gold/10 px-2.5 py-1 text-[13px] text-gold")}>{nomes.get(id) ?? "Empreendimento"}</span>
                     ))}
                   </div>
                 )}

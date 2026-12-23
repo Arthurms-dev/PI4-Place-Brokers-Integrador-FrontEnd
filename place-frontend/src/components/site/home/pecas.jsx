@@ -11,7 +11,7 @@ export function Foto({ p, className = "", sizes = "(min-width: 768px) 360px, 90v
         }}
       >
         <Icon name="building" className="size-10 text-gold/40" />
-        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs uppercase tracking-wide text-ink-3/70">
+        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-sm uppercase tracking-wide text-ink-3/70">
           Foto em breve
         </span>
       </div>
@@ -46,7 +46,7 @@ const SEGMENTO_CURTO = {
   litoral: "Litoral",
 };
 
-export function Etiquetas({ p, comSegmento = false, tamanho = "text-xs" }) {
+export function Etiquetas({ p, comSegmento = false, tamanho = "text-sm" }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       <span className={`rounded-full px-3 py-1 ${tamanho} font-bold shadow-sm ${COR_ETAPA[p.tag] ?? "bg-[#08152b]/80 text-[#f3c47a]"}`}>
@@ -64,5 +64,5 @@ export function Etiquetas({ p, comSegmento = false, tamanho = "text-xs" }) {
 
 export function Ficha({ p, className = "" }) {
   const partes = [p.quartosTexto, p.suitesTexto, p.tipoTexto, p.vagasTexto, p.area].filter(Boolean);
-  return partes.length ? <p className={`text-[13px] text-ink-2 ${className}`}>{partes.join(" · ")}</p> : null;
+  return partes.length ? <p className={`text-sm text-ink-2 ${className}`}>{partes.join(" · ")}</p> : null;
 }

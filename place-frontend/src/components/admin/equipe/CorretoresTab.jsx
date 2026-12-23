@@ -62,7 +62,7 @@ function Linha({ m, times, onMudar, mostrarEquipe }) {
       )}
       {m.status === "recusado" && (
         <button type="button" disabled={salvando} onClick={reabrirAnalise}
-          className="h-11 shrink-0 rounded-xl border border-gold/50 px-3 text-[12px] font-medium text-gold transition-colors hover:bg-gold/10 disabled:opacity-50">
+          className="h-11 shrink-0 rounded-xl border border-gold/50 px-3 text-[13px] font-medium text-gold transition-colors hover:bg-gold/10 disabled:opacity-50">
           {salvando ? "Reabrindo..." : "Reabrir análise"}
         </button>
       )}
@@ -104,7 +104,7 @@ export default function CorretoresTab({ modo, corretores, times, onMudar }) {
         </select>
       </div>
 
-      {modo === "autonomos" && <p className="text-[12px] text-ink-3">Por sigilo, aparecem só o primeiro e o segundo nome. Só entram os estados que têm corretor cadastrado.</p>}
+      {modo === "autonomos" && <p className="text-[13px] text-ink-3">Por sigilo, aparecem só o primeiro e o segundo nome. Só entram os estados que têm corretor cadastrado.</p>}
 
       {lista.length === 0 ? (
         <Vazio>{modo === "autonomos" ? "Nenhum corretor autônomo encontrado." : "Nenhum corretor encontrado."}</Vazio>

@@ -36,7 +36,7 @@ function Barras({ itens, vazio, formato = (n) => n }) {
         <li key={i.rotulo}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate">{i.rotulo}</span>
-            <span className="shrink-0 text-ink-2">{formato(i.valor)}{i.extra ? <span className="ml-2 text-[12px] text-ink-3">{i.extra}</span> : null}</span>
+            <span className="shrink-0 text-ink-2">{formato(i.valor)}{i.extra ? <span className="ml-2 text-[13px] text-ink-3">{i.extra}</span> : null}</span>
           </div>
           <Meter pct={(i.valor / max) * 100} atraso={k * 70} className="mt-1.5" />
         </li>
@@ -66,7 +66,6 @@ export default function RelatoriosPage() {
     return (
       <div className="space-y-5">
         <div className="animate-fade-up">
-          <p className="pb-eyebrow">Inteligência de negócio</p>
           <h1 className="text-xl font-semibold">Relatórios</h1>
           <p className="text-[13px] text-ink-2">Corretores e equipes no ranking por VGV, com o período anterior.</p>
         </div>
@@ -162,7 +161,6 @@ function RelatorioVendas({ abas }) {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Inteligência de negócio</p>
           <h1 className="text-xl font-semibold">Relatórios</h1>
           <p className="text-[13px] text-ink-2">Desempenho de vendas, leads e visitas no período.</p>
         </div>
@@ -183,7 +181,7 @@ function RelatorioVendas({ abas }) {
           <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1 xl:grid-cols-5">
             {indicadores.map(([rotulo, valor, destaque], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
+                <p className="text-[13px] text-ink-3">{rotulo}</p>
                 <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{valor}</p>
               </div>
             ))}
@@ -200,7 +198,7 @@ function RelatorioVendas({ abas }) {
               <Barras itens={r.agenda} vazio="Sem agendamentos no período." />
             </Bloco>
             <Bloco titulo="Leads por origem e campanha" atraso={360} className="lg:col-span-2">
-              <p className="-mt-2 mb-4 text-[12px] text-ink-3">A campanha vem do link do anúncio (utm). Lead que chegou sem link marcado aparece como "Site, sem campanha".</p>
+              <p className="-mt-2 mb-4 text-[13px] text-ink-3">A campanha vem do link do anúncio (utm). Lead que chegou sem link marcado aparece como "Site, sem campanha".</p>
               {r.porOrigem.length ? <Barras itens={r.porOrigem} /> : <Vazio>Sem leads no período.</Vazio>}
             </Bloco>
           </div>

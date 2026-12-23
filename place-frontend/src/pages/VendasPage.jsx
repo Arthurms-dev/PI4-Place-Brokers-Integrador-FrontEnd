@@ -24,9 +24,9 @@ const STATUS = {
 function Indicador({ rotulo, destaque, children, rodape, atraso }) {
   return (
     <div style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-      <p className="text-[12px] text-ink-3">{rotulo}</p>
+      <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{children}</p>
-      <p className="mt-0.5 text-[12px] text-ink-3">{rodape}</p>
+      <p className="mt-0.5 text-[13px] text-ink-3">{rodape}</p>
     </div>
   );
 }
@@ -142,7 +142,7 @@ function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
           <p className="truncate text-[13px] text-ink-2">
             {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? ` · ${v.corretor.nome}` : ""}
           </p>
-          {v.da_base && <p className="text-[12px] text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? ` · antes com ${v.corretor_anterior.nome}` : ""}</p>}
+          {v.da_base && <p className="text-[13px] text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? ` · antes com ${v.corretor_anterior.nome}` : ""}</p>}
         </div>
         <div className="shrink-0 text-right">
           <Selo tom={st.tom}>{rotulo}</Selo>
@@ -248,7 +248,6 @@ export default function VendasPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Resultados comerciais</p>
           <h1 className="text-xl font-semibold">Vendas</h1>
           <p className="text-[13px] text-ink-2">
             {ehCorretor ? "Lance suas vendas e acompanhe a confirmação." : user.cargo === "gerente" ? "Confirme as vendas da sua equipe." : user.cargo === "diretor" ? "Vendas das equipes da sua diretoria. Quem confirma é o gerente." : "Confirme as vendas: só as confirmadas somam no VGV."}

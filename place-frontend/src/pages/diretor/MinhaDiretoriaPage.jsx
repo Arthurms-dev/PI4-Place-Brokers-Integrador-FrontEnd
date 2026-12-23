@@ -62,7 +62,6 @@ export default function MinhaDiretoriaPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão da diretoria</p>
         <h1 className="text-xl font-semibold">{diretoria?.nome ?? "Minha diretoria"}</h1>
         <p className="text-[13px] text-ink-2">Equipes, gerentes e o VGV confirmado de cada um. Só leitura: quem monta as equipes é o admin.</p>
       </div>

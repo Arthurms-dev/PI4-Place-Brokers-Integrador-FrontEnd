@@ -40,14 +40,14 @@ export function LiberarAtrasados() {
       <h2 className="flex items-center gap-2 text-[15px] font-semibold">
         <Icon name="clock" className="size-4.5 text-gold" /> Chegaram depois das 10h
       </h2>
-      <p className="mt-0.5 text-[12px] text-ink-2">Só recebem leads da roleta hoje se você liberar. Liberado, o corretor entra na lista de reserva.</p>
-      {erro && <p role="alert" className="mt-2 text-[12px] text-danger">{erro}</p>}
+      <p className="mt-0.5 text-[13px] text-ink-2">Só recebem leads da roleta hoje se você liberar. Liberado, o corretor entra na lista de reserva.</p>
+      {erro && <p role="alert" className="mt-2 text-[13px] text-danger">{erro}</p>}
       <ul className="mt-3 space-y-2">
         {atrasados.map((c) => (
           <li key={c.corretorId} className="flex items-center justify-between gap-3 rounded-xl bg-card px-3 py-2.5">
             <div className="min-w-0">
               <b className="block truncate text-[14px] font-medium">{c.nome}</b>
-              <small className="block truncate text-[12px] text-ink-3">
+              <small className="block truncate text-[13px] text-ink-3">
                 Chegou às {horaRecife(c.chegouEm)}{c.equipe ? ` · ${c.equipe}` : ""}{c.apto ? " · liberado" : ""}
               </small>
             </div>

@@ -50,7 +50,6 @@ export default function ViabilizadorInicioPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Área do viabilizador</p>
         <h1 className="text-2xl font-semibold">Olá, {(user.name ?? "").split(" ")[0]}!</h1>
         <p className="text-[13px] text-ink-2">{dados?.construtora ? `${dados.construtora.nome} — ` : ""}mantenha os produtos atualizados e veja onde há procura (últimos 30 dias).</p>
       </div>
@@ -69,7 +68,7 @@ export default function ViabilizadorInicioPage() {
               ["VGV confirmado", r.vgv, (n) => brl(n), true],
             ].map(([rotulo, valor, formato, destaque], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
+                <p className="text-[13px] text-ink-3">{rotulo}</p>
                 <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}><Contagem valor={valor} formato={formato} /></p>
               </div>
             ))}
@@ -97,7 +96,7 @@ export default function ViabilizadorInicioPage() {
                   <li key={p.id}>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
                       <span className="min-w-0 truncate">{p.nome}</span>
-                      <span className="text-[12px] text-ink-3">{plural(p.visualizacoes, "visualização", "visualizações")} · {plural(p.leads, "lead", "leads")} · {plural(p.visitas, "visita", "visitas")}</span>
+                      <span className="text-[13px] text-ink-3">{plural(p.visualizacoes, "visualização", "visualizações")} · {plural(p.leads, "lead", "leads")} · {plural(p.visitas, "visita", "visitas")}</span>
                     </div>
                     <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 80} className="mt-1.5" />
                   </li>

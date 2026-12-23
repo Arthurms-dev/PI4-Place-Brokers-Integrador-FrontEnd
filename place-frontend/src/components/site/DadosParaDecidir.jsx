@@ -5,7 +5,7 @@ function Numero({ grande, children }) {
   return (
     <p className="flex items-baseline gap-3">
       <strong className="shrink-0 text-3xl font-extrabold tabular-nums text-gold">{grande}</strong>
-      <span className="text-[14px] leading-snug text-ink-2">{children}</span>
+      <span className="text-[15px] leading-snug text-ink-2">{children}</span>
     </p>
   );
 }
@@ -23,16 +23,16 @@ export default function DadosParaDecidir({ andamento = null, procura = null, evo
         pessoas viram este empreendimento {procura.periodo === "semana" ? "nos últimos 7 dias" : "nos últimos 30 dias"}
       </Numero>
     ),
-    ev && <Numero key="evolucao" grande={ev.titulo}>{ev.detalhe} <span className="text-xs text-ink-3">Histórico da Place. Resultado passado não garante o futuro.</span></Numero>,
+    ev && <Numero key="evolucao" grande={ev.titulo}>{ev.detalhe} <span className="text-sm text-ink-3">Histórico da Place. Resultado passado não garante o futuro.</span></Numero>,
     andamento && <AndamentoObra key="andamento" andamento={andamento} interno={interno} />,
     fatos.length > 0 && (
       <section key="fatos" aria-labelledby="titulo-fatos" className="space-y-2.5">
-        <h2 id="titulo-fatos" className="text-[13px] font-semibold uppercase tracking-wide text-gold">Fatos da região</h2>
+        <h2 id="titulo-fatos" className="text-xl font-extrabold tracking-tight">Fatos da região</h2>
         <ul className="space-y-2.5">
           {fatos.map((f) => (
-            <li key={`${f.url}-${f.mes}`} className="text-[14px] leading-snug">
+            <li key={`${f.url}-${f.mes}`} className="text-[15px] leading-snug">
               {f.texto}{" "}
-              <a href={f.url} target="_blank" rel="noreferrer" className="whitespace-nowrap text-[12px] text-gold underline">{f.fonte}, {f.mesTexto}</a>
+              <a href={f.url} target="_blank" rel="noreferrer" className="whitespace-nowrap text-sm text-gold underline">{f.fonte}, {f.mesTexto}</a>
             </li>
           ))}
         </ul>

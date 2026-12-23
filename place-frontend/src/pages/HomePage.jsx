@@ -8,8 +8,6 @@ import Hero from "@/components/site/home/Hero";
 import ListaEmpreendimentos from "@/components/site/home/ListaEmpreendimentos";
 import ProvaSocial from "@/components/site/home/ProvaSocial";
 import SegmentosVitrine from "@/components/site/home/SegmentosVitrine";
-import "@/styles/home.css";
-
 import { useEmpreendimentosPublicos } from "@/data/empreendimentosPublicos";
 import { aplicarMeta, metaPadrao, NOME_SITE } from "@/lib/seo";
 import { FILTROS_VAZIOS, PRAZOS_HOME, SEGMENTOS_HOME, filtrarCatalogo, opcoesDeFaixa } from "@/lib/catalogoHome";
@@ -107,12 +105,6 @@ export default function HomePage() {
     return [...new Set(valores.filter((v) => v && v !== "A confirmar"))];
   }, [itens]);
 
-  const cidades = useMemo(() => {
-    const contagem = new Map();
-    for (const item of itens) if (item.cidade) contagem.set(item.cidade, (contagem.get(item.cidade) ?? 0) + 1);
-    return [...contagem.entries()].sort((a, b) => b[1] - a[1]).map(([cidade]) => cidade);
-  }, [itens]);
-
   const filtrados = useMemo(() => filtrarCatalogo(itens, filtros), [itens, filtros]);
 
   const chips = [
@@ -127,8 +119,8 @@ export default function HomePage() {
   return (
     <main>
       {erro && (
-        <p role="alert" className="mx-auto max-w-7xl px-4 py-3 text-sm text-red-300 sm:px-6">
-          {erro} Verifique o back-end e tente recarregar a página.
+        <p role="alert" className="mx-auto max-w-7xl px-4 py-3 text-sm text-danger sm:px-6">
+          {erro} Recarregue a página ou tente de novo em alguns minutos.
         </p>
       )}
       {origem === "mock" && (
@@ -137,9 +129,9 @@ export default function HomePage() {
         </p>
       )}
 
-      <Hero itens={destaques} filtros={filtros} onFiltros={setFiltros} sugestoes={sugestoes} cidades={cidades} onBuscar={buscar} />
+      <Hero itens={destaques} filtros={filtros} onFiltros={setFiltros} sugestoes={sugestoes} onBuscar={buscar} />
 
-      <div className="pb-home-clara">
+      <div>
         <SegmentosVitrine
           itens={itens}
           ativo={filtros.segmento}
@@ -164,9 +156,9 @@ export default function HomePage() {
 
         {filtros.tag === "Pronto" && !carregando && (
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-[#c99041] bg-[#fff8ee] px-4 py-3 text-center text-[14px] text-[#3b4f68]">
+            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-[#c99041] bg-[#fff8ee] px-4 py-3 text-center text-[15px] text-[#3b4f68]">
               Não achou o que queria? Também buscamos usados e prontos com as imobiliárias parceiras.
-              <button type="button" onClick={pedirUsado} className="min-h-11 rounded-full bg-[#0b203b] px-5 text-[13px] font-bold text-white transition hover:bg-[#13315a]">
+              <button type="button" onClick={pedirUsado} className="min-h-11 rounded-full bg-[#0b203b] px-5 text-sm font-bold text-white transition hover:bg-[#13315a]">
                 Pedir uma busca
               </button>
             </p>

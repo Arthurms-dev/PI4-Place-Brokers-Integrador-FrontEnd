@@ -98,7 +98,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
     <div className="grid aspect-[4/3] place-content-center gap-2 rounded-2xl bg-[#172c46] px-5 text-center text-white">
       <span className="text-3xl text-[#e9ad5a]" aria-hidden="true">⌂</span>
       <p className="text-sm font-semibold">Galeria em preparação</p>
-      <p className="max-w-xs text-xs text-white/60">Peça mais imagens deste empreendimento ao especialista.</p>
+      <p className="max-w-xs text-sm text-white/60">Peça mais imagens deste empreendimento ao especialista.</p>
     </div>
   );
   const foco = fotos[Math.min(atual, fotos.length - 1)];
@@ -123,7 +123,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           ))}
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent" />
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#08152b]/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#08152b]/75 px-3 py-1.5 text-sm font-medium text-white backdrop-blur">
           {fotos.length} {fotos.length === 1 ? 'imagem' : 'imagens'}
         </span>
         <button
@@ -131,11 +131,11 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           type="button"
           onClick={() => setAmpliada(true)}
           aria-label="Ampliar foto selecionada"
-          className="absolute right-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#08152b]/85 px-4 text-xs font-semibold text-white backdrop-blur transition hover:bg-[#08152b] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]"
+          className="absolute right-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#08152b]/85 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-[#08152b] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]"
         >
           <span aria-hidden="true">⛶</span> Ampliar
         </button>
-        <span aria-live="polite" className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#08152b]/85 px-3 py-1.5 text-xs text-white">
+        <span aria-live="polite" className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#08152b]/85 px-3 py-1.5 text-sm text-white">
           {atual + 1} / {fotos.length}
         </span>
         {fotos.length > 1 && <>
@@ -158,14 +158,14 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             </button>
           ))}
         </div>
-        <p className="text-center text-xs text-ink-3 sm:hidden">Deslize a foto para navegar pela galeria.</p>
+        <p className="text-center text-sm text-ink-3 sm:hidden">Deslize a foto para navegar pela galeria.</p>
       </>}
-      <p className="px-1 text-xs leading-relaxed text-ink-3">Imagens de apresentação do empreendimento. Acabamentos e características devem ser confirmados com o especialista.</p>
+      <p className="px-1 text-sm leading-relaxed text-ink-3">Imagens de apresentação do empreendimento. Acabamentos e características devem ser confirmados com o especialista.</p>
 
       {ampliada && createPortal(
         <div role="dialog" aria-modal="true" aria-label={`Imagem ampliada — ${titulo}`} className="fixed inset-0 z-[100] flex flex-col bg-[#050b15]/98 p-3 text-white sm:p-6">
           <header className="flex shrink-0 items-center justify-between gap-3 pb-3">
-            <div className="min-w-0"><p className="truncate text-sm font-semibold">{titulo}</p><p className="text-xs text-white/60">Foto {atual + 1} de {fotos.length}</p></div>
+            <div className="min-w-0"><p className="truncate text-sm font-semibold">{titulo}</p><p className="text-sm text-white/60">Foto {atual + 1} de {fotos.length}</p></div>
             <button ref={fecharRef} type="button" onClick={() => setAmpliada(false)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">Fechar <span aria-hidden="true">×</span></button>
           </header>
           <div className="flex min-h-0 flex-1 items-center justify-center" onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}>
@@ -180,7 +180,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           </div>
           {fotos.length > 1 && <footer className="flex shrink-0 items-center justify-between gap-3 pt-3">
             <button type="button" disabled={atual === 0} onClick={() => irPara(atual - 1)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">← Anterior</button>
-            <span className="text-xs text-white/60">Use as setas do teclado</span>
+            <span className="text-sm text-white/60">Use as setas do teclado</span>
             <button type="button" disabled={atual === fotos.length - 1} onClick={() => irPara(atual + 1)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">Próxima →</button>
           </footer>}
         </div>, document.body,
