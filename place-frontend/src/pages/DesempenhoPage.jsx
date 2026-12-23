@@ -31,7 +31,7 @@ function Variacao({ atual, anterior, taxa, menorMelhor }) {
 function Cartao({ indicador, atual, anterior, atraso }) {
   const { rotulo, formato, destaque, taxa, menorMelhor, nota } = indicador;
   return (
-    <div style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up flex min-w-0 flex-col rounded-2xl border border-line bg-card p-4">
+    <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-card p-4">
       <p className="text-[13px] text-ink-3">{rotulo}</p>
       <p className={`mt-1 truncate text-2xl font-semibold tabular-nums ${destaque ? "text-gold" : ""}`}>{formato(atual)}</p>
       <div className="mt-auto flex flex-wrap items-center gap-x-2 pt-2">
@@ -60,11 +60,11 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
     ["Vendas", "Vendas", a.vendas],
     ["Leads", "Leads", a.leadsRecebidos],
     ["Aceite", "Aceite", minutos(a.tempoAceiteMin)],
-    ["Lead → visita", "→ visita", percentual(a.conversaoLeadVisita)],
-    ["Visita → venda", "→ venda", percentual(a.conversaoVisitaVenda)],
+    ["Lead → visita", "Viram visita", percentual(a.conversaoLeadVisita)],
+    ["Visita → venda", "Viram venda", percentual(a.conversaoVisitaVenda)],
   ];
   return (
-    <li style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 border-t border-line-soft py-3.5 first:border-t-0 lg:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)]">
+    <li className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 border-t border-line-soft py-3.5 first:border-t-0 lg:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)]">
       <Posicao n={item.posicao} />
       <div className="min-w-0">
         <p className="flex items-center gap-2 truncate text-sm font-medium">
@@ -78,11 +78,11 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
         <Variacao atual={a.vgv} anterior={item.anterior.vgv} />
         <Meter pct={maxVgv ? (a.vgv / maxVgv) * 100 : 0} atraso={atraso} className="mt-1.5 hidden lg:block" />
       </div>
-      <dl className="col-span-3 grid grid-cols-5 gap-2 rounded-xl bg-white/[0.03] px-2 py-2 text-center lg:contents">
+      <dl className="col-span-3 grid grid-cols-3 gap-x-2 gap-y-2.5 rounded-xl bg-white/[0.03] px-3 py-3 lg:contents">
         {numeros.map(([rotulo, curto, valor]) => (
           <div key={rotulo} className="min-w-0 lg:text-right">
-            <dt className="truncate text-[10px] text-ink-3 lg:sr-only"><span aria-hidden="true">{curto}</span><span className="sr-only">{rotulo}</span></dt>
-            <dd className="text-[13px] tabular-nums text-ink-2">{valor}</dd>
+            <dt className="truncate text-[13px] text-ink-3 lg:sr-only"><span aria-hidden="true">{curto}</span><span className="sr-only">{rotulo}</span></dt>
+            <dd className="text-[15px] tabular-nums lg:text-sm text-ink-2">{valor}</dd>
           </div>
         ))}
       </dl>
@@ -93,7 +93,7 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
 function Ranking({ titulo, itens, subtitulo, vazio }) {
   const maxVgv = Math.max(0, ...itens.map((i) => i.atual.vgv));
   return (
-    <section className="animate-fade-up rounded-2xl border border-line bg-card p-5">
+    <section className="rounded-2xl border border-line bg-card p-5">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-[15px] font-semibold">{titulo}</h2>
         <p className="text-[13px] text-ink-3">ordem por VGV confirmado</p>
@@ -102,11 +102,11 @@ function Ranking({ titulo, itens, subtitulo, vazio }) {
         <Vazio>{vazio}</Vazio>
       ) : (
         <>
-          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-[13px] uppercase tracking-wider text-ink-3 lg:grid">
+          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-[13px] text-ink-3 lg:grid">
             <span className="w-8" />
             <span />
             <span>VGV</span>
-            {["Vendas", "Leads", "Aceite", "Lead → visita", "Visita → venda"].map((t) => <span key={t} className="text-right normal-case tracking-normal">{t}</span>)}
+            {["Vendas", "Leads", "Aceite", "Lead → visita", "Visita → venda"].map((t) => <span key={t} className="text-right">{t}</span>)}
           </div>
           <ol>
             {itens.map((item, i) => <LinhaRanking key={item.id} item={item} maxVgv={maxVgv} subtitulo={subtitulo(item)} atraso={Math.min(i, 12) * 40} />)}
@@ -148,12 +148,12 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
   const ehCorretor = cargo === "corretor";
 
   return (
-    <div className="space-y-5">
-      <div className={`animate-fade-up flex flex-wrap items-end gap-3 ${embutido ? "justify-end" : "justify-between"}`}>
+    <div className={embutido ? "space-y-6" : "mx-auto w-full max-w-6xl space-y-6"}>
+      <div className={`flex flex-wrap items-end gap-3 ${embutido ? "justify-end" : "justify-between"}`}>
         {!embutido && (
           <div>
-            <h1 className="text-xl font-semibold">{textos.titulo}</h1>
-            <p className="text-[13px] text-ink-2">{textos.descricao}</p>
+            <h1>{textos.titulo}</h1>
+            <p className="mt-1 max-w-2xl text-[15px] text-ink-2">{textos.descricao}</p>
           </div>
         )}
         <div className="flex flex-wrap items-start gap-2">
@@ -172,7 +172,7 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
 
       {dados && (
         <p className="animate-fade-in text-[13px] text-ink-3">
-          {rotuloDoIntervalo(dados.periodo)} · comparado a {rotuloDoIntervalo(dados.anterior)}
+          {rotuloDoIntervalo(dados.periodo)}, comparado a {rotuloDoIntervalo(dados.anterior)}
         </p>
       )}
 

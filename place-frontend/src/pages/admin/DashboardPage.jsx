@@ -13,8 +13,6 @@ import { intervaloDoFiltro, rotuloDoIntervalo } from "@/lib/periodoDashboard";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { getDiretoria } from "@/services/diretor";
-import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
-import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 
 const DashMapa = lazy(() => import("@/components/admin/dashboard/DashMapa"));
 
@@ -128,13 +126,6 @@ export default function DashboardPage() {
           Sua conta ainda não está ligada a uma diretoria, por isso o VGV aparece zerado. Peça ao admin para escolher a diretoria em Equipe › Acessos internos.
         </p>
       )}
-
-      {ehDiretor && (
-        <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos da diretoria no celular"
-          texto="O celular toca quando um lead ficar com você para distribuir, mesmo com o site fechado." />
-      )}
-
-      {ehDiretor && <LiberarAtrasados />}
 
       {erro && (
         <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm">

@@ -1,24 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
-import { Meter } from "@/components/admin/dashboard/charts";
 import { Vazio } from "@/components/admin/equipe/ui";
+import { Numeros } from "@/components/ui/Numeros";
 import { Pendencias } from "@/components/viabilizador/Pendencias";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades, plural } from "@/services/viabilizador";
 import { brl } from "@/lib/format";
-
-
-function Bloco({ titulo, acao, atraso = 0, children }) {
-  return (
-    <section style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
-        {acao}
-      </div>
-      {children}
-    </section>
-  );
-}
+import { MSG_SEM_CONSTRUTORA, getOportunidades, plural } from "@/services/viabilizador";
 
 export default function ViabilizadorInicioPage() {
   usePageTitle("Início");
@@ -34,76 +21,69 @@ export default function ViabilizadorInicioPage() {
     return (
       <div className="space-y-4" aria-busy="true" aria-label="Carregando">
         <div className="h-11 w-64 animate-pulse rounded-xl bg-card" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-card" />)}</div>
-        <div className="h-64 animate-pulse rounded-2xl bg-card" />
+        <div className="h-64 animate-pulse rounded-3xl bg-card" />
       </div>
     );
   }
 
   const produtos = dados?.produtos ?? [];
   const pendentes = produtos.filter((p) => p.pendencias.length > 0);
-  const top = produtos.slice(0, 3);
-  const maior = Math.max(...top.map((p) => p.pontuacao), ESCALA_MINIMA);
   const r = dados?.resumo;
 
   return (
-    <div className="space-y-5">
-      <div className="animate-fade-up">
-        <h1 className="text-2xl font-semibold">Olá, {(user.name ?? "").split(" ")[0]}!</h1>
-        <p className="text-[13px] text-ink-2">{dados?.construtora ? `${dados.construtora.nome} — ` : ""}mantenha os produtos atualizados e veja onde há procura (últimos 30 dias).</p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl space-y-7 lg:space-y-9">
+      <header>
+        <h1>Olá, {(user.name ?? "").split(" ")[0]}!</h1>
+        {dados?.construtora && <p className="mt-1 text-[15px] text-ink-2">Produtos da {dados.construtora.nome} na Place.</p>}
+      </header>
 
-      {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
+      {erro && <p role="alert" className="rounded-2xl bg-danger/15 px-5 py-4 text-[15px]">{erro}</p>}
 
       {dados && produtos.length === 0 ? (
         <Vazio>{dados.construtora ? `Nenhum empreendimento da ${dados.construtora.nome} cadastrado ainda.` : MSG_SEM_CONSTRUTORA}</Vazio>
       ) : dados && (
-        <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              ["Meus produtos", r.produtos, (n) => Math.round(n), false],
-              ["Visualizações", r.visualizacoes, (n) => Math.round(n), false],
-              ["Leads", r.leads, (n) => Math.round(n), false],
-              ["VGV confirmado", r.vgv, (n) => brl(n), true],
-            ].map(([rotulo, valor, formato, destaque], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[13px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{formato ? formato(valor) : valor}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Bloco titulo={pendentes.length ? `Para atualizar (${pendentes.length})` : "Tudo em dia"} atraso={140} acao={null}>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+          <div className="space-y-9">
+            <section>
+              <h2 className="text-xl font-bold tracking-tight">{pendentes.length ? "Para atualizar" : "Tudo em dia"}</h2>
               {pendentes.length === 0 ? (
-                <p className="py-6 text-center text-sm text-ink-3">Nenhuma pendência nos seus produtos. Bom trabalho!</p>
+                <p className="mt-2 text-[15px] text-ink-2">Todos os produtos estão com preço, book e tabela atualizados.</p>
               ) : (
-                <ul className="divide-y divide-line-soft">
+                <ul className="mt-1 divide-y divide-line">
                   {pendentes.map((p) => (
-                    <li key={p.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
-                      <p className="truncate text-sm font-medium">{p.nome}</p>
+                    <li key={p.id} className="py-3">
+                      <p className="truncate text-base font-semibold">{p.nome}</p>
                       <Pendencias lista={p.pendencias} />
                     </li>
                   ))}
                 </ul>
               )}
-            </Bloco>
+            </section>
 
-            <Bloco titulo="Mais procurados" atraso={200} acao={<Link to="/viabilizador/oportunidades" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver todos</Link>}>
-              <ul className="space-y-4">
-                {top.map((p, i) => (
-                  <li key={p.id}>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                      <span className="min-w-0 truncate">{p.nome}</span>
-                      <span className="text-[13px] text-ink-3">{plural(p.visualizacoes, "visualização", "visualizações")} · {plural(p.leads, "lead", "leads")} · {plural(p.visitas, "visita", "visitas")}</span>
-                    </div>
-                    <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 80} className="mt-1.5" />
+            <section>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-xl font-bold tracking-tight">Mais procurados em 30 dias</h2>
+                <Link to="/viabilizador/oportunidades" className="inline-flex min-h-11 items-center text-sm text-ink-2 underline decoration-line underline-offset-4 hover:text-ink">Ver todos</Link>
+              </div>
+              <ol className="mt-1 divide-y divide-line">
+                {produtos.slice(0, 3).map((p) => (
+                  <li key={p.id} className="py-3.5">
+                    <p className="truncate text-base font-semibold">{p.nome}</p>
+                    <p className="text-sm text-ink-2">{plural(p.visualizacoes, "visualização", "visualizações")}, {plural(p.leads, "lead", "leads")} e {plural(p.visitas, "visita", "visitas")}</p>
                   </li>
                 ))}
-              </ul>
-            </Bloco>
+              </ol>
+            </section>
           </div>
-        </>
+          <Numeros
+            destaque={{ to: "/viabilizador/oportunidades", rotulo: "Leads em 30 dias", valor: r.leads, detalhe: `de ${plural(r.visualizacoes, "visualização", "visualizações")} no site` }}
+            linhas={[
+              { to: "/viabilizador/oportunidades", rotulo: "Visitas marcadas", valor: r.visitas },
+              { to: "/viabilizador/oportunidades", rotulo: "Vendas confirmadas", valor: brl(r.vgv) },
+              { to: "/viabilizador/produtos", rotulo: "Meus produtos", valor: r.produtos },
+            ]}
+          />
+        </div>
       )}
     </div>
   );

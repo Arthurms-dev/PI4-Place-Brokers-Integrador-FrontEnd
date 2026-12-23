@@ -55,7 +55,7 @@ function LeadDoPainel({ lead, ehCorretor, semCota, ocupado, onPegar }) {
 function LeadPego({ lead }) {
   const [retorno, setRetorno] = useState(null);
   return (
-    <li className="animate-fade-up space-y-3 rounded-2xl border border-gold/60 bg-gold/10 p-4">
+    <li className="space-y-3 rounded-2xl border border-gold/60 bg-gold/10 p-4">
       <div>
         <p className="text-xs font-semibold text-gold">Agora é seu</p>
         <h2 className="mt-0.5 truncate font-semibold">{lead.nome}</h2>
@@ -160,11 +160,11 @@ export default function PainelLeadsPage() {
   const semCota = ehCorretor && pegosHoje >= limites.corretor;
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{titulo}</h1>
-          <p className="mt-1 max-w-[60ch] text-[13px] text-ink-2">
+          <h1>{titulo}</h1>
+          <p className="mt-1 max-w-2xl text-[15px] text-ink-2">
             Leads que ficaram 72 horas sem atendimento. {ehCorretor ? "Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Os corretores veem esta mesma lista, sem os dados do cliente."}
           </p>
         </div>
@@ -182,11 +182,9 @@ export default function PainelLeadsPage() {
         </section>
       )}
 
-      {!ehCorretor && <Limites limites={limites} onSalvo={(novos) => setPainel((p) => ({ ...p, limites: novos }))} />}
-
       <section aria-label="Leads no painel" className="space-y-3">
         <p className="text-[13px] text-ink-2">
-          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b> · próximo lote {proximoLote(new Date(), painel.feriados)}
+          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b>, próximo lote {proximoLote(new Date(), painel.feriados)}
         </p>
         {semCota && leads.length > 0 && (
           <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-[13px] text-gold">Você já pegou os {limites.corretor} leads de hoje. Amanhã pode pegar de novo.</p>
@@ -199,6 +197,8 @@ export default function PainelLeadsPage() {
           </ul>
         )}
       </section>
+
+      {!ehCorretor && <Limites limites={limites} onSalvo={(novos) => setPainel((p) => ({ ...p, limites: novos }))} />}
     </div>
   );
 }

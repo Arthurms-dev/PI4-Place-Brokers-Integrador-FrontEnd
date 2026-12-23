@@ -58,17 +58,19 @@ function Documento({ produto, tipo, rotulo, tem, onAtualizado }) {
   }
 
   return (
-    <div className="space-y-2 rounded-xl border border-line-soft bg-card-2 p-3">
+    <div className="space-y-2 rounded-2xl bg-card p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">{rotulo}</span>
+        <span className="text-base font-semibold">{rotulo}</span>
         {!tem ? <Selo tom="perigo">Falta enviar</Selo> : desatualizado ? <Selo tom="alerta">Desatualizado</Selo> : <Selo tom="ok">Em dia</Selo>}
       </div>
-      {tem && <p className="text-xs text-ink-3">{enviadoEm ? `Enviado em ${dataCurta(enviadoEm)}` : "Sem data de envio"}</p>}
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={!tem || estado !== "parado"} onClick={abrir} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
-          <Icon name="book" className="size-4" /> {estado === "abrindo" ? "Abrindo..." : "Abrir"}
-        </button>
-        <button type="button" disabled={estado !== "parado"} onClick={() => entrada.current?.click()} className="h-11 rounded-xl bg-gold-gradient text-[13px] font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
+      {tem && <p className="text-sm text-ink-2">{enviadoEm ? `Enviado em ${dataCurta(enviadoEm)}` : "Sem data de envio"}</p>}
+      <div className="flex gap-2">
+        {tem && (
+          <button type="button" disabled={estado !== "parado"} onClick={abrir} className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
+            <Icon name="book" className="size-4" /> {estado === "abrindo" ? "Abrindo..." : "Abrir"}
+          </button>
+        )}
+        <button type="button" disabled={estado !== "parado"} onClick={() => entrada.current?.click()} className={`h-11 flex-1 rounded-xl text-sm transition disabled:opacity-60 ${tem && !desatualizado ? "border border-line text-ink-2 hover:border-gold hover:text-ink" : "bg-gold-gradient font-semibold text-[#1a1408] hover:brightness-110"}`}>
           {estado === "enviando" ? "Enviando..." : tem ? "Substituir PDF" : "Enviar PDF"}
         </button>
       </div>
@@ -108,10 +110,10 @@ export default function ViabilizadorBooksPage() {
   const trocar = (novo) => setLista((l) => l.map((p) => (p.id === novo.id ? novo : p)));
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <div className="animate-fade-up">
-        <h1 className="text-xl font-semibold">Books e tabelas</h1>
-        <p className="text-[13px] text-ink-2">Envie o PDF atual de cada produto. O novo arquivo substitui o anterior na hora para todos os corretores.</p>
+        <h1>Books e tabelas</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Envie o PDF atual de cada produto. O novo arquivo substitui o anterior na hora para todos os corretores.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
@@ -120,15 +122,15 @@ export default function ViabilizadorBooksPage() {
       ) : lista.length === 0 ? (
         <Vazio>{construtora ? `Nenhum empreendimento da ${construtora.nome} cadastrado ainda.` : MSG_SEM_CONSTRUTORA}</Vazio>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-line">
           {lista.map((p, i) => (
-            <li key={p.id} style={{ animationDelay: `${Math.min(i, 6) * 55}ms` }} className="animate-fade-up space-y-3 rounded-2xl border border-line bg-card p-4">
+            <li key={p.id} className="space-y-3 py-6 first:pt-0">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="truncate font-semibold">{p.nome}</h3>
-                  <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
+                  <h2 className="truncate text-lg font-bold">{p.nome}</h2>
+                  <p className="truncate text-sm text-ink-2">{p.bairro}, {p.cidade}</p>
                 </div>
-                <span className="text-[13px] text-ink-3">{p.documentosAtualizadosEm ? `Última atualização em ${dataCurta(p.documentosAtualizadosEm)}` : p.temBook || p.temTabela ? "Sem data de envio" : "Nenhum documento enviado ainda"}</span>
+                {!p.temBook && !p.temTabela && <span className="text-sm text-ink-2">Nenhum documento enviado ainda</span>}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Documento produto={p} tipo="book" rotulo="Book" tem={p.temBook} onAtualizado={trocar} />

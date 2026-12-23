@@ -53,6 +53,7 @@ const ViabilizadorBooksPage = lazy(() => import("@/pages/viabilizador/Viabilizad
 const OportunidadesPage = lazy(() => import("@/pages/viabilizador/OportunidadesPage"));
 const BasesPage = lazy(() => import("@/pages/BasesPage"));
 const MinhaDiretoriaPage = lazy(() => import("@/pages/diretor/MinhaDiretoriaPage"));
+const DiretorInicioPage = lazy(() => import("@/pages/diretor/DiretorInicioPage"));
 const DiretorLeadsPage = lazy(() => import("@/pages/diretor/DiretorLeadsPage"));
 
 export default function App() {
@@ -148,7 +149,8 @@ export default function App() {
       </Route>
 
       <Route path="/diretor" element={<AreaLayout cargo="diretor" />}>
-        <Route index element={<DashboardPage />} />
+        <Route index element={<DiretorInicioPage />} />
+        <Route path="indicadores" element={<DashboardPage />} />
         <Route path="diretoria" element={<MinhaDiretoriaPage />} />
         <Route path="leads" element={<DiretorLeadsPage />} />
         <Route path="bases" element={<BasesPage />} />

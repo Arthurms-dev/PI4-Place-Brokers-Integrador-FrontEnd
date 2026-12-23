@@ -38,7 +38,7 @@ function EditarPreco({ produto, onClose, onSalvo }) {
   const borda = (c) => (erros[c] ? "border-danger" : "border-line focus:border-gold");
 
   return (
-    <Folha titulo={`Preço — ${produto.nome}`} onClose={onClose}>
+    <Folha titulo={`Preço do ${produto.nome}`} onClose={onClose}>
       <form onSubmit={enviar} noValidate className="space-y-3.5">
         <Campo rotulo="Preço a partir de" erro={erros.precoMin}><input inputMode="numeric" placeholder="R$ 0,00" value={moeda(min)} onChange={(e) => setMin(soDigitos(e.target.value).slice(0, 12))} className={`${CAMPO} ${borda("precoMin")}`} /></Campo>
         <Campo rotulo="Preço até" erro={erros.precoMax}><input inputMode="numeric" placeholder="R$ 0,00" value={moeda(max)} onChange={(e) => setMax(soDigitos(e.target.value).slice(0, 12))} className={`${CAMPO} ${borda("precoMax")}`} /></Campo>
@@ -71,21 +71,21 @@ function Cartao({ p, indice, onMudar, onEditarPreco }) {
   }
   const mcmv = p.segmento === "mcmv";
   return (
-    <li style={{ animationDelay: `${Math.min(indice, 6) * 55}ms` }} className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-card">
-      <div className="relative aspect-16/9 bg-card-2">
-        {p.capaUrl ? <img src={p.capaUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-10" /></div>}
+    <li className="overflow-hidden rounded-3xl bg-card md:grid md:grid-cols-[17rem_1fr]">
+      <div className="relative bg-card-2 max-md:aspect-2/1">
+        {p.capaUrl ? <img src={p.capaUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover md:absolute md:inset-0" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-10" /></div>}
         {/* Fundo sólido: o selo precisa ser lido também sobre fotos claras. */}
         <div className="absolute right-3 top-3 flex gap-1.5">
           {!p.disponivel && <span className="rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white shadow">Esgotado</span>}
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium shadow ${p.publicado ? "bg-emerald-600 text-white" : "bg-amber-400 text-[#1a1408]"}`}>{p.publicado ? "Publicado" : "Rascunho"}</span>
+          {!p.publicado && <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-medium text-[#1a1408] shadow">Fora do site</span>}
         </div>
       </div>
-      <div className="space-y-3 p-4">
+      <div className="space-y-3 p-5">
         <div>
-          <h3 className="truncate font-semibold">{p.nome}</h3>
-          <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
+          <h3 className="truncate text-lg font-bold">{p.nome}</h3>
+          <p className="truncate text-sm text-ink-2">{p.bairro}, {p.cidade}</p>
         </div>
-        <div className="space-y-0.5 text-sm">
+        <div className="space-y-0.5 text-[15px]">
           <p>
             <span className="text-ink-3">Preço: </span>
             {p.precoMin != null ? <strong className="text-gold">{brl(p.precoMin)}{p.precoMax != null ? ` a ${brl(p.precoMax)}` : ""}</strong> : <span className="text-amber-300">não informado</span>}
@@ -98,12 +98,12 @@ function Cartao({ p, indice, onMudar, onEditarPreco }) {
           )}
         </div>
         <Pendencias lista={p.pendencias} />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 md:flex">
           <button type="button" onClick={() => setConfirmando(true)}
-            className={`h-11 rounded-xl border text-[13px] transition-colors ${p.disponivel ? "border-line text-ink-2 hover:border-danger/60 hover:text-ink" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+            className={`min-h-12 rounded-xl border px-4 text-sm leading-tight transition-colors ${p.disponivel ? "border-line text-ink-2 hover:border-danger/60 hover:text-ink" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
             {p.disponivel ? "Marcar como esgotado" : "Voltar a vender"}
           </button>
-          <button type="button" onClick={() => onEditarPreco(p)} className="h-11 rounded-xl border border-line text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">{mcmv ? "Editar preço e parcela" : "Editar preço"}</button>
+          <button type="button" onClick={() => onEditarPreco(p)} className="min-h-12 rounded-xl border border-line px-4 text-sm leading-tight text-ink-2 transition-colors hover:border-gold hover:text-ink">{mcmv ? "Editar preço e parcela" : "Editar preço"}</button>
         </div>
       </div>
       {confirmando && (
@@ -157,19 +157,19 @@ export default function MeusProdutosPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <div className="animate-fade-up">
-        <h1 className="text-xl font-semibold">Meus produtos</h1>
-        <p className="text-[13px] text-ink-2">{construtora ? `Produtos da ${construtora.nome.replace(/\.$/, "")}. ` : ""}Marque como esgotado quando as unidades acabarem e mantenha o preço em dia. O restante do cadastro é do admin.</p>
+        <h1>Meus produtos</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-2">{construtora ? `Produtos da ${construtora.nome.replace(/\.$/, "")}. ` : ""}Marque como esgotado quando as unidades acabarem e mantenha o preço em dia. O restante do cadastro é do admin.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
       {carregando ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-2xl bg-card" />)}</div>
+        <div className="space-y-4" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="h-48 animate-pulse rounded-2xl bg-card" />)}</div>
       ) : lista.length === 0 ? (
         <Vazio>{construtora ? `Nenhum empreendimento da ${construtora.nome} cadastrado ainda.` : MSG_SEM_CONSTRUTORA}</Vazio>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{lista.map((p, i) => <Cartao key={p.id} p={p} indice={i} onMudar={mudar} onEditarPreco={setEditando} />)}</ul>
+        <ul className="space-y-4">{lista.map((p, i) => <Cartao key={p.id} p={p} indice={i} onMudar={mudar} onEditarPreco={setEditando} />)}</ul>
       )}
 
       {editando && <EditarPreco key={editando.id} produto={editando} onClose={() => setEditando(null)} onSalvo={(novo) => { setLista((l) => l.map((p) => (p.id === novo.id ? novo : p))); setEditando(null); }} />}

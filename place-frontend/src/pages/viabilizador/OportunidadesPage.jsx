@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Meter } from "@/components/admin/dashboard/charts";
-import { Selo, Vazio } from "@/components/admin/equipe/ui";
+import { Vazio } from "@/components/admin/equipe/ui";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades } from "@/services/viabilizador";
 import { brl } from "@/lib/format";
@@ -28,11 +28,11 @@ export default function OportunidadesPage() {
   const r = dados?.resumo;
 
   return (
-    <div className="space-y-5">
-      <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Oportunidades</h1>
-          <p className="text-[13px] text-ink-2">A procura pelos seus produtos: visualização vale 1 ponto, lead 5 e visita marcada 8.</p>
+          <h1>Oportunidades</h1>
+          <p className="mt-1 max-w-2xl text-[15px] text-ink-2">A procura por cada produto seu, do mais para o menos procurado.</p>
         </div>
         <div className="flex rounded-xl border border-line p-0.5" role="group" aria-label="Período">
           {PERIODOS.map(([d, rotulo]) => (
@@ -48,48 +48,45 @@ export default function OportunidadesPage() {
       ) : dados && produtos.length === 0 ? (
         <Vazio>{dados.construtora ? `Nenhum empreendimento da ${dados.construtora.nome} cadastrado ainda.` : MSG_SEM_CONSTRUTORA}</Vazio>
       ) : dados && (
-        <div key={dias} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[["Visualizações", r.visualizacoes, (n) => Math.round(n)], ["Leads", r.leads, (n) => Math.round(n)], ["Visitas marcadas", r.visitas, (n) => Math.round(n)], ["VGV confirmado", r.vgv, (n) => brl(n)]].map(([rotulo, valor, formato], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[13px] text-ink-3">{rotulo}</p>
-                <p className="mt-1 text-2xl font-semibold">{formato ? formato(valor) : valor}</p>
+        <div key={dias} className="space-y-7">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-5 sm:flex sm:gap-12">
+            {[["Visualizações", r.visualizacoes], ["Leads", r.leads], ["Visitas marcadas", r.visitas], ["Vendas confirmadas", brl(r.vgv)]].map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex flex-col-reverse">
+                <dt className="text-sm text-ink-2">{rotulo}</dt>
+                <dd className="text-2xl font-bold tabular-nums tracking-tight">{valor}</dd>
               </div>
             ))}
-          </div>
+          </dl>
 
-          <ul className="space-y-3">
-            {produtos.map((p, i) => (
-              <li key={p.id} style={{ animationDelay: `${Math.min(i, 6) * 55}ms` }} className="animate-fade-up space-y-3 rounded-2xl border border-line bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="truncate font-semibold"><span className="mr-2 text-ink-3">{i + 1}.</span>{p.nome}</h3>
-                    <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
+          <ol className="divide-y divide-line border-t border-line">
+            {produtos.map((p) => (
+              <li key={p.id} className="py-5">
+                <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                  <div className="min-w-0 flex-1 basis-64">
+                    <h2 className="truncate text-lg font-bold">{p.nome}</h2>
+                    <p className="truncate text-sm text-ink-2">{p.bairro}, {p.cidade}</p>
+                    <Meter pct={(p.pontuacao / maior) * 100} className="mt-2.5 max-w-sm" />
                   </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-xl font-semibold text-gold">{p.pontuacao}</p>
-                    <p className="text-xs text-ink-3">{p.pontuacao === 1 ? "ponto" : "pontos"}</p>
-                  </div>
+                  <dl className="flex gap-6 max-sm:w-full max-sm:justify-between">
+                    {[["Visualizações", p.visualizacoes], ["Leads", p.leads], ["Visitas", p.visitas], ["Vendas", p.vendas.confirmadas]].map(([rotulo, valor]) => (
+                      <div key={rotulo} className="flex flex-col-reverse">
+                        <dt className="text-[13px] text-ink-2">{rotulo}</dt>
+                        <dd className="text-lg font-bold tabular-nums">{valor}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="w-32 text-[13px] text-ink-2 max-sm:w-full max-sm:text-[15px]">Vendeu <b className="text-base font-bold tabular-nums text-ink sm:block">{brl(p.vendas.vgv)}</b></p>
                 </div>
-                <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 70} />
-                {/* No celular: 4 números em 2 colunas e o VGV na linha inteira. dt antes de dd (leitores de tela). */}
-                <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5">
-                  {[["Visualizações", p.visualizacoes], ["Leads", p.leads], ["Visitas", p.visitas], ["Vendas", p.vendas.confirmadas], ["VGV", brl(p.vendas.vgv)]].map(([rotulo, valor]) => (
-                    <div key={rotulo} className={`flex flex-col-reverse rounded-xl bg-card-2 py-2 ${rotulo === "VGV" ? "col-span-2 sm:col-span-1" : ""}`}>
-                      <dt className="text-xs text-ink-3">{rotulo}</dt>
-                      <dd className="text-[15px] font-semibold">{valor}</dd>
-                    </div>
-                  ))}
-                </dl>
                 {!p.disponivel && (p.leads > 0 || p.visitas > 0) && (
-                  <p className="flex flex-wrap items-center gap-2 text-[13px] text-amber-300">
-                    <Selo tom="alerta">Atenção</Selo> Há procura, mas o produto está marcado como esgotado.
-                    <Link to="/viabilizador/produtos" className="inline-flex min-h-11 items-center text-gold hover:underline">Revisar</Link>
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[15px] text-gold">
+                    Há procura, mas o produto está marcado como esgotado.
+                    <Link to="/viabilizador/produtos" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">Revisar</Link>
                   </p>
                 )}
               </li>
             ))}
-          </ul>
+          </ol>
+          <p className="text-sm text-ink-3">A ordem e a barra mostram a procura: visita marcada pesa mais que lead, e lead pesa mais que visualização.</p>
         </div>
       )}
     </div>

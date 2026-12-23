@@ -61,9 +61,15 @@ export const AREAS = {
     items: [
       { label: "Início", href: "/viabilizador", icon: "home", end: true },
       { label: "Meus produtos", href: "/viabilizador/produtos", icon: "building" },
-      { label: "Books e Tabelas", href: "/viabilizador/books", icon: "book" },
+      { label: "Books e tabelas", href: "/viabilizador/books", icon: "book" },
       { label: "Oportunidades", href: "/viabilizador/oportunidades", icon: "activity" },
       { label: "Configurações", href: "/viabilizador/configuracoes", icon: "settings" },
+    ],
+    atalhos: [
+      { label: "Início", href: "/viabilizador", icon: "home", end: true },
+      { label: "Produtos", href: "/viabilizador/produtos", icon: "building" },
+      { label: "Books", href: "/viabilizador/books", icon: "book" },
+      { label: "Procura", href: "/viabilizador/oportunidades", icon: "activity" },
     ],
   },
 
@@ -88,14 +94,21 @@ export const AREAS = {
   diretor: {
     home: "/diretor",
     items: [
-      { label: "Indicadores", href: "/diretor", icon: "dashboard", end: true },
-      { label: "Minha diretoria", href: "/diretor/diretoria", icon: "team" },
+      { label: "Início", href: "/diretor", icon: "home", end: true },
+      { grupo: "Clientes", label: "Leads", href: "/diretor/leads", icon: "users" },
+      { grupo: "Clientes", label: "Painel de leads", href: "/diretor/painel", icon: "clock" },
+      { grupo: "Clientes", label: "Base para campanha", href: "/diretor/bases", icon: "book" },
+      { grupo: "Diretoria", label: "Minha diretoria", href: "/diretor/diretoria", icon: "team" },
+      { grupo: "Diretoria", label: "Vendas", href: "/diretor/vendas", icon: "chart" },
+      { grupo: "Diretoria", label: "Desempenho", href: "/diretor/desempenho", icon: "trendingUp" },
+      { grupo: "Diretoria", label: "Indicadores do site", href: "/diretor/indicadores", icon: "dashboard" },
+      { grupo: "Você", label: "Configurações", href: "/diretor/configuracoes", icon: "settings" },
+    ],
+    atalhos: [
+      { label: "Início", href: "/diretor", icon: "home", end: true },
       { label: "Leads", href: "/diretor/leads", icon: "users" },
-      { label: "Painel de leads", href: "/diretor/painel", icon: "clock" },
-      { label: "Base para campanha", href: "/diretor/bases", icon: "book" },
+      { label: "Equipes", href: "/diretor/diretoria", icon: "team" },
       { label: "Vendas", href: "/diretor/vendas", icon: "chart" },
-      { label: "Desempenho", href: "/diretor/desempenho", icon: "trendingUp" },
-      { label: "Configurações", href: "/diretor/configuracoes", icon: "settings" },
     ],
   },
 
