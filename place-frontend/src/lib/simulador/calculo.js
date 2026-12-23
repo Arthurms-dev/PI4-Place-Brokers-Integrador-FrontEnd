@@ -1,0 +1,201 @@
+// Cálculo do simulador: funções puras, sem tela, sem rede e sem guardar nada.
+// Os arredondamentos seguem as simulações da Caixa usadas nos testes.
+import { regrasEm } from "./regras";
+import { buscarMunicipio } from "./municipiosPE";
+
+const arred = (x, casas) => Math.round(x * 10 ** casas + 1e-6) / 10 ** casas;
+const centavos = (x) => arred(x, 2);
+// Juros e prestação: a Caixa arredonda em 4 casas e depois em 2.
+const centavosDuplo = (x) => centavos(arred(x, 4));
+
+export function hojeISO(data = new Date()) {
+  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`;
+}
+
+/** Soma meses mantendo o dia; em mês curto, usa o último dia. */
+export function somarMeses(iso, meses) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const total = a * 12 + (m - 1) + meses;
+  const ano = Math.floor(total / 12);
+  const mes = (total % 12) + 1;
+  const dia = Math.min(d, new Date(Date.UTC(ano, mes, 0)).getUTCDate());
+  return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+function idadeEmMeses(nascimento, data) {
+  const [an, mn, dn] = nascimento.split("-").map(Number);
+  const [a, m, d] = data.split("-").map(Number);
+  return (a - an) * 12 + (m - mn) - (d < dn ? 1 : 0);
+}
+const idadeEm = (nascimento, data) => Math.floor(idadeEmMeses(nascimento, data) / 12);
+
+/** Taxa do MIP em fração ao mês; null quando a Caixa ainda não foi consultada para a idade. */
+function taxaMip(seguro, idade) {
+  const faixa = seguro.mip.find(([ate]) => idade <= ate);
+  return faixa ? faixa[1] / 100 : null;
+}
+
+export function jurosNominais({ renda, cotista }, regras) {
+  const faixa = regras.juros.find((f) => renda <= f.rendaAte);
+  if (!faixa) return null;
+  return cotista ? faixa.cotista : faixa.naoCotista;
+}
+
+export function tetoDoImovel({ renda, municipio }, regras) {
+  const { rendaDoMunicipioAte, faixas } = regras.tetoImovel;
+  if (renda <= rendaDoMunicipioAte) return municipio.teto;
+  return faixas.find((f) => renda <= f.rendaAte)?.teto ?? null;
+}
+
+/** Desconto do FGTS (IN 48/2022, arts. 53 e 54). A área do imóvel não entra, como no simulador da Caixa. */
+export function calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio, usado = false }, regras) {
+  const s = regras.subsidio;
+  if (jaTeveSubsidio || renda > s.rendaAte) return 0;
+
+  // Abaixo da renda mínima da fórmula vale o desconto cheio; acima da máxima, o menor.
+  const r = Math.min(Math.max(renda, s.rendaMax), s.rendaMin);
+  const b = (2 * s.descontoMax * (s.descontoMin / s.descontoMax - 1)) / (s.rendaMin - s.rendaMax);
+  const a = -b / (2 * (s.rendaMin - s.rendaMax));
+  const fatorRenda = a * (r - s.rendaMax) ** 2 + b * (r - s.rendaMax) + s.descontoMax;
+
+  const j = juros / 1200;
+  const potencia = (1 + j) ** s.meses;
+  const financiavel = (s.parcelaDaRenda * renda * (potencia - 1)) / (potencia * j);
+  const valor = Math.min(valorImovel, s.limiteImovel * municipio.teto);
+  const demanda = 10 - 40 * (financiavel / valor - 0.5);
+  const fatorDemanda = Math.max(-s.pesoMaximo, Math.min(s.pesoMaximo, demanda));
+
+  let desconto = fatorRenda * (1 + (s.fatorUF + fatorDemanda) / 100) * s.fatorRecorte[municipio.recorte][municipio.porte - 1];
+  desconto = Math.min(desconto, s.teto);
+  if (unipessoal) desconto *= s.unipessoal;
+  if (usado) desconto *= s.usado;
+  return desconto >= s.minimo ? Math.floor(desconto) : 0;
+}
+
+/** Fração do financiamento paga na 1ª prestação (amortização + juros). */
+function fatorPrimeiraPrestacao(sistema, i, n) {
+  return sistema === "PRICE" ? i / (1 - (1 + i) ** -n) : 1 / n + i;
+}
+
+/** Parcelas mês a mês. null se faltar taxa de seguro para alguma idade do prazo. */
+export function montarParcelas({ financiamento, valorImovel, juros, prazo, sistema, seguro, nascimento, data, taxaAdministracao }) {
+  const i = juros / 1200;
+  const fixa = centavosDuplo(financiamento * fatorPrimeiraPrestacao("PRICE", i, prazo));
+  const amortizacaoSac = centavosDuplo(financiamento / prazo);
+  const dfiMensal = centavos((valorImovel * seguro.dfi) / 100);
+  const parcelas = [];
+  let saldo = financiamento;
+
+  for (let numero = 1; numero <= prazo; numero++) {
+    const ultima = numero === prazo;
+    const vencimento = somarMeses(data, numero);
+    const jurosDoMes = centavosDuplo(saldo * i);
+    const amortizacao = sistema === "SAC" ? amortizacaoSac : ultima ? saldo : centavos(fixa - jurosDoMes);
+    saldo = ultima ? 0 : centavos(saldo - amortizacao);
+
+    const taxa = ultima ? 0 : taxaMip(seguro, idadeEm(nascimento, vencimento));
+    if (taxa == null) return null;
+    const mip = centavos(saldo * taxa);
+    const dfi = ultima ? 0 : dfiMensal;
+    const prestacao = centavos(amortizacao + jurosDoMes);
+    parcelas.push({
+      numero, vencimento, prestacao, amortizacao, juros: jurosDoMes, mip, dfi, taxaAdministracao,
+      total: centavos(prestacao + mip + dfi + taxaAdministracao), saldo,
+    });
+  }
+  return parcelas;
+}
+
+/** Taxa anual que iguala o valor recebido às parcelas, em %. */
+function taxaAnual(recebido, valores) {
+  let min = 0;
+  let max = 0.1;
+  for (let k = 0; k < 60; k++) {
+    const i = (min + max) / 2;
+    const presente = valores.reduce((soma, v, n) => soma + v / (1 + i) ** (n + 1), 0);
+    if (presente > recebido) min = i;
+    else max = i;
+  }
+  return ((1 + min) ** 12 - 1) * 100;
+}
+
+const naoAtende = (motivo) => ({ ok: false, motivo });
+
+/**
+ * Simula a compra de imóvel residencial novo pelo Minha Casa, Minha Vida, em empreendimento financiado, em Pernambuco.
+ * @param {{ valorImovel: number, cidade: string, renda: number, nascimento: string, cotista: boolean, unipessoal: boolean,
+ *   jaTeveSubsidio?: boolean, temOutroImovel?: boolean, temFinanciamento?: boolean, entrada?: number, parcelaMaxima?: number,
+ *   prazo?: number, sistema?: "SAC"|"PRICE", data?: string }} dados nascimento e data em AAAA-MM-DD; use o participante mais velho
+ */
+export function simular(dados) {
+  const { valorImovel, renda, nascimento, cotista, unipessoal, entrada = 0, parcelaMaxima, sistema = "SAC", data = hojeISO() } = dados;
+  const regras = regrasEm(data);
+  const municipio = buscarMunicipio(dados.cidade);
+  if (!municipio) return naoAtende("cidade");
+  if (!(valorImovel > 0) || !(renda > 0)) return naoAtende("valores");
+  if (idadeEm(nascimento, data) < 18) return naoAtende("idade");
+  if (dados.temOutroImovel) return naoAtende("outro_imovel");
+  if (dados.temFinanciamento) return naoAtende("outro_financiamento");
+
+  const juros = jurosNominais({ renda, cotista }, regras);
+  if (juros == null) return naoAtende("renda");
+  const teto = tetoDoImovel({ renda, municipio }, regras);
+  if (valorImovel > teto) return { ...naoAtende("teto"), teto };
+
+  const prazoMaximo = Math.min(regras.prazoMaximo, regras.idadeMaisPrazoMeses - idadeEmMeses(nascimento, data));
+  if (prazoMaximo < 1) return naoAtende("idade");
+  const prazo = Math.min(dados.prazo || prazoMaximo, prazoMaximo);
+  const idade = idadeEm(nascimento, data);
+  if (regras.seguros.some((s) => taxaMip(s, idade) == null)) return naoAtende("sem_taxa_de_seguro");
+
+  const subsidio = calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio: dados.jaTeveSubsidio }, regras);
+  const taxaAdministracao = renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;
+
+  // Quanto cabe na renda: a 1ª parcela com o seguro mais caro não passa do limite.
+  const limiteParcela = Math.min(renda * regras.comprometimento, parcelaMaxima || Infinity);
+  const fator = fatorPrimeiraPrestacao(sistema, juros / 1200, prazo);
+  const pelaRenda = Math.min(
+    ...regras.seguros.map((s) => (limiteParcela - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fator + taxaMip(s, idade))),
+  );
+  const pelaCota = valorImovel * regras.cota;
+  const pelaEntrada = valorImovel - subsidio - entrada;
+  const financiamento = Math.floor(Math.min(pelaRenda, pelaCota, pelaEntrada) * 100 + 1e-6) / 100;
+  if (financiamento <= 0) return naoAtende("sem_financiamento");
+
+  const seguros = regras.seguros.map((seguro) => {
+    const seguroAVista = centavos(financiamento * taxaMip(seguro, idade) + (valorImovel * seguro.dfi) / 100);
+    const base = {
+      id: seguro.id,
+      rotulo: seguro.rotulo,
+      primeiraParcela: centavos(financiamento * fator + taxaAdministracao + seguroAVista),
+    };
+    const parcelas = montarParcelas({ financiamento, valorImovel, juros, prazo, sistema, seguro, nascimento, data, taxaAdministracao });
+    if (!parcelas) return { ...base, parcelas: null };
+    const recebido = financiamento + subsidio - seguroAVista - financiamento * regras.tarifaAvaliacao;
+    const segurosPresente = parcelas.reduce((soma, p) => soma + (p.mip + p.dfi) / (1 + regras.descontoCeshMensal) ** p.numero, 0);
+    return {
+      ...base,
+      parcelas,
+      ultimaParcela: parcelas.at(-1).total,
+      total: centavos(parcelas.reduce((soma, p) => soma + p.total, 0)),
+      cet: arred(taxaAnual(recebido, parcelas.map((p) => p.total)), 2),
+      cesh: arred((segurosPresente / financiamento) * 100, 2),
+    };
+  });
+
+  return {
+    ok: true,
+    valorImovel,
+    subsidio,
+    financiamento,
+    entrada: centavos(valorImovel - subsidio - financiamento),
+    cota: regras.cota,
+    sistema,
+    prazo,
+    prazoMaximo,
+    jurosNominais: juros,
+    jurosEfetivos: arred(((1 + juros / 1200) ** 12 - 1) * 100, 2),
+    seguros,
+    regrasConferidas: data <= regras.conferidoAte,
+  };
+}
