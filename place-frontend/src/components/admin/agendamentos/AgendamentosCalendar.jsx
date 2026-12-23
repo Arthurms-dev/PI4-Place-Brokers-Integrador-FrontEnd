@@ -69,7 +69,7 @@ export default function AgendamentosCalendar({ agendamentos = [], semanaBase, on
                     key={a.id}
                     type="button"
                     onClick={() => onSelecionar(a)}
-                    className="block w-full rounded-xl border border-line bg-card-2 p-2.5 text-left text-xs transition duration-200 hover:-translate-y-0.5 hover:border-gold/60"
+                    className="block w-full rounded-xl border border-line bg-card-2 p-2.5 text-left text-xs transition duration-200 hover:border-gold/60"
                   >
                     <p className="font-semibold text-gold">
                       {new Date(a.dataHora).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}

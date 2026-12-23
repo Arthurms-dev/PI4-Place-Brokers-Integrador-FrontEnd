@@ -123,9 +123,6 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           ))}
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent" />
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#08152b]/75 px-3 py-1.5 text-sm font-medium text-white backdrop-blur">
-          {fotos.length} {fotos.length === 1 ? 'imagem' : 'imagens'}
-        </span>
         <button
           ref={expandirRef}
           type="button"

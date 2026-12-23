@@ -95,7 +95,7 @@ export function SinoLeads() {
         {avisos.map((l) => (
           <Link key={l.id} to="/corretor/leads" onClick={() => setAvisos((a) => a.filter((x) => x.id !== l.id))}
             className="animate-slide-up pointer-events-auto flex items-center gap-3 rounded-2xl border border-gold/50 bg-card p-3.5 shadow-2xl">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]"><Icon name="bell" className="size-5" /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-gradient text-[#1a1408]"><Icon name="bell" className="size-5" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-semibold text-ink">{esperandoAceite(l) ? "Novo lead: aceite em Meus leads" : `Lead novo: ${nomeDoLead(l)}`}</span>
               <span className="block truncate text-[13px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>

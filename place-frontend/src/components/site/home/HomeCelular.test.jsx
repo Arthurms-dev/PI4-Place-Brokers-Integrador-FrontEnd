@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Cidades, { agruparCidades, separarCidades } from "./Cidades";
 import AcessoExclusivo from "./AcessoExclusivo";
-import { colunasNoPc } from "./SegmentosVitrine";
+import SegmentosVitrine from "./SegmentosVitrine";
 import SiteFooter from "../SiteFooter";
 
 const itensDe = (contagem) =>
@@ -70,10 +70,20 @@ describe("Área do comprador", () => {
   });
 });
 
-describe("Perfis no PC", () => {
-  it("dá uma coluna mais larga ao perfil de nome mais longo", () => {
-    const segs = ["Minha Casa Minha Vida", "Médio padrão", "Alto padrão", "Litoral"].map((rotulo) => ({ rotulo }));
-    expect(colunasNoPc(segs)).toBe("1.3fr 1fr 1fr 1fr");
+describe("Tabela de perfis", () => {
+  it("mostra o preço de entrada de cada perfil e avisa qual foi escolhido", () => {
+    const onEscolher = vi.fn();
+    const itens = [
+      { id: "1", segmento: "mcmv", parcelaMin: 499, precoMin: 248000 },
+      { id: "2", segmento: "mcmv", parcelaMin: 699, precoMin: 260000 },
+      { id: "3", segmento: "litoral", precoMin: 420000 },
+    ];
+    render(<SegmentosVitrine itens={itens} ativo="" onEscolher={onEscolher} />);
+    const mcmv = screen.getByRole("button", { name: /Minha Casa Minha Vida/ });
+    expect(mcmv).toHaveTextContent("499");
+    expect(mcmv).toHaveTextContent("2 imóveis");
+    fireEvent.click(mcmv);
+    expect(onEscolher).toHaveBeenCalledWith("mcmv");
   });
 });
 

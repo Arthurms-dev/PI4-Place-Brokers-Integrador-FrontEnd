@@ -5,13 +5,9 @@ export function Foto({ p, className = "", sizes = "(min-width: 768px) 360px, 90v
     return (
       <div
         className={`relative grid place-items-center overflow-hidden bg-card-2 ${className}`}
-        style={{
-          backgroundImage:
-            "radial-gradient(120% 120% at 20% 0%, rgb(233 173 90 / 0.14), transparent 60%), radial-gradient(100% 100% at 100% 100%, rgb(233 173 90 / 0.08), transparent 55%)",
-        }}
       >
         <Icon name="building" className="size-10 text-gold/40" />
-        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-sm uppercase tracking-wide text-ink-3/70">
+        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-sm text-ink-3">
           Foto em breve
         </span>
       </div>
@@ -34,9 +30,9 @@ export function Foto({ p, className = "", sizes = "(min-width: 768px) 360px, 90v
 }
 
 const COR_ETAPA = {
-  Pronto: "bg-[#0d7d56] text-white",
-  "Em obras": "bg-[#1f5fae] text-white",
-  "Lançamento": "bg-[#e9ad5a] text-[#1a1408]",
+  Pronto: "bg-white text-[#0b7a4f]",
+  "Em obras": "bg-white text-[#0b203b]",
+  "Lançamento": "bg-white text-[#0b203b]",
 };
 
 const SEGMENTO_CURTO = {
@@ -49,20 +45,20 @@ const SEGMENTO_CURTO = {
 export function Etiquetas({ p, comSegmento = false, tamanho = "text-sm" }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      <span className={`rounded-full px-3 py-1 ${tamanho} font-bold shadow-sm ${COR_ETAPA[p.tag] ?? "bg-[#08152b]/80 text-[#f3c47a]"}`}>
+      <span className={`rounded-md px-2.5 py-1 ring-1 ring-[#0b203b]/10 ${tamanho} font-semibold ${COR_ETAPA[p.tag] ?? "bg-[#08152b]/80 text-[#f3c47a]"}`}>
         {p.tag === "Pronto" ? "Pronto para morar" : p.tag}
       </span>
       {comSegmento && p.segmento && (
-        <span className={`rounded-full bg-[#08152b]/75 px-3 py-1 ${tamanho} font-semibold text-white backdrop-blur`}>
+        <span className={`rounded-md bg-[#08152b]/85 px-2.5 py-1 ${tamanho} font-semibold text-white`}>
           {SEGMENTO_CURTO[p.segmento]}
         </span>
       )}
-      {!p.disponivel && <span className={`rounded-full bg-danger/90 px-3 py-1 ${tamanho} font-medium text-white`}>Esgotado</span>}
+      {!p.disponivel && <span className={`rounded-md bg-danger px-2.5 py-1 ${tamanho} font-medium text-white`}>Esgotado</span>}
     </div>
   );
 }
 
 export function Ficha({ p, className = "" }) {
   const partes = [p.quartosTexto, p.suitesTexto, p.tipoTexto, p.vagasTexto, p.area].filter(Boolean);
-  return partes.length ? <p className={`text-sm text-ink-2 ${className}`}>{partes.join(" · ")}</p> : null;
+  return partes.length ? <p className={`text-sm text-ink-2 ${className}`}>{partes.join(", ")}</p> : null;
 }

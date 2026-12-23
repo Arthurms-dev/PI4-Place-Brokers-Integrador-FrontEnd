@@ -132,7 +132,6 @@ function FichaDoCandidato({ c, onAtualizada, onApagada, onVoltar }) {
 function LinhaCandidato({ c, ativo, onAbrir }) {
   return (
     <li className={`relative rounded-2xl transition-colors hover:bg-card ${ativo ? "lg:bg-card" : ""}`}>
-      {ativo && <span className="absolute inset-y-3 left-0 w-[3px] rounded-full bg-gold max-lg:hidden" aria-hidden="true" />}
       <button type="button" onClick={() => onAbrir(c)} aria-current={ativo ? "true" : undefined} className="flex w-full items-center gap-3.5 rounded-2xl p-2.5 text-left">
         <Avatar nome={c.nome} />
         <span className="min-w-0 flex-1">

@@ -29,18 +29,15 @@ function ConteudoExclusivo({ fotosOcultas, plantas, temAndamento, temFatos, onLi
     "Valores e condições do mês",
   ].filter(Boolean);
   return (
-    <div className="pb-d-bloqueio relative overflow-hidden rounded-2xl border border-[#e9ad5a]/50 p-5 sm:p-6">
-      <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[#e9ad5a]/15 blur-2xl" aria-hidden="true" />
-      <h2 className="text-xl font-extrabold tracking-tight">Veja o empreendimento por completo</h2>
-      <ul className="mt-3 flex flex-wrap gap-2">
+    <div className="rounded-2xl bg-[#eef2f7] p-5 sm:p-6">
+      <h2 className="text-xl font-bold tracking-tight">Veja o empreendimento por completo</h2>
+      <ul className="mt-3 grid list-disc gap-x-8 gap-y-1 pl-5 text-[15px] marker:text-gold sm:grid-cols-2">
         {itens.map((texto) => (
-          <li key={texto} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm font-semibold">
-            <Icon name="star" className="size-4 text-gold" /> {texto}
-          </li>
+          <li key={texto}>{texto}</li>
         ))}
       </ul>
-      <button type="button" onClick={onLiberar} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-extrabold text-[#1a1408] transition hover:brightness-110">
-        Liberar acesso gratuito <Icon name="arrowRight" className="size-4" />
+      <button type="button" onClick={onLiberar} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-bold text-[#1a1408] transition hover:brightness-110">
+        Liberar acesso gratuito
       </button>
       <p className="mt-2 text-sm text-ink-3">Cadastro rápido. Um especialista te apresenta os valores do mês do jeito que você preferir: numa conversa ou tudo online.</p>
     </div>
@@ -182,7 +179,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
     <div className="animate-fade-in fixed inset-0 z-[55] overflow-x-hidden bg-black/75 sm:flex sm:items-center sm:justify-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label={item.title} className="pb-detalhe animate-slide-up sm:animate-fade-up flex h-full min-w-0 w-full max-w-full flex-col overflow-x-hidden bg-page sm:h-auto sm:max-h-[94dvh] sm:max-w-6xl sm:rounded-3xl sm:border sm:border-line">
         <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3">
-          <button type="button" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-full border border-line px-5 text-sm font-medium transition-colors hover:border-gold">
+          <button type="button" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line pl-3 pr-5 text-[15px] font-medium transition-colors hover:border-gold">
             <Icon name="chevronLeft" className="size-5" /> Voltar
           </button>
           <BotaoFavorito id={item.id} titulo={item.title} className="border border-line bg-white! text-ink!" />
@@ -194,7 +191,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
               {erroDetalhes && <p role="status" className="mx-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-ink-2 sm:mx-0">{erroDetalhes}</p>}
               <div className="space-y-3 px-4 max-sm:order-2 sm:px-0">
                 <Etiquetas p={item} comSegmento />
-                <h1 className="font-sans text-3xl font-extrabold tracking-tight sm:text-4xl">{item.title}</h1>
+                <h1 className="font-sans text-3xl font-bold tracking-tight sm:text-4xl">{item.title}</h1>
                 <p className="flex items-center gap-1.5 text-[15px] text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {[item.bairro, item.city].filter(Boolean).join(", ")}{item.construtora ? `, por ${item.construtora}` : ""}</p>
               </div>
               <div className="min-w-0 max-sm:order-1"><GaleriaImovelPremium imagens={imagens} titulo={item.title} /></div>
@@ -205,16 +202,16 @@ export default function EmpreendimentoModal({ item, onClose }) {
                 )}
 
                 {dados.length > 0 && (
-                  <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                     {dados.map(([rotulo, valor]) => (
-                      <div key={rotulo} className="rounded-xl border border-line-soft bg-card-2 p-3">
-                        <dt className="text-sm text-ink-3">{rotulo}</dt>
-                        <dd className="mt-0.5 text-[15px] font-semibold leading-snug">{valor}</dd>
+                      <div key={rotulo} className="min-w-0">
+                        <dt className="text-sm text-ink-2">{rotulo}</dt>
+                        <dd className="mt-0.5 text-[17px] font-bold leading-snug">{valor}</dd>
                       </div>
                     ))}
                   </dl>
                 )}
-                <p className="px-4 text-sm leading-relaxed text-ink-3 sm:px-0">As informações descrevem o empreendimento; tipologia, condições e disponibilidade variam conforme a unidade. Confirme com um especialista.</p>
+                <p className="text-sm leading-relaxed text-ink-3">As informações descrevem o empreendimento; tipologia, condições e disponibilidade variam conforme a unidade. Confirme com um especialista.</p>
 
                 {descricao && <p className="text-[15px] leading-relaxed text-ink-2">{descricao}</p>}
                 {liberado
@@ -222,8 +219,8 @@ export default function EmpreendimentoModal({ item, onClose }) {
                   : <ConteudoExclusivo fotosOcultas={fotosOcultas} plantas={plantas.length} temAndamento={Boolean(andamento)} temFatos={fatos.length > 0} onLiberar={() => abrirContato(sobre, "material exclusivo do empreendimento")} />}
                 {lazer?.length > 0 && (
                   <div>
-                    <h2 className="mb-2 text-xl font-extrabold tracking-tight">Lazer e diferenciais</h2>
-                    <div className="flex flex-wrap gap-2">{lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1.5 text-sm text-ink-2">{l}</span>)}</div>
+                    <h2 className="mb-2 text-xl font-bold tracking-tight">Lazer e diferenciais</h2>
+                    <ul className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-[15px] text-ink-2 sm:grid-cols-3">{lazer.map((l) => <li key={l}>{l}</li>)}</ul>
                   </div>
                 )}
 
@@ -231,7 +228,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
 
                 {lat != null && lng != null && (
                   <div className="space-y-3">
-                    <h2 className="text-xl font-extrabold tracking-tight">Localização</h2>
+                    <h2 className="text-xl font-bold tracking-tight">Localização</h2>
                     <div className="h-60 overflow-hidden rounded-2xl border border-line sm:h-72">
                       <Suspense fallback={<div className="grid size-full place-items-center text-sm text-ink-3">Carregando mapa…</div>}>
                         <MiniMapa lat={lat} lng={lng} />
@@ -247,13 +244,12 @@ export default function EmpreendimentoModal({ item, onClose }) {
             </div>
 
             <aside className="pb-detalhe-lateral hidden lg:block">
-              <div className="sticky top-0 space-y-4 rounded-2xl border border-gold/40 bg-card p-6 shadow-xl shadow-black/30">
+              <div className="sticky top-0 space-y-5 rounded-2xl border border-line bg-card p-6">
                 <div>
                   <p className="text-sm text-ink-2">{item.precoRotulo}</p>
-                  <p className="text-3xl font-semibold text-gold">{item.precoValor}</p>
+                  <p className="text-3xl font-bold tracking-tight">{item.precoValor}</p>
                   {prazoCurto(item) && <p className="mt-1 text-sm text-ink-2">Prazo: <strong className="text-ink">{prazoCurto(item)}</strong></p>}
                 </div>
-                <div className="hairline-gold" />
                 {umClique ? (
                   <div className="space-y-3">
                     <h2 className="text-lg font-semibold">Quer as condições deste imóvel?</h2>
@@ -285,7 +281,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
         <div className="flex items-center gap-3 border-t border-line-soft bg-page/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-ink-2">{item.precoRotulo}</p>
-            <p className="truncate text-lg font-semibold text-gold">{item.precoValor}</p>
+            <p className="truncate text-lg font-bold">{item.precoValor}</p>
           </div>
           {umClique && pedido.estado === "enviado" ? (
             <div className="min-w-0 max-w-[60%] shrink-0"><ConfirmacaoPedido compacta /></div>

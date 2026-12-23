@@ -41,7 +41,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
   return (
     <section id="cidades" aria-labelledby="titulo-cidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6">
       <div className="mb-5">
-        <h2 id="titulo-cidades" className="text-2xl font-semibold sm:text-3xl">Explore por cidade</h2>
+        <h2 id="titulo-cidades" className="text-2xl font-bold tracking-tight sm:text-[32px]">Explore por cidade</h2>
         <p className="mt-1 text-[15px] text-ink-2">Do litoral sul à Região Metropolitana.</p>
       </div>
       <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${outras.length ? "md:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-5"}`}>
@@ -52,9 +52,9 @@ export default function Cidades({ itens, ativa, onEscolher }) {
           return (
             <div key={g.cidade} className={larga ? `col-span-2 ${larguraPc} md:h-full` : ""}>
               <button type="button" onClick={() => escolher(g.cidade)} aria-pressed={ativa === g.cidade}
-                className={`group relative block aspect-5/4 w-full overflow-hidden rounded-2xl border text-left transition duration-300 hover:-translate-y-1 md:aspect-4/3 ${larga && outras.length ? "md:aspect-auto md:h-full" : ""} ${ativa === g.cidade ? "border-gold ring-2 ring-gold/40" : "border-line hover:border-gold/60"}`}>
-                {g.exemplo ? <Foto p={g.exemplo} className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" /> : <div className="absolute inset-0 bg-card-2" />}
-                <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+                className={`group relative block aspect-5/4 w-full overflow-hidden rounded-2xl border text-left transition duration-300 md:aspect-4/3 ${larga && outras.length ? "md:aspect-auto md:h-full" : ""} ${ativa === g.cidade ? "border-gold ring-2 ring-gold/40" : "border-line hover:border-gold/60"}`}>
+                {g.exemplo ? <Foto p={g.exemplo} className="absolute inset-0 size-full object-cover transition duration-700" /> : <div className="absolute inset-0 bg-card-2" />}
+                <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <p className="text-lg font-semibold leading-tight">{g.cidade}</p>
                   <p className="text-sm text-ink-2">{plural(g.total)}</p>
@@ -71,15 +71,12 @@ export default function Cidades({ itens, ativa, onEscolher }) {
               onClick={() => setAbertas((v) => !v)}
               aria-expanded={mostrarOutras}
               aria-controls={idLista}
-              className={`group relative flex aspect-5/4 w-full flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition duration-300 hover:-translate-y-1 md:aspect-4/3 ${mostrarOutras ? "border-gold ring-2 ring-gold/40" : "border-[#0b203b] hover:border-gold/60"} bg-[#0b203b] bg-linear-to-br from-[#13315a] to-[#0b203b]`}
+              className={`group relative flex aspect-5/4 w-full flex-col justify-end overflow-hidden rounded-2xl border p-4 text-left transition duration-300 md:aspect-4/3 ${mostrarOutras ? "border-gold ring-2 ring-gold/40" : "border-[#0b203b] hover:border-gold/60"} bg-[#0b203b]`}
             >
-              <span className="grid size-11 place-items-center rounded-xl bg-[#e9ad5a]/20">
-                <Icon name="mapPin" className="size-5 text-[#f3c47a]" />
-              </span>
               <span>
                 <span className="block text-lg font-semibold leading-tight">Outras cidades</span>
                 <span className="block text-sm text-ink-2">
-                  {outras.length} cidades · {plural(totalOutras)}
+                  {outras.length} cidades, {plural(totalOutras)}
                 </span>
                 <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-sm font-semibold">
                   {mostrarOutras ? "Fechar" : "Ver todas"}

@@ -1,5 +1,5 @@
 .pb-site .pb-detalhe {
-  --color-page: #f7f9fc;
+  --color-page: #ffffff;
   --color-card: #ffffff;
   --color-card-2: #f0f4f8;
   --color-line: #d5dfeb;
@@ -22,20 +22,13 @@
 .pb-detalhe h1 {
   font-family: "Manrope", sans-serif;
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
-}
-
-.pb-detalhe dl > div {
-  background: #ffffff;
-  border: 1px solid #e0e7ef;
-  border-radius: 14px;
 }
 
 .pb-detalhe .pb-detalhe-lateral > div {
   background: #ffffff;
   border: 1px solid #e0e7ef;
-  box-shadow: 0 12px 40px rgba(13, 35, 60, 0.08);
 }
 
 .pb-detalhe input,
@@ -53,10 +46,6 @@
   box-shadow: 0 0 0 3px rgba(194, 141, 71, 0.12);
 }
 
-.pb-detalhe .hairline-gold {
-  opacity: 0.65;
-}
-
 .pb-detalhe a,
 .pb-detalhe button {
   transition:
@@ -69,14 +58,6 @@
 @media (max-width: 639px) {
   .pb-detalhe h1 {
     font-size: 1.75rem;
-  }
-
-  .pb-detalhe dl {
-    gap: 0.625rem;
-  }
-
-  .pb-detalhe dl > div {
-    padding: 0.875rem;
   }
 }
 

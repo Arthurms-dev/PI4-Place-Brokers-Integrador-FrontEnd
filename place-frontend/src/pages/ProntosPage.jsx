@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import { useContato } from "@/components/site/ContatoProvider";
 import FormularioVenda from "@/components/site/FormularioVenda";
 import { CartaoImovel } from "@/components/site/home/ListaEmpreendimentos";
-import { Icon } from "@/components/ui/Icon";
 import { useEmpreendimentosPublicos } from "@/data/empreendimentosPublicos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { aplicarMeta, metaPadrao, NOME_SITE } from "@/lib/seo";
@@ -11,10 +10,10 @@ import { BUSCA_PRONTOS_E_USADOS, CANAL_PRONTOS_E_USADOS } from "@/lib/prontosEUs
 import { rolarAteSecao } from "@/lib/rolagem";
 
 const PASSOS_VENDA = [
-  ["list", "Você conta como é o imóvel", "Tipo, bairro, tamanho e quanto quer. Leva 1 minuto."],
-  ["phone", "Um corretor liga", "Combina a visita e faz a avaliação com base no que está sendo vendido na região."],
-  ["star", "A Place prepara o anúncio", "Fotos, descrição e o imóvel aqui no site, com o nosso time oferecendo aos clientes."],
-  ["home", "Venda com segurança", "Acompanhamos a proposta, a documentação e o financiamento do comprador até as chaves."],
+  ["Você conta como é o imóvel", "Tipo, bairro, tamanho e quanto quer. Leva 1 minuto."],
+  ["Um corretor liga", "Combina a visita e faz a avaliação com base no que está sendo vendido na região."],
+  ["A Place prepara o anúncio", "Fotos, descrição e o imóvel aqui no site, com o nosso time oferecendo aos clientes."],
+  ["Venda com segurança", "Acompanhamos a proposta, a documentação e o financiamento do comprador até as chaves."],
 ];
 
 export default function ProntosPage() {
@@ -50,9 +49,7 @@ export default function ProntosPage() {
     <main>
       <section className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 sm:pt-20">
         <div>
-        </div>
-        <div>
-          <h1 className="mt-3 max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
             Imóveis prontos para você mudar agora
           </h1>
         </div>
@@ -63,11 +60,11 @@ export default function ProntosPage() {
         </div>
         <div>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="#portfolio" className="inline-flex h-13 items-center gap-2 rounded-full bg-gold-gradient px-6 text-[15px] font-semibold text-[#1a1408] transition hover:-translate-y-0.5 hover:brightness-110">
-              <Icon name="building" className="size-5" /> Ver imóveis prontos
+            <a href="#portfolio" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gold-gradient px-6 text-[15px] font-semibold text-[#1a1408] transition hover:brightness-110">
+              Ver imóveis prontos
             </a>
-            <button type="button" onClick={pedirBusca} className="inline-flex h-13 items-center gap-2 rounded-full border border-gold/60 px-6 text-[15px] font-semibold text-gold transition hover:-translate-y-0.5 hover:bg-gold/10">
-              <Icon name="search" className="size-5" /> Pedir uma busca
+            <button type="button" onClick={pedirBusca} className="inline-flex h-12 items-center gap-2 rounded-xl border border-gold/60 px-6 text-[15px] font-semibold text-gold transition hover:bg-gold/10">
+              Pedir uma busca
             </button>
           </div>
           <p className="mt-4 text-sm text-ink-3">
@@ -90,10 +87,10 @@ export default function ProntosPage() {
 
           {carregando ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-              {[0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-[22px] bg-[#e6ecf2]" />)}
+              {[0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-3xl bg-[#e6ecf2]" />)}
             </div>
           ) : prontos.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {prontos.map((p, i) => (
                 <CartaoImovel key={p.id} p={p} i={i} onFalar={(item) => abrirContato({ id: item.id, title: item.title, segmento: item.segmento, tag: item.tag }, "página prontos")} />
               ))}
@@ -104,9 +101,9 @@ export default function ProntosPage() {
             </p>
           )}
 
-          <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-[#c99041] bg-[#fff8ee] px-4 py-3 text-center text-[15px] text-[#3b4f68]">
+          <p className="mt-10 flex flex-wrap items-center gap-x-3 text-[15px] text-ink-2">
             Procura algo específico? A Place também busca prontos e usados com as imobiliárias parceiras.
-            <button type="button" onClick={pedirBusca} className="min-h-11 rounded-full bg-[#0b203b] px-5 text-sm font-bold text-white transition hover:bg-[#13315a]">
+            <button type="button" onClick={pedirBusca} className="min-h-11 font-semibold text-gold underline underline-offset-4">
               Pedir uma busca
             </button>
           </p>
@@ -115,17 +112,17 @@ export default function ProntosPage() {
 
       <section id="vender" className="mx-auto grid max-w-7xl scroll-mt-24 gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <h2 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">Quer vender o seu imóvel?</h2>
+          <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Quer vender o seu imóvel?</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
             Prontos e seminovos em Recife, na Região Metropolitana, em Caruaru e no litoral. Nosso time já atende quem procura imóvel todos os dias.
           </p>
           <ol className="mt-7 space-y-4">
-            {PASSOS_VENDA.map(([icone, titulo, texto], i) => (
+            {PASSOS_VENDA.map(([titulo, texto], i) => (
               <li key={titulo}>
                 <div className="flex gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-5" /></span>
+                  <span className="w-6 shrink-0 text-lg font-bold leading-snug tabular-nums text-gold">{i + 1}</span>
                   <div>
-                    <h3 className="text-[15px] font-semibold">{i + 1}. {titulo}</h3>
+                    <h3 className="text-lg font-bold leading-snug">{titulo}</h3>
                     <p className="mt-0.5 text-[15px] leading-relaxed text-ink-2">{texto}</p>
                   </div>
                 </div>
@@ -134,7 +131,7 @@ export default function ProntosPage() {
           </ol>
         </div>
         <div>
-          <div className="rounded-3xl border border-line bg-card p-5 shadow-2xl sm:p-7">
+          <div className="rounded-3xl border border-line bg-card p-5 sm:p-7">
             <h3 className="text-xl font-extrabold tracking-tight">Cadastre o seu imóvel</h3>
             <p className="mb-5 mt-1 text-sm text-ink-2">Avaliação sem custo. Um corretor da Place entra em contato.</p>
             <FormularioVenda />

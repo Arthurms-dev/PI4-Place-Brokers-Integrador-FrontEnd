@@ -46,7 +46,7 @@ function Cartao({ indicador, atual, anterior, atraso }) {
 function Posicao({ n }) {
   const primeiro = n === 1;
   return (
-    <span aria-label={`${n}º lugar`} className={`grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular-nums ${primeiro ? "bg-gold-gradient text-[#1a1408]" : n <= 3 ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-2"}`}>
+    <span aria-label={`${n}º lugar`} className={`grid size-8 shrink-0 place-items-center rounded-xl text-[13px] font-semibold tabular-nums ${primeiro ? "bg-gold-gradient text-[#1a1408]" : n <= 3 ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-2"}`}>
       {n}
     </span>
   );

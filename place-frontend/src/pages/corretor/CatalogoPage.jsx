@@ -246,7 +246,7 @@ function Cartao({ e, indice, onAbrir }) {
       <button type="button" onClick={() => onAbrir(e)}
         className="group flex w-full gap-3 overflow-hidden rounded-2xl border border-line bg-card p-2.5 text-left transition duration-300 hover:border-gold/60 sm:block sm:p-0 sm:hover:-translate-y-1 sm:hover:shadow-xl sm:hover:shadow-black/30">
         <div className="relative aspect-4/3 w-24 shrink-0 overflow-hidden rounded-xl bg-card-2 sm:aspect-16/10 sm:w-full sm:rounded-none">
-          {e.capa_url ? <img src={e.capa_miniatura_url || e.capa_url} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-8" /></div>}
+          {e.capa_url ? <img src={e.capa_miniatura_url || e.capa_url} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-500" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-8" /></div>}
           <div className="absolute left-3 top-3 hidden gap-1.5 sm:flex">
             <Fase status={e.status} className="rounded-full bg-page/85 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur" />
             {!e.publicado && <Selo tom="neutro">Rascunho</Selo>}

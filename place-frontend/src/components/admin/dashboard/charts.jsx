@@ -18,7 +18,7 @@ export function Meter({ pct, className = "", atraso = 0 }) {
   return (
     <div className={`h-2 overflow-hidden rounded-full bg-white/10 ${className}`}>
       <div
-        className="h-full rounded-full bg-gold-gradient transition-[width] duration-1000 ease-out"
+        className="h-full rounded-xl bg-gold-gradient transition-[width] duration-1000 ease-out"
         style={{ width: pronto ? `${Math.max(0, Math.min(100, pct))}%` : "0%", transitionDelay: `${atraso}ms` }}
       />
     </div>

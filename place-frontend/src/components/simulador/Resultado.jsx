@@ -152,7 +152,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
             {r.ok ? (
               <>
                 <p className="mt-6 text-[15px] font-semibold text-white">Primeira parcela</p>
-                <p aria-live="polite" className="font-display text-[clamp(3rem,13.5vw,3.6rem)] font-semibold leading-[1.1] lining-nums tabular-nums text-white lg:text-[5.25rem]">{reais(seguro.primeiraParcela)}</p>
+                <p aria-live="polite" className="text-[clamp(3rem,13.5vw,3.6rem)] font-semibold leading-[1.1] lining-nums tabular-nums text-white lg:text-[5.25rem]">{reais(seguro.primeiraParcela)}</p>
                 <p className="mt-2 text-[15px] text-[#dfe7f4]">
                   A última é de <b className="font-bold text-white">{reais(seguro.ultimaParcela)}</b>, em {prazoEmAnos(r.prazo)}
                 </p>

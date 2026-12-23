@@ -4,7 +4,7 @@ import { Topbar } from "./Topbar";
 import { Footer } from "./Footer";
 import { BarraInferior } from "./BarraInferior";
 
-export function AdminShell({ user, children, items, home, promo, atalhos }) {
+export function AdminShell({ user, children, items, home, atalhos }) {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -16,7 +16,7 @@ export function AdminShell({ user, children, items, home, promo, atalhos }) {
   return (
     <div className="pb-workspace min-h-screen lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <a href="#painel-conteudo" className="pb-skip-link">Pular para o conteúdo</a>
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} items={items} home={home} promo={promo} />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} items={items} home={home} />
 
       <div className="flex min-w-0 flex-col pb-shell-content">
         <Topbar user={user} menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((v) => !v)} home={home} items={items} comAtalhos={Boolean(atalhos)} />

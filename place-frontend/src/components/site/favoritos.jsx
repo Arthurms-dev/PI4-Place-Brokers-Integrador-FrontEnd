@@ -45,7 +45,7 @@ export function BotaoFavorito({ id, titulo, className = "" }) {
         e.stopPropagation();
         troca(id);
       }}
-      className={`grid size-10 place-items-center rounded-full bg-[#08152b]/60 text-white backdrop-blur transition duration-200 hover:scale-110 active:scale-95 ${className}`}
+      className={`grid size-10 place-items-center rounded-full bg-[#08152b]/60 text-white backdrop-blur transition duration-200 hover:scale-110 ${className}`}
     >
       <svg viewBox="0 0 24 24" className={`size-5 transition-colors ${ativo ? "fill-gold stroke-gold" : "fill-transparent stroke-current"}`} strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 5 6.8 5c1.9 0 3.5 1 5.2 3 1.7-2 3.3-3 5.2-3 3.2 0 5.1 3 4 6.2-1.7 4.7-9.2 9.3-9.2 9.3z" />

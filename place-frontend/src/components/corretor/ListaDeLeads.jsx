@@ -7,7 +7,6 @@ function Linha({ lead, situacao, foto, ativo, onAbrir, onIniciarAtendimento }) {
   const registrarContato = useContato(lead, onIniciarAtendimento);
   return (
     <li className={`relative flex items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-card ${ativo ? "lg:bg-card" : ""}`}>
-      {ativo && <span className="absolute inset-y-4 left-0 w-[3px] rounded-full bg-gold max-lg:hidden" aria-hidden="true" />}
       <button type="button" onClick={() => onAbrir(lead)} aria-current={ativo ? "true" : undefined} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl text-left">
         {foto
           ? <img src={foto} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />

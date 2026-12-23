@@ -29,7 +29,7 @@ const TONS = {
   azul: "bg-sky-500/15 text-sky-300",
 };
 export const Selo = ({ tom = "neutro", children }) => (
-  <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${TONS[tom]}`}>{children}</span>
+  <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ${TONS[tom]}`}>{children}</span>
 );
 
 export const Vazio = ({ children }) => (

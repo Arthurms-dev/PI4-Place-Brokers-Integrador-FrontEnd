@@ -33,7 +33,7 @@ export default function AdminLayout() {
   if (user.cargo !== "admin") return <Navigate to={ROLE_HOME[user.cargo] ?? "/acesso-negado"} replace />;
 
   return (
-    <AdminShell user={user} items={comContador(MENU, "/admin/rh", novas)} home="/admin/painel" promo={null}>
+    <AdminShell user={user} items={comContador(MENU, "/admin/rh", novas)} home="/admin/painel">
       <Outlet context={{ user }} />
     </AdminShell>
   );

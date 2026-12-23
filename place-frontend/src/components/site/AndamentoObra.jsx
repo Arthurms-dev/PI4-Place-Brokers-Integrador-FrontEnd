@@ -31,7 +31,7 @@ export default function AndamentoObra({ andamento, interno = false }) {
               aria-valuemax={100}
               className="h-2 overflow-hidden rounded-full bg-line"
             >
-              <div className="h-full rounded-full bg-gold-gradient" style={{ width: `${m.percentual}%` }} />
+              <div className="h-full rounded-xl bg-gold-gradient" style={{ width: `${m.percentual}%` }} />
             </div>
           </li>
         ))}

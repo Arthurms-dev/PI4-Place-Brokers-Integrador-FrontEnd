@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
-import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
@@ -20,7 +19,6 @@ export function Sidebar({
   onClose,
   items = NAV_ITEMS,
   home = "/admin/dashboard",
-  promo = <SidebarPromo />,
 }) {
   const { pathname } = useLocation();
 
@@ -88,22 +86,7 @@ export function Sidebar({
             );
           })}
         </nav>
-
-        {promo}
       </aside>
     </>
-  );
-}
-
-export function SidebarPromo() {
-  return (
-    <div className="pb-sidebar-quick mx-4 mt-auto pt-8">
-      <div className="rounded-2xl border border-line bg-card-2 p-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Acesso rápido</p>
-        <h4 className="mt-2 text-[14px] font-semibold leading-snug">Seu catálogo em um lugar</h4>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">Consulte e gerencie os empreendimentos da plataforma.</p>
-        <ButtonLink to="/admin/imoveis" className="mt-4 w-full">Ver empreendimentos</ButtonLink>
-      </div>
-    </div>
   );
 }

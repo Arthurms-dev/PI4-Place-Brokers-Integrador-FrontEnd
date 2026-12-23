@@ -156,9 +156,9 @@ export default function HomePage() {
 
         {filtros.tag === "Pronto" && !carregando && (
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-[#c99041] bg-[#fff8ee] px-4 py-3 text-center text-[15px] text-[#3b4f68]">
+            <p className="mt-8 flex flex-wrap items-center gap-x-3 text-[15px] text-[#516783]">
               Não achou o que queria? Também buscamos usados e prontos com as imobiliárias parceiras.
-              <button type="button" onClick={pedirUsado} className="min-h-11 rounded-full bg-[#0b203b] px-5 text-sm font-bold text-white transition hover:bg-[#13315a]">
+              <button type="button" onClick={pedirUsado} className="min-h-11 font-semibold text-[#8a5d22] underline underline-offset-4">
                 Pedir uma busca
               </button>
             </p>

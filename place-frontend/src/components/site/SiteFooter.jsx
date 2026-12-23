@@ -64,7 +64,7 @@ export default function SiteFooter() {
           <a href={CONTATO.instagram} target="_blank" rel="noreferrer" aria-label="Instagram da Place Brokers" className="grid size-11 place-items-center rounded-full border border-line text-ink-2 transition duration-300 hover:scale-105 hover:border-gold hover:text-gold">
             <InstagramIcon className="size-5" />
           </a>
-          <button type="button" onClick={() => abrirContato(null, "rodapé")} className="h-11 w-full sm:hidden rounded-full bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">Fale com um especialista</button>
+          <button type="button" onClick={() => abrirContato(null, "rodapé")} className="h-11 w-full sm:hidden rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">Fale com um especialista</button>
         </div>
 
         <Grupo rotulo="Navegue">
@@ -83,14 +83,14 @@ export default function SiteFooter() {
 
         <Grupo rotulo="Fale com a gente">
           {/* No celular o botão fica fora do grupo recolhido (logo abaixo do Instagram). */}
-          <button type="button" onClick={() => abrirContato(null, "rodapé")} className="max-sm:hidden mb-2 mt-1 h-11 rounded-full bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">Fale com um especialista</button>
+          <button type="button" onClick={() => abrirContato(null, "rodapé")} className="max-sm:hidden mb-2 mt-1 h-11 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">Fale com um especialista</button>
           <a href={`mailto:${CONTATO.email}`} className={`${item} flex items-center gap-2`}><Icon name="mail" className="size-4 text-gold" /> {CONTATO.email}</a>
           <p className={`${item} flex items-center gap-2`}><Icon name="clock" className="size-4 text-gold" /> {CONTATO.horario}</p>
           <a href={CONTATO.mapa} target="_blank" rel="noreferrer" className={`${item} flex items-start gap-2`}><Icon name="mapPin" className="mt-0.5 size-4 shrink-0 text-gold" /> {CONTATO.endereco}</a>
         </Grupo>
       </div>
       <div className="border-t border-line-soft">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-ink-3 sm:px-6">© 2026 Place Brokers Negócios Imobiliários · {CONTATO.creci} · {CONTATO.endereco}. Valores e condições sujeitos a alteração sem aviso prévio.</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-sm text-ink-3 sm:px-6">© 2026 Place Brokers Negócios Imobiliários, {CONTATO.creci}. {CONTATO.endereco}. Valores e condições sujeitos a alteração sem aviso prévio.</p>
       </div>
     </footer>
   );

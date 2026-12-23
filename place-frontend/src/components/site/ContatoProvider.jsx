@@ -80,7 +80,7 @@ export function ContatoProvider({ children }) {
       {mostrarBotao && (
         // Só no celular e no tablet: no PC, o botão do cabeçalho acompanha a tela.
         <button type="button" onClick={() => abrirContato(null, "botão flutuante")}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-13 items-center gap-2.5 rounded-full bg-[#0b203b] px-5 text-[15px] font-bold text-white shadow-xl shadow-black/25 transition active:scale-95 lg:hidden">
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-13 items-center gap-2.5 rounded-full bg-[#0b203b] px-5 text-[15px] font-bold text-white shadow-xl shadow-black/25 transition lg:hidden">
           <Icon name="messageCircle" className="size-5 text-[#f3c47a]" /> Falar com corretor
         </button>
       )}

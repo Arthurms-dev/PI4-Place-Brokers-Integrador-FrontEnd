@@ -2,7 +2,6 @@ import { Icon } from "@/components/ui/Icon";
 import {
   DEPOIMENTOS,
   DESTAQUES,
-  MAPA_GOOGLE,
   NUMEROS_DA_PLACE,
   PERFIL_INSTAGRAM,
   PREMIACOES,
@@ -10,6 +9,7 @@ import {
   VIDEOS_DO_INSTAGRAM,
   linkDoVideo,
 } from "@/lib/provaSocial";
+import fotoDoTime from "@/assets/instagram/time-place.webp";
 import caruaru from "@/assets/instagram/caruaru.webp";
 import clienteChavePlace from "@/assets/instagram/cliente-chave-place.webp";
 import clienteEVenda from "@/assets/instagram/cliente-e-venda.webp";
@@ -53,8 +53,8 @@ const CARROSSEL =
 
 function LinkMais({ href, children }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline text-[#8a5d22]">
-      {children} <Icon name="arrowRight" className="size-4" />
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-[#8a5d22] underline decoration-[#d6af78] underline-offset-4 hover:decoration-current">
+      {children}
     </a>
   );
 }
@@ -62,31 +62,16 @@ function LinkMais({ href, children }) {
 /** Números reais da Place (vendas, nota no Google, Instagram e CRECI). */
 export function NumerosDaPlace({ className = "" }) {
   return (
-    <ul className={`grid grid-cols-2 gap-2.5 ${className}`} aria-label="A Place Brokers em números">
-      {NUMEROS_DA_PLACE.map((n) => {
-        const conteudo = (
-          <>
-            <strong className="flex items-center gap-1.5 text-[19px] font-extrabold leading-tight tracking-tight sm:text-[22px] text-[#0b203b]">
-              {n.valor}
-              {n.estrela && <Icon name="star" className="size-4.5 fill-[#e9ad5a] text-[#e9ad5a]" />}
-            </strong>
-            <span className="mt-0.5 block text-sm leading-snug text-[#5d7088]">{n.rotulo}</span>
-          </>
-        );
-        const caixa = `block h-full rounded-2xl border p-3.5 sm:p-4 border-[#dfe7f0] bg-white shadow-sm`;
-        return (
-          <li key={n.id}>
-            {n.link ? (
-              <a href={n.link} target="_blank" rel="noreferrer" className={`${caixa} hover:border-[#d6af78] transition hover:-translate-y-0.5 hover:shadow-md`}>
-                {conteudo}
-              </a>
-            ) : (
-              <div className={caixa}>{conteudo}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <dl className={`grid grid-cols-2 gap-x-8 gap-y-6 ${className}`} aria-label="A Place Brokers em números">
+      {NUMEROS_DA_PLACE.map((n) => (
+        <div key={n.id} className="flex flex-col-reverse justify-end">
+          <dt className="text-[15px] leading-snug text-[#516783]">
+            {n.link ? <a href={n.link} target="_blank" rel="noreferrer" className="underline decoration-[#c3cfdc] underline-offset-4 hover:decoration-current">{n.rotulo}</a> : n.rotulo}
+          </dt>
+          <dd className="text-[26px] font-bold leading-tight tracking-tight tabular-nums text-[#0b203b]">{n.valor}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -94,20 +79,17 @@ export function NumerosDaPlace({ className = "" }) {
 export function Premiacoes() {
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl text-[#0b203b]">Reconhecida pelas construtoras</h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+        <h3 className="text-xl font-bold tracking-tight text-[#0b203b] sm:text-2xl">Reconhecida pelas construtoras</h3>
         <LinkMais href={DESTAQUES.premiacoes}>Ver as premiações</LinkMais>
       </div>
-      <ul className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${CARROSSEL}`} aria-label="Prêmios da Place Brokers">
-        {PREMIACOES.map((p, i) => (
-          <li key={p.id} className="h-full max-sm:w-[58vw] max-sm:max-w-[240px] max-sm:shrink-0 max-sm:snap-start">
-            <div className="group h-full overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1 hover:shadow-xl border-[#dfe7f0] bg-white shadow-sm hover:border-[#d6af78]">
-              <img src={IMAGENS[p.imagem]} alt={`Place Brokers premiada pela ${p.construtora}: ${p.titulo} (${p.quando})`} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
-              <div className="p-3 sm:p-4">
-                <p className="text-sm font-semibold text-[#8f6129]">{p.construtora}</p>
-                <p className="mt-1 text-[15px] font-bold leading-snug sm:text-[15px] text-[#0b203b]">{p.titulo}</p>
-                <p className="mt-0.5 text-sm text-[#5d7088]">{p.quando}</p>
-              </div>
+      <ul className="mt-4 grid gap-x-12 gap-y-5 sm:grid-cols-2" aria-label="Prêmios da Place Brokers">
+        {PREMIACOES.map((p) => (
+          <li key={p.id} className="flex items-center gap-4">
+            <img src={IMAGENS[p.imagem]} alt={`Place Brokers premiada pela ${p.construtora}: ${p.titulo} (${p.quando})`} width="400" height="400" loading="lazy" decoding="async" className="size-24 shrink-0 rounded-2xl object-cover sm:size-28" />
+            <div className="min-w-0">
+              <p className="text-[17px] font-bold leading-snug text-[#0b203b]">{p.titulo}</p>
+              <p className="mt-0.5 text-[15px] text-[#516783]">{p.construtora}<span className="block">{p.quando}</span></p>
             </div>
           </li>
         ))}
@@ -116,43 +98,19 @@ export function Premiacoes() {
   );
 }
 
-/**
- * Home: prêmios e clientes numa faixa só (revisão de 21/12/2026; antes eram duas seções).
- * Prêmios com a legenda sobre a foto; clientes só com a foto (como a Place publicou no Instagram).
- */
-function PremiosEClientes() {
-  const fotos = [
-    ...PREMIACOES.map((p) => ({ id: p.id, imagem: p.imagem, alt: `Place Brokers premiada pela ${p.construtora}: ${p.titulo} (${p.quando})`, legenda: p })),
-    ...SONHOS_REALIZADOS.map((s) => ({ id: s.id, imagem: s.imagem, alt: `Clientes da Place Brokers: ${s.legenda}` })),
-  ];
+/** Home: o time em destaque e, em volta, clientes no dia da compra (fotos que a Place publicou no Instagram). */
+function Clientes() {
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <div>
-          <h3 className="text-xl font-extrabold tracking-tight text-[#0b203b] sm:text-2xl">Premiada pelas construtoras, escolhida pelos clientes</h3>
-          <p className="mt-1 text-[15px] text-[#516783]">Prêmios recebidos e clientes no dia da compra, como a Place publicou no Instagram.</p>
-        </div>
-        <div className="flex flex-wrap gap-x-5">
-          <LinkMais href={DESTAQUES.premiacoes}>Ver as premiações</LinkMais>
-          <LinkMais href={DEPOIMENTOS}>Ver depoimentos</LinkMais>
-        </div>
-      </div>
-      <ul className={`grid grid-cols-5 gap-2.5 ${CARROSSEL}`} aria-label="Prêmios e clientes da Place Brokers">
-        {fotos.map((f, i) => (
-          <li key={f.id} className="max-sm:w-[44vw] max-sm:max-w-[200px] max-sm:shrink-0 max-sm:snap-start">
-            <div className="group relative overflow-hidden rounded-2xl">
-              <img src={IMAGENS[f.imagem]} alt={f.alt} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
-              {f.legenda && (
-                <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#0b203b]/90 via-[#0b203b]/55 to-transparent px-3 pb-2.5 pt-10" aria-hidden="true">
-                  <p className="text-sm font-semibold text-[#e9ad5a]">{f.legenda.construtora}</p>
-                  <p className="text-sm font-bold leading-snug text-white">{f.legenda.titulo}</p>
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className={`grid grid-cols-3 gap-3 lg:grid-cols-5 ${CARROSSEL}`} aria-label="O time e os clientes da Place Brokers">
+      <li className="col-span-3 overflow-hidden rounded-2xl max-sm:w-[82vw] max-sm:shrink-0 max-sm:snap-start sm:row-span-2 lg:col-span-2">
+        <img src={fotoDoTime} alt="Time da Place Brokers reunido em treinamento no escritório" width="1024" height="768" loading="lazy" decoding="async" className="size-full origin-[50%_88%] scale-[1.35] object-cover max-sm:aspect-4/3 sm:max-lg:aspect-video" />
+      </li>
+      {SONHOS_REALIZADOS.map((s) => (
+        <li key={s.id} className="max-sm:w-[54vw] max-sm:max-w-[240px] max-sm:shrink-0 max-sm:snap-start">
+          <img src={IMAGENS[s.imagem]} alt={`Clientes da Place Brokers: ${s.legenda}`} width="400" height="400" loading="lazy" decoding="async" className="aspect-square size-full rounded-2xl object-cover" />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -163,9 +121,9 @@ function Video({ video }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`Ver no Instagram: ${video.legenda}`}
-      className="group relative block aspect-9/16 overflow-hidden rounded-2xl border border-line bg-[#0b203b] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ad7832]"
+      className="group relative block aspect-9/16 overflow-hidden rounded-2xl border border-line bg-[#0b203b] shadow-sm transition duration-300 hover:border-gold/60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ad7832]"
     >
-      <img src={IMAGENS[video.capa]} alt="" width="360" height="640" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <img src={IMAGENS[video.capa]} alt="" width="360" height="640" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-700" />
       <span className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="ml-0.5 size-3.5" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
       </span>
@@ -186,33 +144,26 @@ export function VideosDoTime() {
   );
 }
 
-/** Home: "Quem é a Place" com números, prêmios e clientes reais. */
+/** Home: "Quem é a Place" com fotos, números e prêmios reais. */
 export default function ProvaSocial() {
   return (
-    <section id="a-place" aria-labelledby="titulo-a-place" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-20 sm:px-6">
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end">
-        <div>
-          <h2 id="titulo-a-place" className="text-2xl font-extrabold tracking-tight text-[#0b203b] sm:text-[29px]">
-            Gente de verdade do seu lado
-          </h2>
-          <p className="mt-2 max-w-lg text-[15px] leading-relaxed text-[#516783]">
+    <section id="a-place" aria-labelledby="titulo-a-place" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 pt-20 sm:px-6 sm:pt-28">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
+        <div className="max-w-xl">
+          <h2 id="titulo-a-place" className="text-2xl font-bold tracking-tight text-[#0b203b] sm:text-[32px]">Gente de verdade do seu lado</h2>
+          <p className="mt-2 text-[16px] leading-relaxed text-[#516783]">
             Imobiliária de Recife desde 2023, com time próprio de corretores em Recife, na Região Metropolitana, em Caruaru e no litoral.
           </p>
         </div>
-        <div>
-          <NumerosDaPlace className="lg:grid-cols-4" />
+        <div className="flex flex-wrap gap-x-6">
+          <LinkMais href={DEPOIMENTOS}>Ver depoimentos</LinkMais>
+          <LinkMais href={PERFIL_INSTAGRAM.url}>Seguir @{PERFIL_INSTAGRAM.usuario}</LinkMais>
         </div>
       </div>
-
-      <div className="mt-10">
-        <PremiosEClientes />
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <a href={PERFIL_INSTAGRAM.url} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0b203b] px-6 text-[15px] font-bold text-white transition hover:bg-[#13315a]">
-          <Icon name="instagram" className="size-5" /> Seguir @{PERFIL_INSTAGRAM.usuario}
-        </a>
-        <LinkMais href={MAPA_GOOGLE}>Ler as avaliações no Google</LinkMais>
+      <Clientes />
+      <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <NumerosDaPlace className="lg:grid-cols-1" />
+        <Premiacoes />
       </div>
     </section>
   );

@@ -13,9 +13,9 @@ const LINKEDIN_REGEX = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/i;
 const BANCO = "";
 
 const MOTIVOS = [
-  ["building", "Lançamentos de várias construtoras", "MCMV, médio e alto padrão e litoral no mesmo catálogo."],
-  ["refresh", "Leads todos os dias", "Os contatos dos anúncios chegam pela roleta, na ordem de chegada da equipe."],
-  ["mapPin", "Recife, Caruaru e Paulista", "Escolha a unidade mais perto de você."],
+  ["Lançamentos de várias construtoras", "MCMV, médio e alto padrão e litoral no mesmo catálogo."],
+  ["Leads todos os dias", "Os contatos dos anúncios chegam pela roleta, na ordem de chegada da equipe."],
+  ["Recife, Caruaru e Paulista", "Escolha a unidade mais perto de você."],
 ];
 
 const REQUISITOS_VISIVEIS = 3;
@@ -26,7 +26,7 @@ function Chips({ vaga }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Detalhes da vaga">
       {chips.map((c) => (
-        <li key={c.texto} className={`rounded-full px-2.5 py-1 text-sm font-medium ${c.urgente ? "bg-gold/15 text-gold" : "bg-white/8 text-ink-2"}`}>{c.texto}</li>
+        <li key={c.texto} className={`rounded-md px-2.5 py-1 text-sm font-medium ${c.urgente ? "bg-gold/15 text-gold" : "bg-white/8 text-ink-2"}`}>{c.texto}</li>
       ))}
     </ul>
   );
@@ -131,10 +131,10 @@ export default function TrabalheConoscoPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
+    <main className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16">
       <div>
-        <h1 className="mt-3 max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
-        <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
+        <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
+        <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink-2">
           Estamos sempre conhecendo corretores e profissionais para as nossas unidades. Se não houver uma vaga aberta para o seu perfil,
           o seu contato fica no banco de talentos e o RH chama quando surgir a oportunidade.
         </p>
@@ -142,19 +142,14 @@ export default function TrabalheConoscoPage() {
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="min-w-0 space-y-8">
-          <ul className="space-y-3">
-            {MOTIVOS.map(([icone, titulo, texto], i) => (
+          <dl className="space-y-5">
+            {MOTIVOS.map(([titulo, texto]) => (
               <div key={titulo}>
-                <li className="flex items-start gap-4 rounded-2xl border border-line bg-card p-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-medium">{titulo}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-ink-2">{texto}</span>
-                  </span>
-                </li>
+                <dt className="text-lg font-bold leading-snug">{titulo}</dt>
+                <dd className="mt-0.5 text-[16px] leading-relaxed text-ink-2">{texto}</dd>
               </div>
             ))}
-          </ul>
+          </dl>
 
           <section aria-labelledby="vagas-abertas">
             <h2 id="vagas-abertas" className="text-lg font-semibold">Vagas abertas</h2>
@@ -170,7 +165,7 @@ export default function TrabalheConoscoPage() {
                         <p className="text-sm text-ink-3">{NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}</p>
                       </div>
                       <button type="button" onClick={() => escolherVaga(v)}
-                        className="h-11 shrink-0 rounded-full border border-gold/60 px-4 text-sm font-medium text-gold transition-colors hover:bg-gold/10">
+                        className="h-11 shrink-0 rounded-xl border border-gold/60 px-4 text-sm font-medium text-gold transition-colors hover:bg-gold/10">
                         {f.vagaId === v.id ? "Selecionada" : "Candidatar-se"}
                       </button>
                     </div>
@@ -185,7 +180,7 @@ export default function TrabalheConoscoPage() {
         </div>
 
         <div className="min-w-0">
-          <div ref={formulario} className="scroll-mt-24 rounded-3xl border border-gold/40 bg-card p-6 shadow-xl shadow-black/30 sm:p-8">
+          <div ref={formulario} className="scroll-mt-24 rounded-3xl border border-line bg-card p-5 sm:p-8">
             {enviado ? (
               <div className="animate-fade-up space-y-3 py-2 text-center" role="status">
                 <span className="mx-auto grid size-14 place-items-center rounded-full bg-ok/15 text-ok">

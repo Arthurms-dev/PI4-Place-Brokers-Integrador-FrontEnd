@@ -6,7 +6,7 @@ import pinoPlace from "@/assets/logo-pino.svg";
 import { ETAPAS_HOME, PRAZOS_HOME, numerosDoCatalogo, opcoesDeFaixa } from "@/lib/catalogoHome";
 
 const campo =
-  "h-12 w-full min-w-0 rounded-xl border border-[#d5dce6] bg-[#fff] px-3.5 text-sm text-[#102843] shadow-sm outline-none transition-[border-color,box-shadow] focus:border-[#c99041] focus:shadow-[0_0_0_3px_rgba(233,173,90,.15)]";
+  "h-12 w-full min-w-0 rounded-xl border border-[#d5dce6] bg-[#fff] px-3.5 text-sm text-[#102843] outline-none transition-[border-color,box-shadow] focus:border-[#c99041] focus:shadow-[0_0_0_3px_rgba(233,173,90,.15)]";
 const rotulo = "mb-1 block text-sm font-semibold text-[#51657d]";
 
 export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar }) {
@@ -36,26 +36,24 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
 
             <h1
               id="pb-home-hero-title"
-              className="mt-7 max-w-[540px] font-sans text-[clamp(2.1rem,3.3vw,3.2rem)] font-extrabold leading-[1.08] tracking-[-.05em] text-[#0b203b]"
+              className="mt-7 max-w-[540px] font-sans text-[clamp(2.1rem,3.3vw,3.2rem)] font-extrabold leading-[1.1] tracking-[-.03em] text-[#0b203b]"
             >
-              Seu próximo lugar <span className="text-[#bd8741]">é com a Place.</span>
+              Seu próximo lugar é com a Place.
             </h1>
 
             <p className="mt-5 max-w-[470px] text-[15px] leading-7 text-[#526780] sm:text-[17px]">
               Do primeiro apê com parcelas que cabem no bolso ao alto padrão: os lançamentos das melhores construtoras, com quem conhece cada detalhe.
             </p>
 
-            {numeros.empreendimentos > 0 && (
-              <ul className="pb-c-numeros mt-6 flex flex-wrap gap-x-6 gap-y-2" aria-label="O catálogo em números">
-                <li><strong>{numeros.empreendimentos}</strong> empreendimentos</li>
-                {numeros.construtoras > 1 && <li><strong>{numeros.construtoras}</strong> construtoras</li>}
-                {numeros.menorParcela != null && <li>parcelas a partir de <strong>R$ {numeros.menorParcela}</strong></li>}
-              </ul>
+            {numeros.empreendimentos > 1 && (
+              <p className="pb-c-numeros mt-4 text-[15px] font-semibold text-[#0b203b]">
+                {numeros.empreendimentos} empreendimentos{numeros.construtoras > 1 ? ` de ${numeros.construtoras} construtoras` : ""}{numeros.menorParcela != null ? `, com parcelas a partir de R$\u00a0${numeros.menorParcela}` : ""}.
+              </p>
             )}
           </div>
 
           <div className="pb-c-hero-visual relative min-w-0">
-            <div className="pb-c-photo relative h-[320px] overflow-hidden rounded-[26px] bg-[#1a334f] shadow-[0_25px_65px_-30px_rgba(8,21,43,.46)] sm:h-[440px] lg:h-[430px]">
+            <div className="pb-c-photo relative h-[320px] overflow-hidden rounded-3xl bg-[#0b203b] sm:h-[420px] lg:h-[400px]">
               {destaque ? (
                 <img
                   key={destaque.id}
@@ -82,38 +80,25 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
                 </div>
               )}
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06162a]/85 via-[#06162a]/10 to-transparent" />
-
-              {destaque && (
-                <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white sm:bottom-7 sm:left-7 sm:right-7">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-extrabold sm:text-xl">{destaque.title}</h2>
-                    <p className="mt-1 text-sm text-white/85">
-                      {[destaque.bairro, destaque.city].filter(Boolean).join(", ")}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    {destaqueTemValor && (
-                      <p className="hidden text-right text-sm leading-tight text-white/75 sm:block">
-                        {destaque.precoRotulo}
-                        <strong className="block text-[17px] font-extrabold text-white">{destaque.precoValor}</strong>
-                      </p>
-                    )}
-                    <Link
-                      to={`/imoveis/${destaque.id}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/45 bg-white/20 px-5 text-sm font-bold text-white backdrop-blur-md hover:bg-white/30"
-                    >
-                      Conhecer <Icon name="arrowRight" className="size-4" />
-                    </Link>
-                  </div>
-                </div>
-              )}
             </div>
 
+            {/* A legenda fica embaixo da foto, como em anúncio impresso: a foto aparece inteira e o texto é sempre legível. */}
+            {destaque && (
+              <Link to={`/imoveis/${destaque.id}`} className="group mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 rounded-xl text-[#0b203b]">
+                <span className="min-w-0">
+                  <b className="block text-xl font-bold tracking-tight underline decoration-transparent underline-offset-4 group-hover:decoration-[#c99041]">{destaque.title}</b>
+                  <span className="block text-[15px] text-[#516783]">{[destaque.bairro, destaque.city].filter(Boolean).join(", ")}</span>
+                </span>
+                {destaqueTemValor && (
+                  <span className="text-[15px] text-[#516783] sm:text-right">
+                    {destaque.precoRotulo} <b className="text-xl font-bold tracking-tight text-[#0b203b] sm:block">{destaque.precoValor}</b>
+                  </span>
+                )}
+              </Link>
+            )}
+
             {fotos.length > 1 && (
-              <div className="absolute right-2 top-2 flex px-1">
-                {/* Cada bolinha tem área de toque de 44 px; o fundo escuro fica com a altura de antes. */}
-                <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-6 -translate-y-1/2 rounded-full bg-[#08152b]/70 backdrop-blur" />
+              <div className="mt-3 flex gap-2">
                 {fotos.map((foto, posicao) => (
                   <button
                     key={foto.id}
@@ -121,11 +106,9 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
                     aria-label={`Mostrar ${foto.title}`}
                     aria-current={posicao === indiceAtual ? "true" : undefined}
                     onClick={() => setIndice(posicao)}
-                    className="group relative grid size-11 place-items-center"
+                    className={`h-14 min-w-0 flex-1 overflow-hidden rounded-xl transition-opacity sm:h-16 ${posicao === indiceAtual ? "outline-2 outline-offset-2 outline-[#0b203b]" : "opacity-60 hover:opacity-100"}`}
                   >
-                    <span aria-hidden="true" className={`h-1.5 rounded-full transition-[width,background] duration-300 ${
-                      posicao === indiceAtual ? "w-6 bg-[#e9ad5a]" : "w-1.5 bg-white/55 group-hover:bg-white"
-                    }`} />
+                    <img src={foto.miniatura || foto.image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -139,7 +122,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
             onBuscar();
           }}
           aria-label="Encontrar empreendimentos"
-          className="pb-c-search mt-7 rounded-[22px] border border-[#d8e1e9] bg-white p-4 shadow-[0_15px_55px_-30px_rgba(13,37,62,.28)] sm:p-5 lg:mt-0 lg:-translate-y-5"
+          className="pb-c-search mt-7 rounded-3xl bg-white p-4 sm:p-5 lg:mt-10"
         >
           {/* O perfil (MCMV, médio, alto, litoral) já está na vitrine de segmentos e na barra fixa da lista. */}
           <h2 className="mb-3 text-[15px] font-bold text-[#102843]">Encontre o imóvel certo</h2>

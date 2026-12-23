@@ -125,7 +125,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => abrirContato(null, "cabeçalho")}
-            className="hidden h-11 items-center gap-2 rounded-full bg-gold-gradient lg:inline-flex px-4 text-sm font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-[15px]"
+            className="hidden h-11 items-center gap-2 rounded-xl bg-gold-gradient lg:inline-flex px-4 text-sm font-semibold text-[#1a1408] transition hover:brightness-110 sm:px-5 sm:text-[15px]"
           >
             <Icon name="messageCircle" className="size-4.5" />
             {/* Texto curto no celular e de 1024 a 1439 px: com as abas e a barra de rolagem do Windows, o texto longo passava da tela. */}

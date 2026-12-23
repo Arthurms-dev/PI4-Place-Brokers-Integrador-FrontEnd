@@ -6,10 +6,10 @@ import { rolarAteSecao } from "@/lib/rolagem";
 import FormularioContato from "../FormularioContato";
 
 const BENEFICIOS = [
-  ["book", "Plantas e implantação", "Veja a distribuição de cada apartamento e do condomínio."],
-  ["list", "Valores do mês", "Condições atualizadas da construtora. Prefere resolver tudo online? A gente envia."],
-  ["star", "Galeria completa", "Todas as perspectivas e fotos do decorado."],
-  ["bell", "Avisos de lançamento", "Saiba antes quando abrir um empreendimento com o seu perfil."],
+  ["Plantas e implantação", "Veja a distribuição de cada apartamento e do condomínio."],
+  ["Valores do mês", "Condições atualizadas da construtora. Prefere resolver tudo online? A gente envia."],
+  ["Galeria completa", "Todas as perspectivas e fotos do decorado."],
+  ["Avisos de lançamento", "Saiba antes quando abrir um empreendimento com o seu perfil."],
 ];
 
 /** Faixa de captação: o visitante se cadastra para ver o material completo. */
@@ -34,7 +34,7 @@ export default function AcessoExclusivo({ opcoes }) {
           <button
             type="button"
             onClick={() => rolarAteSecao("lista")}
-            className="min-h-11 shrink-0 rounded-full bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]"
+            className="min-h-11 shrink-0 rounded-xl bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]"
           >
             Ver imóveis
           </button>
@@ -43,32 +43,26 @@ export default function AcessoExclusivo({ opcoes }) {
     )}
     <section id="acesso-exclusivo" aria-labelledby="pb-d-exclusivo" className={`mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 ${jaChegouLiberado ? "max-sm:hidden" : ""}`}>
       <div>
-        <div className="pb-d-exclusivo relative overflow-hidden rounded-[28px] p-6 text-white sm:p-10 lg:p-12">
-          <div className="pointer-events-none absolute -right-32 -top-32 size-96 rounded-full bg-[#e9ad5a]/20 blur-3xl" aria-hidden="true" />
+        <div className="pb-d-exclusivo relative overflow-hidden rounded-3xl p-6 text-white sm:p-10 lg:p-12">
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
             <div>
-              <h2 id="pb-d-exclusivo" className="text-[28px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
-                O material completo fica com quem se cadastra.
+              <h2 id="pb-d-exclusivo" className="text-[28px] font-bold leading-tight tracking-tight sm:text-[40px]">
+                O material completo fica com quem se cadastra
               </h2>
               <p className="mt-3 max-w-lg text-[15px] leading-7 text-white/75">
                 Cadastro rápido e gratuito. Um especialista da Place tira suas dúvidas e você acessa tudo que os portais não mostram.
               </p>
-              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-                {BENEFICIOS.map(([icone, titulo, texto]) => (
-                  <li key={titulo} className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e9ad5a]/15 text-[#f3c47a]">
-                      <Icon name={icone} className="size-5" />
-                    </span>
-                    <span>
-                      <strong className="block text-[15px]">{titulo}</strong>
-                      <span className="text-sm leading-5 text-white/65">{texto}</span>
-                    </span>
-                  </li>
+              <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+                {BENEFICIOS.map(([titulo, texto]) => (
+                  <div key={titulo}>
+                    <dt className="text-base font-bold">{titulo}</dt>
+                    <dd className="mt-0.5 text-[15px] leading-relaxed text-white/75">{texto}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </div>
 
-            <div className="pb-d-exclusivo-form rounded-3xl bg-white p-5 text-[#0b203b] shadow-2xl sm:p-7">
+            <div className="pb-d-exclusivo-form rounded-2xl bg-white p-5 text-[#0b203b] sm:p-7">
               {liberado ? (
                 <div className="space-y-3 py-6 text-center" role="status">
                   <span className="mx-auto grid size-14 place-items-center rounded-full bg-[#0f8a5f]/12 text-[#0f8a5f]">
