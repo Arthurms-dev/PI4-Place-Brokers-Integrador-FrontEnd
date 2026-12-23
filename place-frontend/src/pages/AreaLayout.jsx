@@ -19,8 +19,8 @@ export default function AreaLayout({ cargo }) {
   if (user.trocarSenha) return <TrocaSenhaObrigatoria user={user} />;
 
   return (
-    <AdminShell user={user} items={cargo === "rh" ? comContador(area.items, "/rh", novas) : area.items} home={area.home} promo={null}>
+    <AdminShell user={user} items={cargo === "rh" ? comContador(area.items, "/rh", novas) : area.items} home={area.home} promo={null} atalhos={area.atalhos}>
       <Outlet context={{ user }} />
     </AdminShell>
   );
-}
+}

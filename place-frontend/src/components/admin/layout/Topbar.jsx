@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
+import pino from "@/assets/logo-pino.svg";
 import { SinoLeads } from "@/components/leads/SinoLeads";
 import { cn } from "@/lib/cn";
 import { authService } from "@/services/authService";
 
-export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = [] }) {
+export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = [], comAtalhos = false }) {
   const [perfilAberto, setPerfilAberto] = useState(false);
   const { pathname } = useLocation();
   const secao = items.flatMap((item) => [item.href, ...(item.match ?? [])].map((href) => ({ href, label: item.label }))).sort((a, b) => b.href.length - a.href.length).find((c) => pathname === c.href || pathname.startsWith(`${c.href}/`))?.label ?? "Painel";
@@ -22,7 +23,9 @@ export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = 
 
   return (
     <header className="pb-topbar sticky top-0 z-10 flex h-[76px] items-center gap-4 border-b border-line-soft bg-page/95 px-4 backdrop-blur-xl sm:gap-6 sm:px-6 lg:px-8">
-      <button
+      {comAtalhos ? (
+        <Link to={home} aria-label="Place Brokers - início" className="shrink-0 lg:hidden"><img src={pino} alt="" className="h-10 w-auto" /></Link>
+      ) : <button
         type="button"
         onClick={onMenuToggle}
         aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
@@ -31,11 +34,10 @@ export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = 
         className="grid size-11 shrink-0 place-items-center rounded-lg border border-line lg:hidden"
       >
         <Icon name="menu" />
-      </button>
+      </button>}
 
       <div className="hidden min-w-0 flex-col lg:flex">
-        <span className="text-xs font-semibold uppercase tracking-[0.17em] text-ink-3">Place Brokers / Plataforma</span>
-        <span className="truncate text-[15px] font-semibold text-ink">{secao}</span>
+        <span className="truncate text-base font-semibold text-ink">{secao}</span>
       </div>
 
       <button

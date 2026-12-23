@@ -116,8 +116,9 @@ function Limites({ limites, onSalvo }) {
 
 /** Painel de leads parados. O corretor pega; admin e diretor acompanham e mudam os limites. */
 export default function PainelLeadsPage() {
-  usePageTitle("Painel de leads");
   const ehCorretor = useOutletContext().user.cargo === "corretor";
+  const titulo = ehCorretor ? "Leads para pegar" : "Painel de leads";
+  usePageTitle(titulo);
   const [painel, setPainel] = useState(null);
   const [pegos, setPegos] = useState([]);
   const [erro, setErro] = useState("");
@@ -163,7 +164,7 @@ export default function PainelLeadsPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="pb-eyebrow">Relacionamento</p>
-          <h1 className="text-xl font-semibold">Painel de leads</h1>
+          <h1 className="text-xl font-semibold">{titulo}</h1>
           <p className="mt-1 max-w-[60ch] text-[13px] text-ink-2">
             Leads que ficaram 72 horas sem atendimento. {ehCorretor ? "Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Os corretores veem esta mesma lista, sem os dados do cliente."}
           </p>
