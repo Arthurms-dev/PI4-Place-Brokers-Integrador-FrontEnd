@@ -28,7 +28,6 @@ export function explicar({ motivo, teto }) {
     outro_imovel: "Quem já tem imóvel na cidade não entra no Minha Casa, Minha Vida.",
     outro_financiamento: "Quem já tem financiamento habitacional ativo não entra no Minha Casa, Minha Vida.",
     idade: "A idade não permite financiar: o comprador precisa ter 18 anos ou mais, e idade e prazo somados vão até 80 anos e 6 meses.",
-    sem_taxa_de_seguro: "Ainda não temos a taxa de seguro para compradores acima de 60 anos. Simule este caso direto na Caixa.",
     sem_financiamento: "Com esses valores não sobra nada para financiar. Diminua a entrada ou aumente a parcela máxima.",
   }[motivo];
 }

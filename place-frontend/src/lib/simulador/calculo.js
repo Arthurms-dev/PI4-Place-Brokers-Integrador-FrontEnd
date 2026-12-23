@@ -29,11 +29,8 @@ function idadeEmMeses(nascimento, data) {
 }
 const idadeEm = (nascimento, data) => Math.floor(idadeEmMeses(nascimento, data) / 12);
 
-/** Taxa do MIP em fração ao mês; null quando a Caixa ainda não foi consultada para a idade. */
-function taxaMip(seguro, idade) {
-  const faixa = seguro.mip.find(([ate]) => idade <= ate);
-  return faixa ? faixa[1] / 100 : null;
-}
+/** Taxa do MIP em fração ao mês. A última faixa vai até 80 anos, idade em que o financiamento acaba. */
+const taxaMip = (seguro, idade) => seguro.mip.find(([ate]) => idade <= ate)[1] / 100;
 
 export function jurosNominais({ renda, cotista }, regras) {
   const faixa = regras.juros.find((f) => renda <= f.rendaAte);
@@ -98,7 +95,7 @@ function fatorPrimeiraPrestacao(sistema, i, n) {
   return sistema === "PRICE" ? i / (1 - (1 + i) ** -n) : 1 / n + i;
 }
 
-/** Parcelas mês a mês. null se faltar taxa de seguro para alguma idade do prazo. */
+/** Parcelas mês a mês. */
 export function montarParcelas({ financiamento, valorImovel, juros, prazo, sistema, seguro, nascimento, data, taxaAdministracao }) {
   const i = juros / 1200;
   const fixa = centavosDuplo(financiamento * fatorPrimeiraPrestacao("PRICE", i, prazo));
@@ -115,7 +112,6 @@ export function montarParcelas({ financiamento, valorImovel, juros, prazo, siste
     saldo = ultima ? 0 : centavos(saldo - amortizacao);
 
     const taxa = ultima ? 0 : taxaMip(seguro, idadeEm(nascimento, vencimento));
-    if (taxa == null) return null;
     const mip = centavos(saldo * taxa);
     const dfi = ultima ? 0 : dfiMensal;
     const prestacao = centavos(amortizacao + jurosDoMes);
@@ -144,17 +140,13 @@ function taxaAnual(recebido, valores) {
 export function detalharSeguro(seguro, contrato, regras) {
   const { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio } = contrato;
   const seguroAVista = centavos(financiamento * taxaMip(seguro, idadeEm(nascimento, data)) + (valorImovel * seguro.dfi) / 100);
-  const base = {
-    id: seguro.id,
-    rotulo: seguro.rotulo,
-    primeiraParcela: centavos(financiamento * fatorPrimeiraPrestacao(sistema, juros / 1200, prazo) + taxaAdministracao + seguroAVista),
-  };
   const parcelas = montarParcelas({ ...contrato, seguro });
-  if (!parcelas) return { ...base, parcelas: null };
   const recebido = financiamento + subsidio - seguroAVista - financiamento * regras.tarifaAvaliacao;
   const segurosPresente = parcelas.reduce((soma, p) => soma + (p.mip + p.dfi) / (1 + regras.descontoCeshMensal) ** p.numero, 0);
   return {
-    ...base,
+    id: seguro.id,
+    rotulo: seguro.rotulo,
+    primeiraParcela: centavos(financiamento * fatorPrimeiraPrestacao(sistema, juros / 1200, prazo) + taxaAdministracao + seguroAVista),
     parcelas,
     ultimaParcela: parcelas.at(-1).total,
     total: centavos(parcelas.reduce((soma, p) => soma + p.total, 0)),
@@ -190,7 +182,6 @@ export function simular(dados) {
   if (prazoMaximo < 1) return naoAtende("idade");
   const prazo = Math.min(dados.prazo || prazoMaximo, prazoMaximo);
   const idade = idadeEm(nascimento, data);
-  if (regras.seguros.some((s) => taxaMip(s, idade) == null)) return naoAtende("sem_taxa_de_seguro");
 
   const subsidio = calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio: dados.jaTeveSubsidio }, regras);
   const taxaAdministracao = renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;

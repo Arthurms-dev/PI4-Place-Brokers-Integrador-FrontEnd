@@ -10,24 +10,25 @@ const CASO = {
 
 describe("bate com as simulações da Caixa", () => {
   it.each(CAIXA)("$nome", (caixa) => {
-    const { nascimento = CASO.nascimento, prazo = 420, sistema, financiamento } = caixa;
-    const r = simular({ ...CASO, nascimento, sistema, entrada: caixa.entrada });
-    expect(r).toMatchObject({ ok: true, subsidio: 6873, prazo, jurosNominais: 4.5, jurosEfetivos: 4.59 });
-    // No limite da renda, o máximo financiado difere do da Caixa em até R$ 1,20. A tabela é conferida com o valor dela.
+    const { dados, sistema, entrada, financiamento, prazo = 420, subsidio = 6873, juros = 4.5, jurosEfetivos = 4.59 } = caixa;
+    const caso = { ...CASO, ...dados, sistema };
+    const r = simular({ ...caso, entrada });
+    expect(r).toMatchObject({ ok: true, subsidio, prazo, jurosNominais: juros, jurosEfetivos });
+    // No limite da renda, o máximo financiado difere do da Caixa em até R$ 1,20 (cerca de 1 centavo na parcela).
     expect(Math.abs(r.financiamento - financiamento)).toBeLessThan(1.2);
 
+    // A tabela é conferida com o mesmo valor financiado da Caixa.
     const regras = regrasEm(CASO.data);
-    const contrato = {
-      financiamento, valorImovel: CASO.valorImovel, juros: 4.5, prazo, sistema, nascimento, data: CASO.data, taxaAdministracao: 25, subsidio: 6873,
-    };
+    const { taxaAdministracao } = r.seguros[0].parcelas[0];
+    const contrato = { ...caso, financiamento, juros, prazo, taxaAdministracao, subsidio };
     const s = detalharSeguro(regras.seguros.find((x) => x.id === caixa.seguro), contrato, regras);
     expect(s.parcelas).toHaveLength(prazo);
     for (const [numero, prestacao, mip, total, saldo] of caixa.parcelas) {
       expect(s.parcelas[numero - 1]).toMatchObject({ numero, prestacao, mip, total, saldo });
     }
     expect(s).toMatchObject({ ultimaParcela: caixa.ultimaParcela, total: caixa.total, cet: caixa.cet, cesh: caixa.cesh });
-    // O resumo da Caixa às vezes difere em 1 centavo da soma das partes.
-    expect(Math.abs(s.primeiraParcela - caixa.primeiraParcela)).toBeLessThan(0.011);
+    // A 1ª parcela do resumo da Caixa às vezes difere em 1 ou 2 centavos da soma das partes que ela mesma lista.
+    expect(Math.abs(s.primeiraParcela - caixa.primeiraParcela)).toBeLessThan(0.021);
   });
 
   it("sem entrada informada, o SAC para no limite da renda (diferença menor que R$ 1)", () => {
@@ -52,12 +53,12 @@ describe("limites", () => {
     expect(simular({ ...CASO, nascimento: "1966-01-01" }).prazoMaximo).toBe(234); // igual à Caixa
   });
 
-  it("sem taxa de seguro para a idade, mostra a 1ª parcela mas não inventa a tabela", () => {
-    const r = simular({ ...CASO, nascimento: "1990-05-10" });
-    expect(r.ok).toBe(true);
-    const c = r.seguros.find((s) => s.id === "c");
-    expect(c.primeiraParcela).toBeGreaterThan(0);
-    expect(c.parcelas).toBeNull();
+  it("todo prazo possível tem taxa de seguro até a última parcela", () => {
+    for (const nascimento of ["1946-07-24", "1950-02-28", "1990-05-10", "2008-12-23"]) {
+      const r = simular({ ...CASO, nascimento });
+      expect(r.ok).toBe(true);
+      for (const s of r.seguros) expect(s.parcelas).toHaveLength(r.prazo);
+    }
   });
 
   it.each([

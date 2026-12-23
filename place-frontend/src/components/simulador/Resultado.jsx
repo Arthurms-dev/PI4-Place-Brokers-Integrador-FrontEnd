@@ -154,8 +154,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
                 <p className="mt-6 text-[15px] font-semibold text-white">Primeira parcela</p>
                 <p aria-live="polite" className="font-display text-[clamp(3rem,13.5vw,3.6rem)] font-semibold leading-[1.1] lining-nums tabular-nums text-white lg:text-[5.25rem]">{reais(seguro.primeiraParcela)}</p>
                 <p className="mt-2 text-[15px] text-[#dfe7f4]">
-                  {seguro.parcelas && <>A última é de <b className="font-bold text-white">{reais(seguro.ultimaParcela)}</b>, </>}
-                  {seguro.parcelas ? "em" : "Em"} {prazoEmAnos(r.prazo)}
+                  A última é de <b className="font-bold text-white">{reais(seguro.ultimaParcela)}</b>, em {prazoEmAnos(r.prazo)}
                 </p>
               </>
             ) : (
@@ -232,13 +231,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
         )}
       </section>
 
-      {r.ok && (seguro.parcelas ? (
-        <Parcelas parcelas={seguro.parcelas} />
-      ) : (
-        <p className="rounded-2xl border border-line bg-card px-5 py-4 text-sm text-ink-2">
-          Falta a taxa do {seguro.rotulo} acima de 60 anos, idade em que o comprador chega neste prazo. Por isso as parcelas não aparecem; com o Seguro A ou um prazo menor, elas voltam.
-        </p>
-      ))}
+      {r.ok && <Parcelas parcelas={seguro.parcelas} />}
 
       {r.ok && (
         <section className={CARTAO}>
@@ -248,13 +241,9 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
             <Linha rotulo="Juros efetivos">{porcento(r.jurosEfetivos)} ao ano</Linha>
             <Linha rotulo="Cota máxima">{porcento(r.cota * 100)}</Linha>
             <Linha rotulo="Prazo máximo do cliente">{r.prazoMaximo} meses</Linha>
-            {seguro.parcelas && (
-              <>
-                <Linha rotulo="Custo total com tudo (CET)">{porcento(seguro.cet)} ao ano</Linha>
-                <Linha rotulo="Custo dos seguros (CESH)">{porcento(seguro.cesh)}</Linha>
-                <Linha rotulo="Soma das parcelas">{reais(seguro.total)}</Linha>
-              </>
-            )}
+            <Linha rotulo="Custo total com tudo (CET)">{porcento(seguro.cet)} ao ano</Linha>
+            <Linha rotulo="Custo dos seguros (CESH)">{porcento(seguro.cesh)}</Linha>
+            <Linha rotulo="Soma das parcelas">{reais(seguro.total)}</Linha>
             <Linha rotulo="Correção do saldo">TR, não incluída nas parcelas</Linha>
           </dl>
         </section>

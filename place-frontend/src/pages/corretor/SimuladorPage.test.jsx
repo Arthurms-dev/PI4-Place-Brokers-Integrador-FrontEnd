@@ -67,15 +67,15 @@ describe("simulador do corretor", () => {
     expect(limpo(screen.getByLabelText("Renda bruta da família").value)).toBe("R$ 3.100,00");
   });
 
-  it("sem taxa de seguro acima de 60 anos, avisa em vez de mostrar a lista de parcelas", async () => {
+  it("comprador acima de 60 anos também vê as parcelas, em qualquer seguro", async () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=7");
     await screen.findByDisplayValue("Residencial Teste");
-    await responder(u, { nascimento: "1990-05-10" });
-    expect(screen.getByRole("button", { name: /Ver as \d+ parcelas/ })).toBeInTheDocument(); // Seguro A tem a taxa
-    await u.click(screen.getByRole("button", { name: /Seguro B/ }));
-    expect(screen.getByText(/Falta a taxa do Seguro B acima de 60 anos/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /parcelas/ })).not.toBeInTheDocument();
+    await responder(u, { nascimento: "1960-05-10" });
+    for (const seguro of [/Seguro A/, /Seguro B/, /Seguro C/]) {
+      await u.click(screen.getByRole("button", { name: seguro }));
+      expect(screen.getByRole("button", { name: /Ver as \d+ parcelas/ })).toBeInTheDocument();
+    }
   });
 
   it("não guarda nada do cliente no navegador", async () => {

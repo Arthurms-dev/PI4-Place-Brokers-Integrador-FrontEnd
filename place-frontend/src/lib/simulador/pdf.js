@@ -44,8 +44,7 @@ export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimen
 
   texto("Primeira parcela", MARGEM, 70, { cor: CINZA });
   texto(reais(seguro.primeiraParcela), MARGEM, 81, { tamanho: 28, forte: true, cor: OURO });
-  const ultima = seguro.parcelas ? `Última parcela de ${reais(seguro.ultimaParcela)}, em ` : "Em ";
-  texto(`${ultima}${prazoEmAnos(r.prazo)} (${r.prazo} meses). ${r.sistema === "SAC" ? "Tabela SAC, a parcela diminui." : "Tabela Price: só o seguro varia."}`, MARGEM, 88.5, { cor: CINZA });
+  texto(`Última parcela de ${reais(seguro.ultimaParcela)}, em ${prazoEmAnos(r.prazo)} (${r.prazo} meses). ${r.sistema === "SAC" ? "Tabela SAC, a parcela diminui." : "Tabela Price: só o seguro varia."}`, MARGEM, 88.5, { cor: CINZA });
 
   // Faixa com quem paga cada parte do imóvel.
   const partes = composicao(r, morarBem);
@@ -74,7 +73,9 @@ export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimen
     ["Juros nominais", `${porcento(r.jurosNominais)} ao ano`],
     ["Juros efetivos", `${porcento(r.jurosEfetivos)} ao ano`],
     ["Seguro considerado", seguro.rotulo],
-    ...(seguro.parcelas ? [["Custo efetivo total (CET)", `${porcento(seguro.cet)} ao ano`], ["Custo dos seguros (CESH)", porcento(seguro.cesh)], ["Soma das parcelas", reais(seguro.total)]] : []),
+    ["Custo efetivo total (CET)", `${porcento(seguro.cet)} ao ano`],
+    ["Custo dos seguros (CESH)", porcento(seguro.cesh)],
+    ["Soma das parcelas", reais(seguro.total)],
     ["Correção do saldo", "TR, não incluída nas parcelas"],
   ];
   y += 3;
@@ -87,23 +88,21 @@ export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimen
   doc.setFillColor("#fbf3e6").rect(MARGEM, 262, DIREITA - MARGEM, 14, "F");
   texto(AVISO, MARGEM + 5, 270.4, { tamanho: 10.5, forte: true });
 
-  if (seguro.parcelas) {
-    const colunas = [["Nº", MARGEM, "left"], ["Vencimento", 32, "left"], ["Amortização", 84, "right"], ["Juros", 108, "right"], ["Seguros e taxa", 137, "right"], ["Parcela", 163, "right"], ["Saldo", DIREITA, "right"]];
-    const POR_PAGINA = 47;
-    seguro.parcelas.forEach((p, i) => {
-      const naPagina = i % POR_PAGINA;
-      if (naPagina === 0) {
-        doc.addPage();
-        if (i === 0) texto("Parcelas mês a mês", MARGEM, 17, { tamanho: 12, forte: true });
-        colunas.forEach(([t, cx, alinhar]) => texto(t, cx, 25, { tamanho: 8, cor: CINZA, alinhar }));
-        risco(27.5);
-      }
-      const ly = 32.5 + naPagina * 5.25;
-      if (naPagina % 2) doc.setFillColor("#f5f7fa").rect(MARGEM - 2, ly - 3.7, DIREITA - MARGEM + 4, 5.25, "F");
-      const valores = [p.numero, dataBR(p.vencimento), reais(p.amortizacao), reais(p.juros), reais(p.mip + p.dfi + p.taxaAdministracao), reais(p.total), reais(p.saldo)];
-      valores.forEach((v, c) => texto(v, colunas[c][1], ly, { tamanho: 8.5, alinhar: colunas[c][2], forte: c === 5 }));
-    });
-  }
+  const colunas = [["Nº", MARGEM, "left"], ["Vencimento", 32, "left"], ["Amortização", 84, "right"], ["Juros", 108, "right"], ["Seguros e taxa", 137, "right"], ["Parcela", 163, "right"], ["Saldo", DIREITA, "right"]];
+  const POR_PAGINA = 47;
+  seguro.parcelas.forEach((p, i) => {
+    const naPagina = i % POR_PAGINA;
+    if (naPagina === 0) {
+      doc.addPage();
+      if (i === 0) texto("Parcelas mês a mês", MARGEM, 17, { tamanho: 12, forte: true });
+      colunas.forEach(([t, cx, alinhar]) => texto(t, cx, 25, { tamanho: 8, cor: CINZA, alinhar }));
+      risco(27.5);
+    }
+    const ly = 32.5 + naPagina * 5.25;
+    if (naPagina % 2) doc.setFillColor("#f5f7fa").rect(MARGEM - 2, ly - 3.7, DIREITA - MARGEM + 4, 5.25, "F");
+    const valores = [p.numero, dataBR(p.vencimento), reais(p.amortizacao), reais(p.juros), reais(p.mip + p.dfi + p.taxaAdministracao), reais(p.total), reais(p.saldo)];
+    valores.forEach((v, c) => texto(v, colunas[c][1], ly, { tamanho: 8.5, alinhar: colunas[c][2], forte: c === 5 }));
+  });
 
   const paginas = doc.getNumberOfPages();
   for (let n = 1; n <= paginas; n++) {

@@ -37,7 +37,7 @@ const VIGENCIAS = [
     taxaAdministracao: 25, // [4]
     rendaSemTaxaAdministracao: 2850, // [2] art. 52, II
     tarifaAvaliacao: 0.015, // [4] sobre o valor financiado; entra só no CET
-    descontoCeshMensal: 0.008005, // [4] deduzido: só entre 0,80034% e 0,80100% ao mês as cinco simulações batem
+    descontoCeshMensal: 0.008005, // [4] deduzido: com ele, o CESH das dez simulações bate
 
     // [2] arts. 53 e 54
     subsidio: {
@@ -54,7 +54,6 @@ const VIGENCIAS = [
     },
 
     // [4] % ao mês. MIP (morte e invalidez) sobre o saldo, pela idade no vencimento; DFI (danos ao imóvel) sobre o valor do imóvel.
-    // Falta a taxa acima de 60 anos dos seguros B e C: sem ela não dá para montar a tabela completa deles (ver calculo.js).
     seguros: [
       {
         id: "a", rotulo: "Seguro A", dfi: 0.0071,
@@ -65,11 +64,17 @@ const VIGENCIAS = [
       },
       {
         id: "b", rotulo: "Seguro B", dfi: 0.0135,
-        mip: [[25, 0.00819], [30, 0.0085], [35, 0.0108], [40, 0.0144], [45, 0.0244], [50, 0.0359], [55, 0.0645], [60, 0.0764]],
+        mip: [
+          [25, 0.00819], [30, 0.0085], [35, 0.0108], [40, 0.0144], [45, 0.0244], [50, 0.0359], [55, 0.0645], [60, 0.0764],
+          [65, 0.1296], [70, 0.2005], [75, 0.3729], [80, 0.4566],
+        ],
       },
       {
         id: "c", rotulo: "Seguro C", dfi: 0.00889,
-        mip: [[25, 0.01037], [30, 0.01039], [35, 0.01206], [40, 0.01695], [45, 0.02589], [50, 0.03651], [55, 0.06624], [60, 0.07745]],
+        mip: [
+          [25, 0.01037], [30, 0.01039], [35, 0.01206], [40, 0.01695], [45, 0.02589], [50, 0.03651], [55, 0.06624], [60, 0.07745],
+          [65, 0.13721], [70, 0.21778], [75, 0.39351], [80, 0.55776],
+        ],
       },
     ],
 
