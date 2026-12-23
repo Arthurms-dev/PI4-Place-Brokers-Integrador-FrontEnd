@@ -25,7 +25,7 @@ async function logoEmPng() {
 }
 
 export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimento }, imagemLogo) {
-  const doc = new jsPDF();
+  const doc = new jsPDF({ compress: true });
   const hoje = dataBR(hojeISO());
   const texto = (t, x, y, { tamanho = 10, cor = AZUL, forte = false, alinhar = "left", largura } = {}) => {
     doc.setFont("helvetica", forte ? "bold" : "normal").setFontSize(tamanho).setTextColor(cor);
