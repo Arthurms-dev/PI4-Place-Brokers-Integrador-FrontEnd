@@ -25,12 +25,12 @@ function Linha({ m, diretorias, onMudar }) {
     }
   }
   return (
-    <li className="space-y-3 rounded-2xl border border-line bg-card p-4">
+    <li className="space-y-3 py-4">
       <div className="flex items-center gap-3">
         <Avatar nome={m.nome} src={m.avatar_url} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{m.nome}</p>
-          <p className="truncate text-[13px] text-ink-3">{m.email}</p>
+          <p className="truncate text-base font-semibold">{m.nome}</p>
+          <p className="truncate text-[15px] text-ink-2">{m.email}</p>
         </div>
         <Selo tom="ouro">{NOME_DO_CARGO[m.cargo] ?? m.cargo}</Selo>
         {!m.ativo && <Selo tom="perigo">Inativo</Selo>}
@@ -47,7 +47,7 @@ function Linha({ m, diretorias, onMudar }) {
           </label>
         )}
         <button type="button" disabled={salvando} onClick={() => aplicar({ ativo: !m.ativo })}
-          className={`h-12 self-end rounded-xl border px-4 text-sm transition-colors disabled:opacity-50 ${m.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+          className={`h-11 self-end justify-self-end rounded-xl border px-4 text-[15px] transition-colors disabled:opacity-50 ${m.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-ok/40 text-ok hover:bg-ok/10"}`}>
           {m.ativo ? "Desativar acesso" : "Reativar acesso"}
         </button>
       </div>
@@ -61,9 +61,12 @@ export default function AcessosInternosTab({ membros, diretorias, onMudar, onNov
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <ul className="grid gap-1 text-[13px] text-ink-3 sm:grid-cols-2">
-          {CARGOS_INTERNOS.map(([v, rotulo, faz]) => <li key={v}><b className="font-medium text-ink-2">{rotulo}:</b> {faz}</li>)}
-        </ul>
+        <details className="text-[15px] text-ink-2">
+          <summary className="flex min-h-11 w-fit cursor-pointer items-center underline decoration-line underline-offset-4 hover:text-ink">O que cada cargo vê</summary>
+          <dl className="grid gap-x-10 gap-y-3 py-2 sm:grid-cols-2">
+            {CARGOS_INTERNOS.map(([v, rotulo, faz]) => <div key={v}><dt className="font-semibold text-ink">{rotulo}</dt><dd>{faz}</dd></div>)}
+          </dl>
+        </details>
         <button type="button" onClick={onNovo} className="inline-flex h-11 shrink-0 items-center rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
           Novo acesso
         </button>
@@ -71,7 +74,7 @@ export default function AcessosInternosTab({ membros, diretorias, onMudar, onNov
       {internos.length === 0 ? (
         <Vazio>Nenhum acesso interno criado. Use "Novo acesso" para criar o login do RH, da recepção, de um diretor, do cadastro ou de um viabilizador.</Vazio>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="divide-y divide-line">
           {internos.map((m) => <Linha key={m.id} m={m} diretorias={diretorias} onMudar={onMudar} />)}
         </ul>
       )}

@@ -37,10 +37,10 @@ describe("tela de vendas", () => {
     expect(screen.queryByText("Recusadas", { selector: "p" })).not.toBeInTheDocument();
   });
 
-  it("com venda aguardando, o cartão aparece; a gestão vê o nome do corretor", async () => {
+  it("com venda aguardando, o valor aparece; a gestão vê o nome do corretor", async () => {
     vi.mocked(listarVendas).mockResolvedValue([venda("1", "pendente", 200000, "Ana Reis")]);
     abrir("gerente");
-    expect(await screen.findByText("Cliente 1 · Ana Reis")).toBeInTheDocument();
+    expect(await screen.findByText("Cliente 1, com Ana Reis")).toBeInTheDocument();
     expect(screen.getByText("Aguardando confirmação")).toBeInTheDocument();
   });
 });

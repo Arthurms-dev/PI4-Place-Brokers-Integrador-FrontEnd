@@ -23,7 +23,7 @@ describe("Clientes para aprovar", () => {
 
   it("aprova e tira da lista", async () => {
     render(<AprovarClientes />);
-    expect(await screen.findByText(/Bruno Lima · cadastrado em/)).toBeInTheDocument();
+    expect(await screen.findByText(/Bruno Lima, cadastrado em/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Aprovar Maria Souza" }));
     await waitFor(() => expect(screen.queryByText("Maria Souza")).not.toBeInTheDocument());
     expect(decidirCliente).toHaveBeenCalledWith("k1", true);

@@ -34,18 +34,18 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
             }}
             onDrop={(e) => handleDrop(e, status.value)}
             className={cn(
-              "flex min-h-64 flex-col rounded-xl border bg-card-2/60 p-3 transition-colors",
-              overStatus === status.value ? "border-gold bg-gold/5" : "border-line",
+              "flex min-h-64 flex-col rounded-2xl border p-3 transition-colors",
+              overStatus === status.value ? "border-gold bg-gold/5" : "border-transparent bg-white/3",
             )}
           >
-            <header className="mb-3 flex items-center gap-2 px-1 text-[13px] font-medium">
+            <header className="mb-3 flex items-center gap-2 px-1 text-base font-bold">
               <span className={cn("size-2 rounded-full", status.dot)} />
               {status.label}
-              <span className="ml-auto rounded-full bg-white/8 px-2 py-px text-xs text-ink-2">{items.length}</span>
+              <span className="text-sm font-medium text-ink-3">{items.length}</span>
             </header>
 
             <div className="flex max-h-[62vh] flex-col gap-2.5 overflow-y-auto">
-              {items.length === 0 && <p className="px-1 py-6 text-center text-xs text-ink-3">Nenhum lead</p>}
+              {items.length === 0 && <p className="px-1 py-6 text-center text-sm text-ink-3">Nenhum lead</p>}
 
               {items.map((lead) => (
                 <article
@@ -70,22 +70,22 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
                     setOverStatus(null);
                   }}
                   className={cn(
-                    "cursor-grab rounded-lg border border-line bg-card p-3 text-left transition-opacity hover:border-gold/50 active:cursor-grabbing",
+                    "cursor-grab rounded-xl bg-card p-3.5 text-left transition-opacity active:cursor-grabbing",
                     draggingId === lead.id && "opacity-40",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[13px] font-medium">{lead.nome}</span>
+                    <span className="text-[15px] font-semibold">{lead.nome}</span>
                     {needsAttention(lead) && <span title="Novo e sem corretor" className="mt-1 size-1.5 shrink-0 rounded-full bg-gold" />}
                   </div>
-                  {!lead.empreendimento && lead.segmento && <div className="mt-1.5 truncate text-xs text-ink-2">{SEGMENTOS[lead.segmento]}</div>}
+                  {!lead.empreendimento && lead.segmento && <div className="mt-1.5 truncate text-sm text-ink-2">{SEGMENTOS[lead.segmento]}</div>}
                   {lead.empreendimento && (
                     <>
-                      <div className="mt-1.5 truncate text-xs text-ink-2">{lead.empreendimento.nome}</div>
-                      <div className="truncate text-xs text-ink-3">{formatLocation(lead.empreendimento)}</div>
+                      <div className="mt-1.5 truncate text-sm text-ink-2">{lead.empreendimento.nome}</div>
+                      <div className="truncate text-sm text-ink-3">{formatLocation(lead.empreendimento)}</div>
                     </>
                   )}
-                  <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-ink-3">
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-sm text-ink-3">
                     <span>{formatDateTime(lead.criadoEm)}</span>
                     <span className={lead.corretor ? "text-ink-2" : "text-gold"}>
                       {lead.corretor ? lead.corretor.nome : lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}

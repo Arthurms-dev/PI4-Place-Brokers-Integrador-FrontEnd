@@ -21,7 +21,7 @@ describe("Liberar quem chegou depois das 10h", () => {
     listarAtrasados.mockResolvedValueOnce([carla]).mockResolvedValue([{ ...carla, apto: true }]);
     definirApto.mockResolvedValue({});
     render(<LiberarAtrasados />);
-    expect(await screen.findByText(/Chegou às 10:30 · Power House/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chegou às 10:30, Power House/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Liberar Carla Melo" }));
     expect(await screen.findByRole("button", { name: "Tirar Carla Melo" })).toBeInTheDocument();
     expect(definirApto).toHaveBeenCalledWith("c3", true);

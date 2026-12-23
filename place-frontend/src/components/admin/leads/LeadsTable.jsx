@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -9,8 +8,8 @@ import { formatLocation, needsAttention } from "@/lib/leads";
 import { LeadStatusBadge } from "./LeadStatusBadge";
 import { SEGMENTOS } from "@/lib/precoCatalogo";
 
-const PAGE_SIZE = 10;
-const HEAD = "border-b border-line px-3 py-3.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink-3";
+const PAGE_SIZE = 20;
+const HEAD = "border-b border-line px-3 py-3 text-[13px] font-medium";
 
 export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
   const [page, setPage] = useState(1);
@@ -25,22 +24,16 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
   return (
     <>
       {/* Celular: cartões (a tabela só mostrava Nome e Contato). */}
-      <ul className="divide-y divide-line-soft md:hidden">
+      <ul className="divide-y divide-line md:hidden">
         {rows.map((lead) => (
           <li key={lead.id}>
-            <button type="button" onClick={() => onSelect(lead.id)} aria-label={`Ver detalhes de ${lead.nome}`}
-              className={cn("flex w-full flex-col gap-1.5 px-4 py-3.5 text-left text-[13px] text-ink-2 hover:bg-white/4", selectedId === lead.id && "bg-white/6")}>
-              <span className="flex w-full items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 font-medium text-ink">
-                  <span className="truncate">{lead.nome}</span>
-                  {needsAttention(lead) && <span title="Novo e sem corretor" className="size-1.5 shrink-0 rounded-full bg-gold" />}
-                </span>
+            <button type="button" onClick={() => onSelect(lead.id)} aria-label={`Ver detalhes de ${lead.nome}`} className="flex w-full flex-col gap-0.5 py-3.5 text-left text-[15px] text-ink-2">
+              <span className="flex w-full items-baseline justify-between gap-3">
+                <b className="min-w-0 truncate text-base font-semibold text-ink">{lead.nome}</b>
                 <LeadStatusBadge status={lead.status} />
               </span>
-              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"} · {formatDateTime(lead.criadoEm)}</span>
-              <span className="truncate text-xs text-ink-3">
-                {formatPhone(lead.telefone) || "Sem telefone"} · {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
-              </span>
+              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"}, {formatDateTime(lead.criadoEm)}</span>
+              <span className={cn("truncate", !lead.corretor && "text-gold")}>{lead.corretor ? `Com ${lead.corretor.nome}` : lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>
             </button>
           </li>
         ))}
@@ -49,8 +42,8 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="bg-card-2/80">
-              <th className={cn(HEAD, "pl-5")}>Nome</th>
+            <tr>
+              <th className={cn(HEAD, "pl-0")}>Nome</th>
               <th className={HEAD}>Status</th>
               <th className={HEAD}>Contato</th>
               <th className={HEAD}>Empreendimento</th>
@@ -64,14 +57,13 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                 key={lead.id}
                 onClick={() => onSelect(lead.id)}
                 className={cn(
-                  "cursor-pointer border-b border-line-soft text-[13px] text-ink-2 transition-colors hover:bg-white/4",
+                  "cursor-pointer border-b border-line-soft text-[15px] text-ink-2 transition-colors hover:bg-white/4",
                   selectedId === lead.id && "bg-white/6",
                 )}
               >
-                <td className="whitespace-nowrap py-3.5 pl-5 pr-3">
+                <td className="whitespace-nowrap py-2.5 pr-3">
                   <button type="button" onClick={() => onSelect(lead.id)} aria-label={`Ver detalhes de ${lead.nome}`} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-left text-ink hover:text-gold">
-                    <Avatar name={lead.nome} className="size-7 text-xs" />
-                    <span className="font-medium">{lead.nome}</span>
+                    <span className="font-semibold">{lead.nome}</span>
                     {needsAttention(lead) && (
                       <span title="Novo e sem corretor" className="size-1.5 rounded-full bg-gold">
                         <span className="sr-only">Novo e sem corretor</span>
@@ -84,13 +76,13 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                 </td>
                 <td className="max-w-52 px-3">
                   <div className="whitespace-nowrap">{formatPhone(lead.telefone) || "—"}</div>
-                  <div className="truncate text-xs text-ink-3" title={lead.email || undefined}>{lead.email || "—"}</div>
+                  <div className="truncate text-sm text-ink-3" title={lead.email || undefined}>{lead.email || "—"}</div>
                 </td>
                 <td className="max-w-56 px-3">
                   {lead.empreendimento ? (
                     <>
                       <div className="truncate text-ink">{lead.empreendimento.nome}</div>
-                      <div className="truncate text-xs text-ink-3">{formatLocation(lead.empreendimento)}</div>
+                      <div className="truncate text-sm text-ink-3">{formatLocation(lead.empreendimento)}</div>
                     </>
                   ) : (
                     SEGMENTOS[lead.segmento] ?? "—"
@@ -106,9 +98,9 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
         </table>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-5 py-3 text-xs text-ink-2">
+      <div className={cn("flex items-center justify-between gap-3 pt-4 text-[15px] text-ink-2", totalPages === 1 && "hidden")}>
         <span>
-          Mostrando {start + 1}–{start + rows.length} de {leads.length}
+          {start + 1} a {start + rows.length} de {leads.length}
         </span>
         <div className="flex items-center gap-1.5">
           <button
@@ -116,9 +108,9 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
             aria-label="Página anterior"
             disabled={current === 1}
             onClick={() => setPage(current - 1)}
-            className="grid size-11 cursor-pointer place-items-center rounded-md border border-line hover:border-gold disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-line hover:border-gold disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Icon name="chevronLeft" className="size-3.5" />
+            <Icon name="chevronLeft" className="size-4" />
           </button>
           <span className="px-1">
             {current} / {totalPages}
@@ -128,9 +120,9 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
             aria-label="Próxima página"
             disabled={current === totalPages}
             onClick={() => setPage(current + 1)}
-            className="grid size-11 cursor-pointer place-items-center rounded-md border border-line hover:border-gold disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-11 cursor-pointer place-items-center rounded-xl border border-line hover:border-gold disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Icon name="chevronRight" className="size-3.5" />
+            <Icon name="chevronRight" className="size-4" />
           </button>
         </div>
       </div>

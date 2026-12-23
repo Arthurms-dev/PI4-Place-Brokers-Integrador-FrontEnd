@@ -13,12 +13,12 @@ function Linha({ v, construtoras, onMudar }) {
     }
   }
   return (
-    <li className="space-y-3 rounded-2xl border border-line bg-card p-4">
+    <li className="space-y-3 py-4">
       <div className="flex items-center gap-3">
         <Avatar nome={v.nome} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{v.nome}</p>
-          <p className="truncate text-[13px] text-ink-3">{v.email}</p>
+          <p className="truncate text-base font-semibold">{v.nome}</p>
+          <p className="truncate text-[15px] text-ink-2">{v.email}</p>
         </div>
         {!v.ativo && <Selo tom="perigo">Inativo</Selo>}
       </div>
@@ -31,11 +31,11 @@ function Linha({ v, construtoras, onMudar }) {
           </select>
         </label>
         <button type="button" disabled={salvando} onClick={() => aplicar({ ativo: !v.ativo })}
-          className={`h-12 self-end rounded-xl border px-4 text-sm transition-colors disabled:opacity-50 ${v.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+          className={`h-12 self-end rounded-xl border px-4 text-sm transition-colors disabled:opacity-50 ${v.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-ok/40 text-ok hover:bg-ok/10"}`}>
           {v.ativo ? "Desativar" : "Reativar"}
         </button>
       </div>
-      {!v.construtora_id && <p className="text-[13px] text-danger">Sem construtora, ele não enxerga nenhum produto.</p>}
+      {!v.construtora_id && <p className="text-[15px] text-danger">Sem construtora, ele não enxerga nenhum produto.</p>}
     </li>
   );
 }
@@ -44,8 +44,8 @@ export default function ViabilizadoresTab({ viabilizadores, construtoras, onMuda
   if (viabilizadores.length === 0) return <Vazio>Nenhum viabilizador ainda. Crie o acesso em Acessos internos › Novo acesso, escolhendo a construtora.</Vazio>;
   return (
     <div className="space-y-3">
-      <p className="text-[13px] text-ink-3">O viabilizador só vê e atualiza os empreendimentos da construtora a que está vinculado.</p>
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <p className="text-[15px] text-ink-3">O viabilizador só vê e atualiza os empreendimentos da construtora a que está vinculado.</p>
+      <ul className="divide-y divide-line">
         {viabilizadores.map((v) => <Linha key={v.id} v={v} construtoras={construtoras} onMudar={onMudar} />)}
       </ul>
     </div>

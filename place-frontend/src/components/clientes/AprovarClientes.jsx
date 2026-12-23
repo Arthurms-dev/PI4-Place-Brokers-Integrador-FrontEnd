@@ -51,7 +51,7 @@ export function AprovarClientes({ onDecidido }) {
             <div className="min-w-0">
               <b className="block truncate text-[15px] font-semibold">{c.nome}</b>
               <span className="block text-[13px] tabular-nums text-ink-2">{c.telefone ? formatarTelefone(c.telefone) : "Sem telefone"}</span>
-              <small className="block truncate text-[13px] text-ink-3">{c.corretor?.nome ?? "Sem corretor"} · cadastrado em {dataCurta(c.criadoEm)}</small>
+              <small className="block truncate text-[13px] text-ink-3">{c.corretor?.nome ?? "Sem corretor"}, cadastrado em {dataCurta(c.criadoEm)}</small>
             </div>
             {c.observacoes && <p className="text-[15px] text-ink-2">{c.observacoes}</p>}
             {recusando === c.id && <p className="text-[15px] text-ink-2">Recusar apaga este cadastro da carteira de {c.corretor?.nome ?? "quem cadastrou"}.</p>}

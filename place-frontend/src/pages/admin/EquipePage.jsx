@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Abas } from "@/components/ui/Abas";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import AcessosInternosTab, { NOME_DO_CARGO } from "@/components/admin/equipe/AcessosInternosTab";
 import AprovacoesTab from "@/components/admin/equipe/AprovacoesTab";
@@ -95,30 +96,21 @@ export default function EquipePage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <div className="animate-fade-up">
-        <h1 className="text-xl font-semibold">Equipe</h1>
-        <p className="text-[13px] text-ink-2">Aprove cadastros, monte equipes por sede e diretoria, acompanhe os corretores e crie os acessos internos.</p>
+        <h1>Equipe</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Corretores, equipes e quem tem acesso ao sistema.</p>
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
-      {/* No celular as abas correm de lado (uma linha só) em vez de ocupar 4 linhas. */}
-      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0" role="tablist">
-        {abas.map(([id, rotulo, n]) => (
-          <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}
-            className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-4 text-sm transition-colors ${aba === id ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {rotulo}
-            <span className={`rounded-full px-2 py-0.5 text-xs ${id === "aprovacoes" && n > 0 ? "bg-gold text-[#1a1408]" : "bg-white/10"}`}>{n}</span>
-          </button>
-        ))}
-      </div>
+      <Abas rotulo="Equipe" itens={abas} ativo={aba} onEscolher={setAba} />
 
-      <div key={aba} className="animate-fade-in">
+      <div key={aba}>
         {aba === "aprovacoes" && <AprovacoesTab pendentes={pendentes} construtoras={construtoras} onMudar={mudar} />}
         {aba === "equipes" && (
           <EquipesTab
-            times={times} diretorias={diretorias} corretoresPlace={aprovadosPlace} gerentes={gerentes} onMudar={mudar}
+            times={times} diretorias={diretorias} corretoresPlace={aprovadosPlace} onMudar={mudar}
             onNovaEquipe={() => setModal({ tipo: "equipe" })} onEditar={(time) => setModal({ tipo: "equipe", time })}
             onRemover={removerTime} onNovaDiretoria={() => setModal({ tipo: "diretoria" })} onNovoGerente={() => setModal({ tipo: "gerente" })}
           />

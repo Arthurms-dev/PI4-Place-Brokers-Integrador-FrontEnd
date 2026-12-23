@@ -48,7 +48,7 @@ export function LiberarAtrasados() {
             <div className="min-w-0">
               <b className="block truncate text-[15px] font-semibold">{c.nome}</b>
               <small className="block truncate text-[13px] text-ink-3">
-                Chegou às {horaRecife(c.chegouEm)}{c.equipe ? ` · ${c.equipe}` : ""}{c.apto ? " · liberado" : ""}
+                Chegou às {horaRecife(c.chegouEm)}{c.equipe ? `, ${c.equipe}` : ""}{c.apto ? ", liberado" : ""}
               </small>
             </div>
             <button type="button" disabled={ocupado} onClick={() => mudar(c)}

@@ -1,13 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Card } from "@/components/ui/Card";
-import "@/styles/placeDashboardMotion.css";
 import { Delta } from "@/components/ui/Delta";
 import { Icon } from "@/components/ui/Icon";
-import { KpiCards } from "@/components/admin/dashboard/KpiCards";
+import { Resumo } from "@/components/ui/Resumo";
 import { AreaChart, BarChart, Meter } from "@/components/admin/dashboard/charts";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { formatNumber } from "@/lib/format";
+import { brl, formatNumber } from "@/lib/format";
 import { getDashboardData } from "@/services/dashboard";
 import { intervaloDoFiltro, rotuloDoIntervalo } from "@/lib/periodoDashboard";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
@@ -16,46 +14,26 @@ import { getDiretoria } from "@/services/diretor";
 
 const DashMapa = lazy(() => import("@/components/admin/dashboard/DashMapa"));
 
-const STATUS_LEAD = {
-  novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
-  atendimento: { label: "Em atendimento", cls: "bg-sky-500/15 text-sky-300" },
-  convertido: { label: "Convertido", cls: "bg-emerald-500/15 text-emerald-300" },
-};
-
-
-function quando(iso) {
-  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (min < 1) return "agora";
-  if (min < 60) return `há ${min} min`;
-  if (min < 1440) return `há ${Math.round(min / 60)} h`;
-  if (min < 10080) return `há ${Math.round(min / 1440)} d`;
-  return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
-}
-
-function Painel({ titulo, subtitulo, atraso = 0, className = "", children }) {
+function Painel({ titulo, subtitulo, className = "", children }) {
   return (
-    <Card className={`pb-data-panel animate-fade-up p-5 sm:p-6 ${className}`} style={{ animationDelay: `${atraso}ms` }}>
-      <div className="mb-6 border-b border-line-soft pb-4">
-        <h2 className="text-[15px] font-semibold tracking-tight">{titulo}</h2>
-        {subtitulo && <p className="mt-1 text-xs text-ink-3">{subtitulo}</p>}
-      </div>
-      {children}
-    </Card>
+    <section className={`min-w-0 ${className}`}>
+      <h2 className="text-lg font-bold tracking-tight">{titulo}</h2>
+      {subtitulo && <p className="mt-0.5 text-[15px] text-ink-2">{subtitulo}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
   );
 }
+
+/** Variação só quando há período anterior para comparar. */
+const comparado = (k) => (k.delta ? <span className="flex items-center gap-1.5"><Delta value={k.delta} /> que antes</span> : null);
 
 const Vazio = ({ children }) => <p className="py-8 text-center text-sm text-ink-3">{children}</p>;
 
 function Esqueleto() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Carregando dashboard">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-        {[0, 1, 2, 3, 4].map((i) => <div key={i} className={`h-32 animate-pulse rounded-xl bg-card ${i === 0 ? "sm:col-span-2 xl:col-span-2" : "xl:col-span-1"}`} />)}
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="h-80 animate-pulse rounded-2xl bg-card lg:col-span-2" />
-        <div className="h-80 animate-pulse rounded-2xl bg-card" />
-      </div>
+    <div className="space-y-8" aria-busy="true" aria-label="Carregando indicadores">
+      <div className="h-16 max-w-2xl animate-pulse rounded-2xl bg-card" />
+      <div className="h-80 animate-pulse rounded-2xl bg-card" />
     </div>
   );
 }
@@ -111,12 +89,11 @@ export default function DashboardPage() {
   const maxViews = Math.max(...(dados?.topProperties ?? []).map((t) => t.views), 1);
 
   return (
-    <div className="pb-dashboard-motion space-y-5">
-      <div className="pb-page-header animate-fade-up flex flex-wrap items-end justify-between gap-5">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="pb-page-title">Indicadores</h1>
-          <p className="mt-1 text-[13px] text-ink-3">Período: {rotuloDoIntervalo(intervalo)}</p>
-          <p className="mt-2 text-[13px] text-ink-2">{ehDiretor ? "VGV e vendas das equipes da sua diretoria; acessos e agendamentos são da Place toda." : "Acompanhe a performance dos seus imóveis, contatos e agendamentos."}</p>
+          <h1>Indicadores</h1>
+          <p className="mt-1 text-[15px] text-ink-2">{rotuloDoIntervalo(intervalo)}.{ehDiretor ? " O VGV é da sua diretoria; o resto é da Place toda." : ""}</p>
         </div>
         <SeletorPeriodo filtro={filtro} onMudar={setFiltro} />
       </div>
@@ -140,16 +117,15 @@ export default function DashboardPage() {
       {carregando && !dados && <Esqueleto />}
 
       {dados && (
-        <div key={`${intervalo.de}-${intervalo.ate}`} className={`space-y-4 transition-opacity duration-300 ${carregando ? "opacity-60" : "opacity-100"}`}>
-          {/* Diretor: o VGV é da diretoria e o resto é da Place toda; o rótulo deixa isso claro em cada card. */}
-          <KpiCards kpis={ehDiretor ? dados.kpis.map((k) => ({ ...k, label: k.id === "vgv" ? "VGV da sua diretoria" : `${k.label} · Place toda` })) : dados.kpis} />
+        <div key={`${intervalo.de}-${intervalo.ate}`} className={`space-y-12 transition-opacity duration-300 ${carregando ? "opacity-60" : "opacity-100"}`}>
+          <Resumo itens={dados.kpis.map((k) => [k.id === "vgv" ? (ehDiretor ? "VGV da sua diretoria" : "VGV confirmado") : k.label, k.id === "vgv" ? brl(k.value) : formatNumber(k.value, k.id === "rating" ? 1 : 0), comparado(k)])} />
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Painel titulo="Acessos no site" subtitulo="Visitantes por dia no período" atraso={80} className={dados.rating.total ? "lg:col-span-2" : "lg:col-span-3"}>
+          <div className="grid gap-x-16 gap-y-10 lg:grid-cols-3">
+            <Painel titulo="Acessos no site" subtitulo="Visitantes por dia no período" className={dados.rating.total ? "lg:col-span-2" : "lg:col-span-3"}>
               <AreaChart dados={dados.visits} rotulo="acessos" />
             </Painel>
 
-            {dados.rating.total > 0 && <Painel titulo="Avaliações de clientes" subtitulo={dados.rating.total ? `${dados.rating.total} avaliações` : undefined} atraso={140}>
+            {dados.rating.total > 0 && <Painel titulo="Avaliações de clientes" subtitulo={dados.rating.total ? `${dados.rating.total} avaliações` : undefined}>
               {(
                 <div>
                   <div className="mb-4 flex items-end gap-2">
@@ -170,8 +146,8 @@ export default function DashboardPage() {
             </Painel>}
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-5">
-            <Painel titulo="Imóveis mais procurados" subtitulo="Por visualizações" atraso={180} className="lg:col-span-2">
+          <div className="grid gap-x-16 gap-y-10 lg:grid-cols-5">
+            <Painel titulo="Imóveis mais procurados" subtitulo="Por visualizações" className="lg:col-span-2">
               {dados.topProperties.length === 0 ? (
                 <Vazio>Nenhuma visualização de empreendimento no período.</Vazio>
               ) : (
@@ -186,10 +162,10 @@ export default function DashboardPage() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-sm font-medium">{t.title}</span>
-                          <span className="shrink-0 text-xs text-ink-2">{formatNumber(t.views)}</span>
+                          <span className="truncate text-base font-semibold">{t.title}</span>
+                          <span className="shrink-0 text-[15px] font-semibold tabular-nums">{formatNumber(t.views)}</span>
                         </div>
-                        <div className="truncate text-xs text-ink-3">{t.city}/{t.state}</div>
+                        <div className="truncate text-sm text-ink-2">{t.city}</div>
                         <Meter pct={(t.views / maxViews) * 100} atraso={i * 90} className="mt-1.5" />
                       </div>
                     </li>
@@ -198,8 +174,8 @@ export default function DashboardPage() {
               )}
             </Painel>
 
-            <Painel titulo="Onde o interesse está" subtitulo="Empreendimentos no mapa; a bolha cresce com as visualizações" atraso={220} className="lg:col-span-3">
-              <div className="h-72 overflow-hidden rounded-xl border border-line-soft sm:h-80">
+            <Painel titulo="Onde o interesse está" subtitulo="Empreendimentos no mapa; a bolha cresce com as visualizações" className="lg:col-span-3">
+              <div className="h-72 overflow-hidden rounded-2xl sm:h-80">
                 {pontos.length === 0 ? (
                   <Vazio>Cadastre empreendimentos com latitude e longitude para vê-los no mapa.</Vazio>
                 ) : (
@@ -211,43 +187,9 @@ export default function DashboardPage() {
             </Painel>
           </div>
 
-          <div className={`grid gap-4 ${ehDiretor ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
-            <Painel titulo="Agendamentos de visitas" subtitulo={`${dados.bookingsTotal} no período`} atraso={260}>
-              <BarChart dados={dados.bookings} rotulo="agendamentos" />
-            </Painel>
-
-            {!ehDiretor && <Painel titulo="Leads recentes" atraso={300}>
-              {dados.recentLeads.length === 0 ? (
-                <Vazio>Nenhum lead ainda.</Vazio>
-              ) : (
-                <ul className="divide-y divide-line-soft">
-                  {dados.recentLeads.map((l) => {
-                    const st = STATUS_LEAD[l.status] ?? STATUS_LEAD.novo;
-                    return (
-                      <li key={l.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-medium">{l.name}</div>
-                          <div className="truncate text-xs text-ink-3">{l.property} · {quando(l.createdAt)}</div>
-                        </div>
-                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${st.cls}`}>{st.label}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </Painel>}
-
-            <Painel titulo="Desempenho da plataforma" subtitulo="Comparado ao período anterior" atraso={340}>
-              <ul className="divide-y divide-line-soft">
-                {dados.platform.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 text-sm">
-                    <span className="text-ink-2">{p.label}</span>
-                    {p.delta == null ? <span className="text-xs text-ink-3">sem base anterior</span> : <Delta value={p.delta} />}
-                  </li>
-                ))}
-              </ul>
-            </Painel>
-          </div>
+          <Painel titulo="Visitas e reuniões" subtitulo={`${dados.bookingsTotal} no período`}>
+            <BarChart dados={dados.bookings} rotulo="agendamentos" />
+          </Painel>
         </div>
       )}
     </div>

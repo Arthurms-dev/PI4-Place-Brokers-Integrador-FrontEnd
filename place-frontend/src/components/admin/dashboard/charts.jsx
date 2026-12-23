@@ -108,7 +108,7 @@ export function BarChart({ dados = [], rotulo = "agendamentos" }) {
         {dados.map((d, i) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end" title={`${diaMes(d.date)}: ${numero(d.value)} ${rotulo}`}>
             <div
-              className="w-full rounded-t-md bg-linear-to-t from-gold/30 to-gold transition-[height] duration-700 ease-out group-hover:brightness-125"
+              className="w-full rounded-t-sm bg-gold transition-[height] duration-700 ease-out group-hover:brightness-110"
               style={{ height: pronto ? `${Math.max((d.value / max) * 100, d.value ? 4 : 1.5)}%` : "0%", transitionDelay: `${Math.min(i, 40) * 18}ms` }}
             />
           </div>

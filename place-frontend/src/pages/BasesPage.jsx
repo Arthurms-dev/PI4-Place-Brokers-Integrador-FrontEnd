@@ -58,15 +58,15 @@ export default function BasesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <header className="animate-fade-up print:hidden">
-        <h1 className="text-xl font-semibold">Base para campanha</h1>
-        <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <header className="print:hidden">
+        <h1>Base para campanha</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-2">
           Lista de leads com telefone para imprimir. Ficam de fora os vendidos e as saídas por &quot;já comprou&quot; e &quot;número errado&quot;. O lead continua com o corretor dele.
         </p>
       </header>
 
-      <form onSubmit={gerar} noValidate className="space-y-3.5 rounded-2xl border border-line bg-card p-4 print:hidden sm:p-5">
+      <form onSubmit={gerar} noValidate className="space-y-4 rounded-3xl bg-card p-5 print:hidden sm:p-7">
         <div className="grid gap-3.5 md:grid-cols-2">
           <Campo rotulo="Nome da campanha" erro={erros.campanha}>
             <input value={f.campanha} onChange={set("campanha")} maxLength={80} placeholder="Ex.: Feirão de janeiro" className={classe("campanha")} />
@@ -94,16 +94,16 @@ export default function BasesPage() {
       {base?.leads.length === 0 && <Vazio>Nenhum lead com esses filtros. Nada foi registrado.</Vazio>}
 
       {base?.leads.length > 0 && (
-        <div className="rounded-2xl border border-line bg-card p-4 print:rounded-none print:border-0 print:p-0 print:shadow-none! sm:p-5">
+        <div className="rounded-3xl bg-card p-5 print:rounded-none print:border-0 print:p-0 print:shadow-none! sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold">{base.campanha}</h2>
-              <p className="text-[13px] text-ink-2">{base.foco} · cadastrados de {dia(base.de)} a {dia(base.ate)} · {quantos(base.leads.length)}</p>
+              <p className="text-[13px] text-ink-2">{base.foco}, cadastrados de {dia(base.de)} a {dia(base.ate)}: {quantos(base.leads.length)}</p>
             </div>
             <button type="button" onClick={() => window.print()} className="h-11 rounded-xl border border-gold/50 px-5 text-sm font-medium text-gold hover:bg-gold/10 print:hidden">Imprimir</button>
           </div>
           <div className="mt-4 overflow-x-auto print:overflow-visible">
-            <table className="w-full min-w-[42rem] text-left text-[13px] print:min-w-0">
+            <table className="w-full min-w-[42rem] text-left text-[15px] print:min-w-0">
               <thead>
                 <tr className="border-b border-line text-ink-3">
                   {["Nome", "Telefone", "Interesse", "Cadastro", "Corretor"].map((c) => <th key={c} scope="col" className="py-2 pr-3 font-medium">{c}</th>)}
@@ -127,14 +127,14 @@ export default function BasesPage() {
       )}
 
       <div className="print:hidden">
-        <h2 className="mb-3 text-[15px] font-semibold">Bases geradas</h2>
+        <h2 className="mb-1 text-xl font-bold tracking-tight">Bases geradas</h2>
         {geradas.length === 0 ? <Vazio>Nenhuma base gerada ainda.</Vazio> : (
-          <ul className="divide-y divide-line-soft rounded-2xl border border-line bg-card px-4">
+          <ul className="divide-y divide-line">
             {geradas.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-[13px]">
+              <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5 text-[15px]">
                 <div className="min-w-0">
                   <b className="font-semibold">{b.campanha}</b>
-                  <p className="text-ink-2">{b.empreendimento ?? SEGMENTOS[b.segmento] ?? "Empreendimento excluído"} · {dia(b.de)} a {dia(b.ate)} · {quantos(b.total)}</p>
+                  <p className="text-ink-2">{b.empreendimento ?? SEGMENTOS[b.segmento] ?? "Empreendimento excluído"}, {dia(b.de)} a {dia(b.ate)}, {quantos(b.total)}</p>
                 </div>
                 <span className="text-ink-3">{b.geradaPor ?? "Usuário excluído"}, {diaHora(b.geradaEm)}</span>
               </li>

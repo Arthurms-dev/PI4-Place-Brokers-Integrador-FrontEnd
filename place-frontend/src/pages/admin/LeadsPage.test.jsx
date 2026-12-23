@@ -102,7 +102,7 @@ describe("lead sem empreendimento", () => {
     getLeads.mockResolvedValue([{ ...lead, segmento: "mcmv" }]);
     await abrirLead();
     expect(screen.getByRole("cell", { name: "Minha Casa Minha Vida" })).toBeInTheDocument();
-    expect(screen.getByText(/^Minha Casa Minha Vida · /)).toBeInTheDocument();
+    expect(screen.getByText(/^Minha Casa Minha Vida, /)).toBeInTheDocument();
     expect(screen.getByText("Minha Casa Minha Vida (ainda não escolheu o empreendimento)")).toBeInTheDocument();
   });
 });

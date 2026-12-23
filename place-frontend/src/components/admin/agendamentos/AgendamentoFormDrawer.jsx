@@ -12,7 +12,7 @@ const CAMPO = "h-12 w-full rounded-xl border bg-card-2 px-3.5 text-sm text-ink o
 
 function Campo({ rotulo, erro, children }) {
   return (
-    <label className="block text-xs text-ink-2">
+    <label className="block text-sm text-ink-2">
       {rotulo}
       <div className="mt-1.5">{children}</div>
       {erro && <span className="mt-1 block text-xs text-danger">{erro}</span>}
@@ -20,8 +20,8 @@ function Campo({ rotulo, erro, children }) {
   );
 }
 
-export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clientes = [], corretores = [], empreendimentos = [] }) {
-  const [form, setForm] = useState(VAZIO);
+export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clientes = [], corretores = [], empreendimentos = [], inicial, aviso = "" }) {
+  const [form, setForm] = useState({ ...VAZIO, ...inicial });
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState("");
@@ -68,6 +68,7 @@ export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clie
   return (
     <AgendamentoDrawer titulo="Novo agendamento" onFechar={onFechar}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {aviso && <p role="status" className="rounded-xl bg-gold/10 px-4 py-3 text-[15px] text-gold">{aviso}</p>}
         {erroGeral && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erroGeral}</p>}
 
         <div className="grid grid-cols-2 gap-2">
@@ -77,7 +78,7 @@ export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clie
               type="button"
               onClick={() => setForm((f) => ({ ...f, tipo: t.value }))}
               aria-pressed={form.tipo === t.value}
-              className={`h-12 rounded-xl border text-[13px] font-medium transition-colors ${form.tipo === t.value ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}
+              className={`h-12 rounded-xl border text-[15px] font-medium transition-colors ${form.tipo === t.value ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}
             >
               {t.label}
             </button>
@@ -122,7 +123,7 @@ export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clie
             <select value={form.empreendimentoId} onChange={atualizar("empreendimentoId")} className={`${CAMPO} ${borda("empreendimentoId")}`}>
               <option value="">Selecione o imóvel</option>
               {empreendimentos.map((e) => (
-                <option key={e.id} value={e.id}>{[e.nome ?? e.title, e.bairro].filter(Boolean).join(" — ")}</option>
+                <option key={e.id} value={e.id}>{[e.nome ?? e.title, e.bairro].filter(Boolean).join(", ")}</option>
               ))}
             </select>
           </Campo>

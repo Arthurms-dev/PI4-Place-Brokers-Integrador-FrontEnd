@@ -6,10 +6,10 @@ export function LeadStatusBadge({ status }) {
   return (
     <span
       className={cn(
-        "inline-block whitespace-nowrap rounded-full border px-3 py-px text-xs",
-        info?.badge,
+        "inline-flex items-center gap-2 whitespace-nowrap text-sm text-ink-2",
       )}
     >
+      <span aria-hidden="true" className={cn("size-2 rounded-full", info?.dot)} />
       {info?.label ?? status}
     </span>
   );

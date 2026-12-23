@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
   atualizarStatusAgendamento,
   criarAgendamento,
@@ -9,7 +10,9 @@ import {
 } from "@/services/admin/agendamentos";
 import { getCorretores } from "@/services/admin/leads";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import AgendamentosSummary from "@/components/admin/agendamentos/AgendamentosSummary";
+import AgendamentosPorDia from "@/components/admin/agendamentos/AgendamentosPorDia";
+import { Abas } from "@/components/ui/Abas";
+import { digitosTelefone } from "@/lib/atendimento";
 import AgendamentosToolbar from "@/components/admin/agendamentos/AgendamentosToolbar";
 import AgendamentosTable from "@/components/admin/agendamentos/AgendamentosTable";
 import AgendamentosCalendar from "@/components/admin/agendamentos/AgendamentosCalendar";
@@ -25,11 +28,13 @@ export default function AgendamentosPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
-  const [viewMode, setViewMode] = useState("calendario");
+  const [viewMode, setViewMode] = useState("proximos");
   const [semanaBase, setSemanaBase] = useState(new Date());
   const [filtros, setFiltros] = useState({ status: "", tipo: "", corretorId: "" });
   const [agendamentoSelecionado, setAgendamentoSelecionado] = useState(null);
-  const [formAberto, setFormAberto] = useState(false);
+  // "Agendar visita", na ficha do lead, abre o formulário já com o corretor e o imóvel dele.
+  const lead = useLocation().state?.lead;
+  const [formAberto, setFormAberto] = useState(Boolean(lead));
 
   useEffect(() => {
     carregarTudo();
@@ -90,37 +95,34 @@ export default function AgendamentosPage() {
     });
   }
 
+  const clienteDoLead = lead?.telefone && clientes.find((c) => c.telefone && digitosTelefone(c.telefone) === digitosTelefone(lead.telefone));
+  const aguardando = agendamentos.filter((a) => a.status === "agendado" && new Date(a.dataHora) >= new Date()).length;
+
   if (carregando) {
     return (
       <div className="space-y-5" aria-busy="true" aria-label="Carregando agendamentos">
         <div className="h-11 w-56 animate-pulse rounded-xl bg-card" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-card" />)}
-        </div>
         <div className="h-72 animate-pulse rounded-2xl bg-card" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <div className="animate-fade-up">
-        <h1 className="text-xl font-semibold">Agendamentos</h1>
-        <p className="text-[13px] text-ink-2">Visitas a imóveis e reuniões marcadas com os clientes.</p>
+    <div className="mx-auto w-full max-w-6xl space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1>Agendamentos</h1>
+          <p className="mt-1 text-[15px] text-ink-2">
+            {aguardando > 0 ? <button type="button" onClick={() => { setFiltros((f) => ({ ...f, status: "agendado" })); setViewMode("proximos"); }} className="min-h-11 text-gold underline underline-offset-4">{aguardando === 1 ? "1 compromisso falta confirmar" : `${aguardando} compromissos faltam confirmar`}</button> : "Visitas a imóveis e reuniões com clientes."}
+          </p>
+        </div>
+        <button type="button" onClick={() => setFormAberto(true)} className="h-11 rounded-xl bg-gold-gradient px-5 text-[15px] font-semibold text-[#1a1408] transition hover:brightness-105">Novo agendamento</button>
       </div>
 
-      {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
+      {erro && <p role="alert" className="rounded-2xl bg-danger/15 px-5 py-4 text-[15px]">{erro}</p>}
 
-      <AgendamentosSummary agendamentos={agendamentos} onFiltrar={(status) => { setFiltros((f) => ({ ...f, status })); setViewMode("tabela"); }} />
-
-      <AgendamentosToolbar
-        filtros={filtros}
-        onFiltrosChange={setFiltros}
-        corretores={corretores}
-        onNovoAgendamento={() => setFormAberto(true)}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      />
+      <Abas rotulo="Visualização" itens={[["proximos", "Próximos"], ["calendario", "Semana"], ["tabela", "Todos", agendamentos.length]]} ativo={viewMode} onEscolher={setViewMode} />
+      <AgendamentosToolbar filtros={filtros} onFiltrosChange={setFiltros} corretores={corretores} />
 
       {viewMode === "calendario" ? (
         <AgendamentosCalendar
@@ -129,8 +131,10 @@ export default function AgendamentosPage() {
           onMudarSemana={mudarSemana}
           onSelecionar={setAgendamentoSelecionado}
         />
+      ) : viewMode === "proximos" ? (
+        <AgendamentosPorDia agendamentos={agendamentosFiltrados} onSelecionar={setAgendamentoSelecionado} />
       ) : (
-        <AgendamentosTable agendamentos={agendamentosFiltrados} onSelecionar={setAgendamentoSelecionado} />
+        <AgendamentosTable agendamentos={[...agendamentosFiltrados].sort((a, b) => new Date(b.dataHora) - new Date(a.dataHora))} onSelecionar={setAgendamentoSelecionado} />
       )}
 
       <AgendamentoFormDrawer
@@ -140,6 +144,8 @@ export default function AgendamentosPage() {
         clientes={clientes}
         corretores={corretores}
         empreendimentos={empreendimentos}
+        inicial={lead && { corretorId: lead.corretorId ?? "", empreendimentoId: lead.empreendimentoId ?? "", clienteId: clienteDoLead?.id ?? "" }}
+        aviso={lead && !clienteDoLead ? `${lead.nome} ainda não está na lista de clientes. Volte ao lead e toque em "Converter em cliente" antes de agendar.` : ""}
       />
 
       <AgendamentoDetailsDrawer

@@ -38,25 +38,25 @@ function Linha({ m, times, onMudar, mostrarEquipe }) {
       <Avatar nome={autonomo ? nomeReservado(m.nome) : m.nome} src={autonomo ? null : m.avatar_url} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="truncate text-sm font-medium">{autonomo ? nomeReservado(m.nome) : m.nome}</span>
-          {autonomo ? <Selo tom="alerta">Autônomo</Selo> : <Selo tom="ouro">Place</Selo>}
+          <span className="truncate text-base font-semibold">{autonomo ? nomeReservado(m.nome) : m.nome}</span>
+          {autonomo && <Selo tom="alerta">Autônomo</Selo>}
           {m.status !== "aprovado" && <Selo tom={tom}>{rotulo}</Selo>}
           {!m.ativo && <Selo tom="perigo">Inativo</Selo>}
         </div>
-        <div className="truncate text-xs text-ink-3">
+        <div className="truncate text-[15px] text-ink-2">
           {autonomo ? (m.creci ? "CRECI informado" : "Sem CRECI") : mostrarEquipe ? (time?.nome ?? "Sem equipe") : m.email}
-          {!autonomo && m.telefone ? ` · ${formatarTelefone(m.telefone)}` : ""}
+          {!autonomo && m.telefone ? `, ${formatarTelefone(m.telefone)}` : ""}
         </div>
       </div>
       {!autonomo && m.telefone && (
         <a href={linkWhatsApp(m.telefone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${m.nome}`} title="WhatsApp"
-          className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#25D366]/40 text-[#25D366] transition-colors hover:bg-[#25D366]/10">
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25D366] text-[#06210f] transition hover:brightness-110">
           <Icon name="messageCircle" className="size-[18px]" />
         </a>
       )}
       {m.status === "aprovado" && (
         <button type="button" disabled={salvando} onClick={alternar} aria-pressed={m.ativo}
-          className={`h-11 shrink-0 rounded-xl border px-4 text-[13px] transition-colors disabled:opacity-50 ${m.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+          className={`h-11 shrink-0 rounded-xl border px-4 text-[13px] transition-colors disabled:opacity-50 ${m.ativo ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-ok/40 text-ok hover:bg-ok/10"}`}>
           {m.ativo ? "Desativar" : "Reativar"}
         </button>
       )}
@@ -104,21 +104,21 @@ export default function CorretoresTab({ modo, corretores, times, onMudar }) {
         </select>
       </div>
 
-      {modo === "autonomos" && <p className="text-[13px] text-ink-3">Por sigilo, aparecem só o primeiro e o segundo nome. Só entram os estados que têm corretor cadastrado.</p>}
+      {modo === "autonomos" && <p className="text-[15px] text-ink-3">Por sigilo, aparecem só o primeiro e o segundo nome. Só entram os estados que têm corretor cadastrado.</p>}
 
       {lista.length === 0 ? (
         <Vazio>{modo === "autonomos" ? "Nenhum corretor autônomo encontrado." : "Nenhum corretor encontrado."}</Vazio>
       ) : modo === "autonomos" ? (
         porUf.map(([uf, grupo]) => (
-          <section key={uf} className="animate-fade-up space-y-2">
-            <h2 className="text-[13px] font-medium text-ink-2">{uf === "—" ? "Estado não informado" : uf} <span className="text-ink-3">({grupo.length})</span></h2>
-            <ul className="divide-y divide-line-soft rounded-2xl border border-line bg-card px-4">
+          <section key={uf} className="space-y-2">
+            <h2 className="text-lg font-bold">{uf === "—" ? "Estado não informado" : uf} <span className="text-ink-3">({grupo.length})</span></h2>
+            <ul className="divide-y divide-line">
               {grupo.map((m) => <Linha key={m.id} m={m} times={times} onMudar={onMudar} />)}
             </ul>
           </section>
         ))
       ) : (
-        <ul className="animate-fade-up divide-y divide-line-soft rounded-2xl border border-line bg-card px-4">
+        <ul className="divide-y divide-line">
           {lista.map((m) => <Linha key={m.id} m={m} times={times} onMudar={onMudar} mostrarEquipe />)}
         </ul>
       )}

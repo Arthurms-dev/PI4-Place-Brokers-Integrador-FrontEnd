@@ -3,7 +3,8 @@ import { Icon } from "@/components/ui/Icon";
 import EmpreendimentoForm from "@/components/admin/empreendimentos/EmpreendimentoForm";
 import PendenciasDrivePanel from "@/components/admin/empreendimentos/PendenciasDrivePanel";
 import { listarDocumentosAdmin } from "@/services/documentosComerciaisAdmin";
-import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { CAMPO, Vazio } from "@/components/admin/equipe/ui";
+import { BarraDeFiltros } from "@/components/ui/BarraDeFiltros";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarConstrutoras } from "@/services/construtoras";
 import {
@@ -12,13 +13,6 @@ import {
   formatarFaixa,
   listarEmpreendimentos,
 } from "@/services/empreendimentos";
-
-const TOM_STATUS = {
-  lancamento: "ok",
-  obras: "azul",
-  pronto: "ouro",
-  outros: "neutro",
-};
 
 const brl = (valor) =>
   Number(valor).toLocaleString("pt-BR", {
@@ -66,11 +60,11 @@ function Chave({ ativo, rotulo, onClick, ocupado }) {
       aria-checked={ativo}
       disabled={ocupado}
       onClick={onClick}
-      className="flex h-11 flex-1 items-center justify-between gap-2 rounded-xl border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-gold/60 disabled:opacity-50"
+      className="flex h-11 flex-1 items-center justify-between gap-2.5 whitespace-nowrap rounded-xl px-2 text-[15px] text-ink-2 transition-colors hover:text-ink sm:flex-none disabled:opacity-50"
     >
       <span className="truncate">{rotulo}</span>
-      <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${ativo ? "bg-emerald-500/80" : "bg-white/15"}`}>
-        <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${ativo ? "left-[18px]" : "left-0.5"}`} />
+      <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${ativo ? "bg-ok/80" : "bg-white/15"}`}>
+        <span className={`absolute top-0.5 size-5 rounded-full bg-white transition-all ${ativo ? "left-[18px]" : "left-0.5"}`} />
       </span>
     </button>
   );
@@ -87,7 +81,7 @@ function documentoVigente(doc, tipo) {
     (!doc.validade_ate || doc.validade_ate >= hoje) && !!doc.driveUrl;
 }
 
-function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
+function Linha({ e, onEditar, onMudar, docsComerciais }) {
   const [ocupado, setOcupado] = useState(false);
   const [confirmando, setConfirmando] = useState(null);
 
@@ -113,119 +107,57 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
   const quartos = quartosParaExibicao(e);
   const vagas = formatarFaixa(e.vagas_min, e.vagas_max, "vaga", "vagas");
   const caracteristicas = [
+    e.preco_min != null ? `A partir de ${brl(e.preco_min)}` : null,
     quartos,
     vagas,
-    e.preco_min != null ? `a partir de ${brl(e.preco_min)}` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
+  // Só o que falta ganha destaque; documento ainda sendo consultado não conta como falta.
+  const consultando = docsComerciais === undefined || docsComerciais === null;
+  const falta = [
+    !book && !consultando && "book",
+    !tabela && !consultando && "tabela",
+    !e.capa_url && "foto de capa",
+    e.latitude == null && "localização no mapa",
+  ].filter(Boolean);
 
   return (
-    <li
-      style={{ animationDelay: `${Math.min(indice, 6) * 55}ms` }}
-      className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-gold/40"
-    >
-      <div className="relative aspect-16/9 bg-card-2">
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
+      <div className="flex min-w-0 flex-1 basis-80 items-center gap-4">
         {e.capa_url ? (
-          <img
-            src={e.capa_url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover"
-          />
+          <img src={e.capa_url} alt="" loading="lazy" decoding="async" className="h-20 w-24 shrink-0 rounded-xl object-cover sm:w-28" />
         ) : (
-          <div className="grid size-full place-items-center text-gold/60">
-            <Icon name="building" className="size-10" />
-          </div>
+          <div className="grid h-20 w-24 shrink-0 place-items-center rounded-xl bg-card text-ink-3 sm:w-28"><Icon name="building" className="size-7" /></div>
         )}
-        <div className="absolute left-3 top-3 flex gap-1.5 [&>*]:bg-page/90 [&>*]:backdrop-blur">
-          <Selo tom={TOM_STATUS[e.status] ?? "neutro"}>
-            {STATUS[e.status]?.label ?? e.status}
-          </Selo>
-        </div>
-        <div className="absolute right-3 top-3 [&>*]:bg-page/90 [&>*]:backdrop-blur">
-          <Selo tom={e.publicado ? "ok" : "alerta"}>
-            {e.publicado ? "Publicado" : "Rascunho"}
-          </Selo>
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-bold">{e.nome}</h2>
+          <p className="truncate text-[15px] text-ink-2">{STATUS[e.status]?.label ?? e.status}, {e.bairro}, {e.cidade}</p>
+          <p className="truncate text-[15px] text-ink-2">{caracteristicas || (plantas.length > 0 ? `${plantas.length} ${plantas.length === 1 ? "planta" : "plantas"}` : "Sem características preenchidas")}</p>
+          {falta.length > 0 && <p className="text-[15px] text-gold">Falta {falta.join(", ").replace(/, ([^,]*)$/, " e $1")}</p>}
         </div>
       </div>
-
-      <div className="space-y-3 p-4">
-        <div>
-          <h3 className="truncate font-semibold">{e.nome}</h3>
-          <p className="truncate text-[13px] text-ink-2">
-            {e.bairro} · {e.cidade}/{e.uf}
-          </p>
-          {e.construtora?.nome && (
-            <p className="truncate text-[13px] text-ink-3">
-              {e.construtora.nome}
-            </p>
-          )}
-        </div>
-
-        <p className="text-[13px] text-ink-2">
-          {caracteristicas || (plantas.length > 0
-            ? "Características disponíveis nas plantas cadastradas"
-            : "Sem características preenchidas")}
-        </p>
-
-        <div className="flex flex-wrap gap-1.5 text-xs">
-          {plantas.length > 0 && (
-            <Selo tom="neutro">
-              {plantas.length}{" "}
-              {plantas.length === 1 ? "planta cadastrada" : "plantas cadastradas"}
-            </Selo>
-          )}
-          <Selo tom={book ? "ok" : "neutro"}>
-            {book ? "Book ✓" : docsComerciais === undefined || docsComerciais === null ? "Book: verificar" : "Sem book"}
-          </Selo>
-          <Selo tom={tabela ? "ok" : "neutro"}>
-            {tabela ? "Tabela ✓" : docsComerciais === undefined || docsComerciais === null ? "Tabela: verificar" : "Sem tabela"}
-          </Selo>
-          <Selo tom={e.latitude != null ? "ok" : "alerta"}>
-            {e.latitude != null ? "No mapa" : "Sem coordenadas"}
-          </Selo>
-        </div>
-
         {confirmando && (
-          <div role="alertdialog" aria-label={CONFIRMAR_DESLIGAR[confirmando].pergunta} className="animate-fade-in space-y-2 rounded-xl border border-danger/40 bg-danger/10 p-3">
-            <p className="text-[13px]"><b className="text-ink">{CONFIRMAR_DESLIGAR[confirmando].pergunta}</b> <span className="text-ink-2">{CONFIRMAR_DESLIGAR[confirmando].detalhe}</span></p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setConfirmando(null)} className="h-11 rounded-xl border border-line text-[13px] text-ink-2">Cancelar</button>
-              <button type="button" disabled={ocupado} onClick={() => alternar(confirmando)} className="h-11 rounded-xl bg-danger text-[13px] font-semibold text-white disabled:opacity-60">
+          <div role="alertdialog" aria-label={CONFIRMAR_DESLIGAR[confirmando].pergunta} className="order-last w-full space-y-3 rounded-2xl bg-danger/10 p-4">
+            <p className="text-[15px]"><b className="text-ink">{CONFIRMAR_DESLIGAR[confirmando].pergunta}</b> <span className="text-ink-2">{CONFIRMAR_DESLIGAR[confirmando].detalhe}</span></p>
+            <div className="grid max-w-md grid-cols-2 gap-2">
+              <button type="button" onClick={() => setConfirmando(null)} className="h-11 rounded-xl border border-line text-[15px] text-ink-2">Cancelar</button>
+              <button type="button" disabled={ocupado} onClick={() => alternar(confirmando)} className="h-11 rounded-xl bg-danger text-[15px] font-semibold text-white disabled:opacity-60">
                 {CONFIRMAR_DESLIGAR[confirmando].botao}
               </button>
             </div>
           </div>
         )}
-        <div className="flex gap-2">
-          <Chave
-            ativo={e.publicado}
-            rotulo="No site"
-            ocupado={ocupado}
-            onClick={() => alternar("publicado")}
-          />
-          <Chave
-            ativo={e.disponivel}
-            rotulo="À venda"
-            ocupado={ocupado}
-            onClick={() => alternar("disponivel")}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => onEditar(e)}
-          className="h-11 w-full rounded-xl border border-line text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink"
-        >
-          Editar
-        </button>
+      <div className="flex gap-2 max-sm:w-full">
+        <Chave ativo={e.publicado} rotulo="No site" ocupado={ocupado} onClick={() => alternar("publicado")} />
+        <Chave ativo={e.disponivel} rotulo="À venda" ocupado={ocupado} onClick={() => alternar("disponivel")} />
+        <button type="button" onClick={() => onEditar(e)} className="h-11 rounded-xl border border-line px-4 text-[15px] text-ink-2 transition-colors hover:text-ink">Editar</button>
       </div>
     </li>
   );
 }
 
-const POR_PAGINA = 12;
+const POR_PAGINA = 20;
 
 export default function EmpreendimentosPage() {
   const [limite, setLimite] = useState(POR_PAGINA);
@@ -307,16 +239,14 @@ export default function EmpreendimentosPage() {
 
   const total = lista.length;
   const publicados = lista.filter((item) => item.publicado).length;
-  const semMapa = lista.filter((item) => item.latitude == null).length;
 
   return (
-    <div className="space-y-5">
-      <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Empreendimentos</h1>
-          <p className="text-[13px] text-ink-2">
-            {total} cadastrados · {publicados} publicados
-            {semMapa ? ` · ${semMapa} sem coordenadas` : ""}
+          <h1>Empreendimentos</h1>
+          <p className="mt-1 max-w-2xl text-[15px] text-ink-2">
+            {total} cadastrados, {publicados} no site.
           </p>
         </div>
         <button
@@ -324,7 +254,7 @@ export default function EmpreendimentosPage() {
           onClick={() => setForm({})}
           className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"
         >
-          <Icon name="building" className="size-4.5" /> Novo empreendimento
+          Novo empreendimento
         </button>
       </div>
 
@@ -344,14 +274,7 @@ export default function EmpreendimentosPage() {
         }}
       />
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_11rem_11rem]">
-        <input
-          value={busca}
-          onChange={(evento) => setBusca(evento.target.value)}
-          placeholder="Buscar por nome, cidade ou bairro"
-          aria-label="Buscar"
-          className={`${CAMPO} border-line focus:border-gold`}
-        />
+      <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, cidade ou bairro" ativos={[status, publicacao].filter(Boolean).length}>
         <select
           value={status}
           onChange={(evento) => setStatus(evento.target.value)}
@@ -371,16 +294,16 @@ export default function EmpreendimentosPage() {
           aria-label="Publicação"
           className={`${CAMPO} border-line`}
         >
-          <option value="">Site e rascunhos</option>
-          <option value="publicado">Só publicados</option>
-          <option value="rascunho">Só rascunhos</option>
+          <option value="">No site e fora</option>
+          <option value="publicado">Só no site</option>
+          <option value="rascunho">Só fora do site</option>
         </select>
-      </div>
+      </BarraDeFiltros>
 
       {carregando ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">
+        <div className="space-y-3" aria-busy="true">
           {[0, 1, 2].map((indice) => (
-            <div key={indice} className="h-96 animate-pulse rounded-2xl bg-card" />
+            <div key={indice} className="h-24 animate-pulse rounded-2xl bg-card" />
           ))}
         </div>
       ) : visiveis.length === 0 ? (
@@ -399,12 +322,11 @@ export default function EmpreendimentosPage() {
           )}
         </Vazio>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {visiveis.slice(0, limite).map((item, indice) => (
-            <Cartao
+        <ul className="divide-y divide-line border-t border-line">
+          {visiveis.slice(0, limite).map((item) => (
+            <Linha
               key={item.id}
               e={item}
-              indice={indice}
               onEditar={(empreendimento) => setForm({ emp: empreendimento })}
               onMudar={mudar}
               docsComerciais={docsPorEmp[String(item.id)]}

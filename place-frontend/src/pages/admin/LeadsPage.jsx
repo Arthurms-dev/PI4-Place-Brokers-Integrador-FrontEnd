@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { LeadDetailsDrawer } from "@/components/admin/leads/LeadDetailsDrawer";
 import { LeadsKanban } from "@/components/admin/leads/LeadsKanban";
-import { LeadsSummary } from "@/components/admin/leads/LeadsSummary";
 import { LeadsTable } from "@/components/admin/leads/LeadsTable";
 import { LeadsToolbar } from "@/components/admin/leads/LeadsToolbar";
 import { ViewToggle } from "@/components/admin/leads/ViewToggle";
-import { Card } from "@/components/ui/Card";
+import { Abas } from "@/components/ui/Abas";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { DEFAULT_FILTERS, filterLeads } from "@/lib/leadFilters";
+import { LEAD_STATUSES } from "@/lib/leads";
 import { getLeads, getCorretores, updateLeadStatus, assignLead, convertLeadToCliente } from "@/services/admin/leads";
 
 const loadLeadsPage = () => Promise.all([getLeads(), getCorretores()]);
@@ -19,7 +20,9 @@ export default function LeadsPage() {
   const { data, loading, error } = useAsyncData(loadLeadsPage);
   const [leads, setLeads] = useState([]);
   const [view, setView] = useState("table");
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [params] = useSearchParams();
+  // O Início manda para cá com ?corretor=sem (só os que ninguém atende).
+  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, corretor: params.get("corretor") === "sem" ? "sem" : "todos" });
   const [selectedId, setSelectedId] = useState(null);
   const [actionError, setActionError] = useState("");
   const [assignNotice, setAssignNotice] = useState(null);
@@ -37,6 +40,11 @@ export default function LeadsPage() {
   }, [leads]);
 
   const filtered = useMemo(() => filterLeads(leads, filters), [leads, filters]);
+  // As abas contam com os outros filtros aplicados.
+  const abas = useMemo(() => {
+    const base = filterLeads(leads, { ...filters, status: "todos" });
+    return [["todos", "Todos", base.length], ...LEAD_STATUSES.map((s) => [s.value, s.label, base.filter((l) => l.status === s.value).length])];
+  }, [leads, filters]);
   const selected = leads.find((l) => l.id === selectedId) ?? null;
 
   async function mutate(id, patch, request) {
@@ -79,39 +87,29 @@ export default function LeadsPage() {
       : "Nenhum lead encontrado com esses filtros.";
 
   return (
-    <>
-      <section className="pb-page-header mb-1.5 flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="pb-page-title">Leads</h1>
-          <p className="mt-0.5 text-sm text-ink-2">
-            Contatos recebidos pelo formulário do site, do mais recente para o mais antigo.
-          </p>
+          <h1>Leads</h1>
+          <p className="mt-1 max-w-2xl text-[15px] text-ink-2">Todos os contatos, do mais recente para o mais antigo.</p>
         </div>
         <ViewToggle value={view} onChange={setView} />
-      </section>
+      </div>
 
-      <LeadsSummary leads={leads} />
+      <LeadsToolbar filters={filters} onChange={setFilters} empreendimentos={empreendimentos} corretores={corretores} />
 
-      <LeadsToolbar
-        filters={filters}
-        onChange={setFilters}
-        empreendimentos={empreendimentos}
-        corretores={corretores}
-        total={filtered.length}
-      />
+      {view === "table" && <Abas rotulo="Status" itens={abas} ativo={filters.status} onEscolher={(status) => setFilters((f) => ({ ...f, status }))} />}
 
       {actionError && (
-        <p role="alert" className="rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-xs text-danger">
+        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-[15px] text-danger">
           {actionError}
         </p>
       )}
 
       {view === "table" ? (
-        <Card className="overflow-hidden p-0">
-          <LeadsTable leads={filtered} selectedId={selectedId} onSelect={setSelectedId} emptyMessage={emptyMessage} />
-        </Card>
+        <LeadsTable key={JSON.stringify(filters)} leads={filtered} selectedId={selectedId} onSelect={setSelectedId} emptyMessage={emptyMessage} />
       ) : (
-        <LeadsKanban leads={filtered} onSelect={setSelectedId} onStatusChange={handleStatusChange} />
+        <LeadsKanban leads={filterLeads(leads, { ...filters, status: "todos" })} onSelect={setSelectedId} onStatusChange={handleStatusChange} />
       )}
 
       {selected && (
@@ -128,6 +126,6 @@ export default function LeadsPage() {
           onConvert={handleConvert}
         />
       )}
-    </>
+    </div>
   );
 }

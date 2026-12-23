@@ -1,5 +1,4 @@
 import { Navigate, Outlet } from "react-router-dom";
-import "@/styles/adminEffects.css";
 import { AdminShell } from "@/components/admin/layout/AdminShell";
 import { useUsuarioAtual } from "@/hooks/useUsuarioAtual";
 import { ROLE_HOME } from "@/lib/areas";
@@ -22,6 +21,13 @@ const MENU = [
   { grupo: "Conta", label: "Configurações", href: "/admin/configuracoes", icon: "settings" },
 ];
 
+const ATALHOS = [
+  { label: "Início", href: "/admin/painel", icon: "home" },
+  { label: "Leads", href: "/admin/leads", icon: "users" },
+  { label: "Agenda", href: "/admin/agendamentos", icon: "calendar" },
+  { label: "Vendas", href: "/admin/vendas", icon: "chart" },
+];
+
 export default function AdminLayout() {
   const { data: user, loading } = useUsuarioAtual();
   const novas = useCandidaturasNovas(user?.cargo === "admin");
@@ -33,7 +39,7 @@ export default function AdminLayout() {
   if (user.cargo !== "admin") return <Navigate to={ROLE_HOME[user.cargo] ?? "/acesso-negado"} replace />;
 
   return (
-    <AdminShell user={user} items={comContador(MENU, "/admin/rh", novas)} home="/admin/painel">
+    <AdminShell user={user} items={comContador(MENU, "/admin/rh", novas)} home="/admin/painel" atalhos={ATALHOS}>
       <Outlet context={{ user }} />
     </AdminShell>
   );

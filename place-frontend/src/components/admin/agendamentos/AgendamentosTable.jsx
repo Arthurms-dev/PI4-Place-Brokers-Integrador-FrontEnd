@@ -17,47 +17,47 @@ export default function AgendamentosTable({ agendamentos = [], onSelecionar }) {
   return (
     <div className="animate-fade-in">
       {/* PC: tabela */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-line bg-card md:block">
-        <table className="min-w-full text-sm">
-          <thead className="border-b border-line-soft text-left text-xs font-medium uppercase tracking-wide text-ink-3">
+      <div className="hidden overflow-x-auto md:block">
+        <table className="min-w-full text-[15px]">
+          <thead className="border-b border-line-soft text-left">
             <tr>
               {["Data/hora", "Tipo", "Cliente", "Corretor", "Imóvel", "Status"].map((t) => (
-                <th key={t} className="px-4 py-3">{t}</th>
+                <th key={t} className="py-3 pr-4">{t}</th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
             {agendamentos.map((a) => (
               <tr key={a.id} onClick={() => onSelecionar(a)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelecionar(a); } }} tabIndex={0} aria-label={`Ver agendamento de ${a.cliente?.nome ?? "cliente"}`} className="cursor-pointer transition-colors hover:bg-card-2 focus-visible:outline-2 focus-visible:outline-gold">
-                <td className="whitespace-nowrap px-4 py-3 font-medium">{formatarDataHora(a.dataHora)}</td>
-                <td className="px-4 py-3"><AgendamentoTipoBadge tipo={a.tipo} /></td>
-                <td className="px-4 py-3 text-ink-2">{a.cliente?.nome ?? "—"}</td>
-                <td className="px-4 py-3 text-ink-2">{a.corretor?.nome ?? "—"}</td>
-                <td className="px-4 py-3 text-ink-2">{a.empreendimento?.nome ?? "—"}</td>
-                <td className="px-4 py-3"><AgendamentoStatusBadge status={a.status} /></td>
+                <td className="whitespace-nowrap py-3 pr-4 font-medium">{formatarDataHora(a.dataHora)}</td>
+                <td className="py-3 pr-4"><AgendamentoTipoBadge tipo={a.tipo} /></td>
+                <td className="py-3 pr-4 text-ink-2">{a.cliente?.nome ?? "—"}</td>
+                <td className="py-3 pr-4 text-ink-2">{a.corretor?.nome ?? "—"}</td>
+                <td className="py-3 pr-4 text-ink-2">{a.empreendimento?.nome ?? "—"}</td>
+                <td className="py-3 pr-4"><AgendamentoStatusBadge status={a.status} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <ul className="space-y-2 md:hidden">
-        {agendamentos.map((a, i) => (
-          <li key={a.id} style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }} className="animate-fade-up">
+      <ul className="divide-y divide-line md:hidden">
+        {agendamentos.map((a) => (
+          <li key={a.id}>
             <button
               type="button"
               onClick={() => onSelecionar(a)}
-              className="w-full space-y-2 rounded-2xl border border-line bg-card p-4 text-left transition-colors hover:border-gold/50"
+              className="w-full space-y-0.5 py-3.5 text-left"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-gold">{formatarDataHora(a.dataHora)}</p>
+                  <p className="text-[15px] text-ink-2">{formatarDataHora(a.dataHora)}</p>
                   <p className="truncate font-semibold">{a.cliente?.nome ?? "—"}</p>
                 </div>
                 <AgendamentoStatusBadge status={a.status} />
               </div>
-              <p className="truncate text-[13px] text-ink-2">
-                {a.corretor?.nome ?? "—"} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}
+              <p className="truncate text-[15px] text-ink-2">
+                Com {a.corretor?.nome ?? "ninguém"}, {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}
               </p>
             </button>
           </li>
