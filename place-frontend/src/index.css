@@ -371,7 +371,6 @@ select:-webkit-autofill {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .06em;
-  text-transform: uppercase;
 }
 .pb-workspace table tbody tr { border-bottom-color: var(--pb-calm-border); }
 .pb-workspace table tbody tr:last-child { border-bottom: 0; }

@@ -1,7 +1,6 @@
 import { Link, useOutletContext } from "react-router-dom";
-import { Meter } from "@/components/admin/dashboard/charts";
-import { Selo, Vazio } from "@/components/admin/equipe/ui";
-import Contagem from "@/components/ui/Contagem";
+import { Vazio } from "@/components/admin/equipe/ui";
+import { Numeros } from "@/components/ui/Numeros";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
 import { AtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
@@ -9,22 +8,10 @@ import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
 import { brl } from "@/lib/format";
+import { quandoFalado } from "@/lib/filaLeads";
 
 const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
-const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
-
-function Bloco({ titulo, acao, atraso = 0, children }) {
-  return (
-    <section style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
-        {acao}
-      </div>
-      {children}
-    </section>
-  );
-}
+const LINK = "inline-flex min-h-11 items-center text-sm text-ink-2 underline decoration-line underline-offset-4 hover:text-ink";
 
 export default function GerenteInicioPage() {
   usePageTitle("Início");
@@ -49,29 +36,16 @@ export default function GerenteInicioPage() {
   const visitasHoje = agenda.filter((a) => mesmoDia(a.dataHora, agora) && a.status !== "cancelado").length;
   const proximas = agenda.filter((a) => new Date(a.dataHora) >= agora && ["agendado", "confirmado"].includes(a.status)).sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora)).slice(0, 5);
 
-  const ranking = membros
-    .map((m) => {
-      const dele = confirmadas.filter((v) => v.corretor_id === m.id);
-      return { id: m.id, nome: m.nome, vgv: dele.reduce((t, v) => t + Number(v.valor), 0), vendas: dele.length, leads: leads.filter((l) => l.corretor?.id === m.id).length };
-    })
-    .sort((a, b) => b.vgv - a.vgv);
-  const maior = Math.max(...ranking.map((r) => r.vgv), 1);
-
-  const indicadores = [
-    ["VGV confirmado da equipe", <Contagem key="a" valor={vgv} formato={(n) => brl(n)} />, true],
-    ["Vendas aguardando você", <Contagem key="b" valor={pendentes.length} />],
-    ["Leads novos", <Contagem key="c" valor={leads.filter((l) => l.status === "novo").length} />],
-    ["Visitas hoje", <Contagem key="d" valor={visitasHoje} />],
-  ];
+  const novos = leads.filter((l) => l.status === "novo").length;
 
   return (
-    <div className="space-y-5">
-      <div className="animate-fade-up">
-        <h1 className="text-2xl font-semibold">Olá, {primeiroNome}!</h1>
-        <p className="text-[13px] text-ink-2">{equipes.length ? `${equipes.map((e) => e.nome).join(" · ")} — ${membros.length} ${membros.length === 1 ? "corretor" : "corretores"}` : "Acompanhe a sua equipe."}</p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl space-y-7 lg:space-y-9">
+      <header>
+        <h1>Olá, {primeiroNome}!</h1>
+        <p className="mt-1 text-[15px] text-ink-2">{equipes.length ? `${equipes.map((e) => e.nome).join(", ")}: ${membros.length} ${membros.length === 1 ? "corretor" : "corretores"}` : "Acompanhe a sua equipe."}</p>
+      </header>
 
-      {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
+      {erro && <p role="alert" className="rounded-2xl bg-danger/15 px-5 py-4 text-[15px]">{erro}</p>}
 
       <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos da equipe no celular"
         texto="Lead que não foi aceito a tempo, lead para você distribuir e cliente para aprovar, mesmo com o site fechado." />
@@ -80,76 +54,62 @@ export default function GerenteInicioPage() {
         <Vazio>Você ainda não tem uma equipe. Peça ao admin para atribuir você como gerente de uma equipe em Equipe → Equipes da Place.</Vazio>
       ) : (
         <>
-          <LiberarAtrasados />
-          <AprovarClientes />
-          <AtendimentoEquipe membros={membros} />
-
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {indicadores.map(([rotulo, valor, destaque], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[13px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 whitespace-nowrap text-xl font-semibold sm:text-2xl ${destaque ? "text-gold" : ""}`}>{valor}</p>
-              </div>
-            ))}
-          </div>
-
-          {pendentes.length > 0 && (
-            <Bloco titulo={`Vendas esperando a sua confirmação (${pendentes.length})`} atraso={120} acao={<Link to="/gerente/vendas" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Decidir</Link>}>
-              <ul className="divide-y divide-line-soft">
-                {pendentes.slice(0, 3).map((v) => (
-                  <li key={v.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{v.empreendimento?.nome ?? "Empreendimento"}</p>
-                      <p className="truncate text-[13px] text-ink-3">{v.corretor?.nome} · {v.cliente?.nome}</p>
-                    </div>
-                    <span className="shrink-0 font-semibold text-gold">{brl(v.valor)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Bloco>
-          )}
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Bloco titulo="Desempenho da equipe (VGV confirmado)" atraso={180} acao={<Link to="/gerente/equipe" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver equipe</Link>}>
-              {ranking.length === 0 ? (
-                <p className="py-6 text-center text-sm text-ink-3">Nenhum corretor na equipe ainda.</p>
-              ) : (
-                <ul className="space-y-4">
-                  {ranking.map((r, i) => (
-                    <li key={r.id}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="truncate">{r.nome}</span>
-                        <span className="shrink-0 text-ink-2">{brl(r.vgv)} <span className="ml-1 text-[13px] text-ink-3">{r.vendas} {r.vendas === 1 ? "venda" : "vendas"} · {r.leads} {r.leads === 1 ? "lead" : "leads"} no total</span></span>
+          {/* O que depende do gerente vem primeiro; cada bloco some quando não há nada para resolver. */}
+          <AtendimentoEquipe membros={membros}>
+            <div className="grid gap-5 empty:hidden lg:grid-cols-2 lg:items-start">
+            <LiberarAtrasados />
+            <AprovarClientes />
+            {pendentes.length > 0 && (
+              <section className="rounded-3xl border border-gold/40 bg-gold/10 p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h2 className="text-lg font-bold">{pendentes.length === 1 ? "1 venda esperando a sua confirmação" : `${pendentes.length} vendas esperando a sua confirmação`}</h2>
+                  <Link to="/gerente/vendas" className={LINK}>Conferir vendas</Link>
+                </div>
+                <ul className="divide-y divide-line">
+                  {pendentes.slice(0, 3).map((v) => (
+                    <li key={v.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-semibold">{v.empreendimento?.nome ?? "Empreendimento"}</p>
+                        <p className="truncate text-sm text-ink-2">{v.corretor?.nome}, cliente {v.cliente?.nome}</p>
                       </div>
-                      <Meter pct={(r.vgv / maior) * 100} atraso={i * 70} className="mt-1.5" />
+                      <span className="shrink-0 text-base font-bold tabular-nums">{brl(v.valor)}</span>
                     </li>
                   ))}
                 </ul>
-              )}
-            </Bloco>
+              </section>
+            )}
+            </div>
 
-            <Bloco titulo="Próximas visitas" atraso={240} acao={<Link to="/gerente/agendamentos" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver agenda</Link>}>
-              {proximas.length === 0 ? (
-                <p className="py-6 text-center text-sm text-ink-3">Nenhuma visita marcada para os próximos dias.</p>
-              ) : (
-                <ul className="divide-y divide-line-soft">
-                  {proximas.map((a) => (
-                    <li key={a.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="w-16 shrink-0 text-center">
-                        <p className="font-semibold text-gold">{hora(a.dataHora)}</p>
-                        <p className="text-xs capitalize text-ink-3">{dia(a.dataHora)}</p>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{a.cliente?.nome ?? "—"}</p>
-                        <p className="truncate text-[13px] text-ink-3">{a.corretor?.nome} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
-                      </div>
-                      <Selo tom={a.status === "confirmado" ? "azul" : "neutro"}>{a.status === "confirmado" ? "Confirmado" : "Agendado"}</Selo>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Bloco>
-          </div>
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+              <section>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-xl font-bold tracking-tight">Próximas visitas e reuniões</h2>
+                  <Link to="/gerente/agendamentos" className={LINK}>Abrir agenda</Link>
+                </div>
+                {proximas.length === 0 ? (
+                  <p className="mt-2 rounded-2xl bg-card px-5 py-6 text-[15px] text-ink-2">Nenhuma visita marcada para os próximos dias.</p>
+                ) : (
+                  <ul className="mt-1 divide-y divide-line">
+                    {proximas.map((a) => (
+                      <li key={a.id} className="py-3.5">
+                        <p className="text-sm font-semibold text-gold first-letter:uppercase">{quandoFalado(a.dataHora, agora)}{a.status === "confirmado" ? "" : ", falta confirmar"}</p>
+                        <p className="truncate text-base font-semibold">{a.cliente?.nome ?? "Cliente"}</p>
+                        <p className="truncate text-sm text-ink-2">{a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}, com {a.corretor?.nome}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <Numeros
+                destaque={{ to: "/gerente/vendas", rotulo: "A equipe já vendeu", valor: brl(vgv), detalhe: `em ${confirmadas.length} ${confirmadas.length === 1 ? "venda confirmada" : "vendas confirmadas"}` }}
+                linhas={[
+                  { to: "/gerente/leads", rotulo: "Leads novos", valor: novos },
+                  { to: "/gerente/agendamentos", rotulo: "Visitas e reuniões hoje", valor: visitasHoje },
+                  { to: "/gerente/vendas", rotulo: "Vendas para confirmar", valor: pendentes.length },
+                ]}
+              />
+            </div>
+          </AtendimentoEquipe>
         </>
       )}
     </div>

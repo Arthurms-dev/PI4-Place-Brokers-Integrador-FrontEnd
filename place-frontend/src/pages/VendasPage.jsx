@@ -8,7 +8,6 @@ import { listarClientes } from "@/services/meusLeads";
 import { criarVenda, decidirVenda, listarVendas } from "@/services/vendas";
 import { VendaDaBase } from "@/components/vendas/VendaDaBase";
 import { brl } from "@/lib/format";
-import Contagem from "@/components/ui/Contagem";
 
 // "2026-11-24" (só a data) vira meio-dia local, senão o fuso de Recife mostraria o dia anterior.
 const dataCurta = (valor) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(valor) ? `${valor}T12:00:00` : valor)
@@ -269,17 +268,17 @@ export default function VendasPage() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
         <Indicador rotulo="VGV confirmado" destaque atraso={0} rodape={`${confirmadas.length} ${confirmadas.length === 1 ? "venda confirmada" : "vendas confirmadas"}`}>
-          <Contagem valor={soma(confirmadas)} formato={(n) => brl(n)} />
+          {brl(soma(confirmadas))}
         </Indicador>
         {/* Só aparecem quando há venda nesse status: zerados, repetiam o número das abas logo abaixo. */}
         {pendentes.length > 0 && (
           <Indicador rotulo="Aguardando confirmação" atraso={70} rodape={brl(soma(pendentes))}>
-            <Contagem valor={pendentes.length} />
+            {pendentes.length}
           </Indicador>
         )}
         {por("recusada").length > 0 && (
           <Indicador rotulo="Recusadas" atraso={140} rodape={brl(soma(por("recusada")))}>
-            <Contagem valor={por("recusada").length} />
+            {por("recusada").length}
           </Indicador>
         )}
       </div>

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import userEvent from "@testing-library/user-event";
+import { marcarChegada, removerChegada } from "@/services/roleta";
 import RoletaPage from "./RoletaPage";
 
 const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Recife" }).format(new Date());
@@ -60,5 +62,20 @@ describe("Roleta do dia: lista de reserva até as 10h", () => {
     abrir();
     expect(await screen.findByRole("button", { name: "Chegou (reserva)" })).toBeInTheDocument();
     expect(screen.getByText("Já passou das 09h05: quem chegar até as 10h entra na reserva.")).toBeInTheDocument();
+  });
+
+  it("Enter marca o único resultado, limpa a busca e deixa desfazer", async () => {
+    marcarChegada.mockResolvedValue({ ordem: 5, apto: true, reserva: true });
+    removerChegada.mockResolvedValue({});
+    const user = userEvent.setup();
+    abrir();
+    const campo = await screen.findByRole("searchbox", { name: "Buscar corretor" });
+    await user.type(campo, "diego{Enter}");
+    expect(marcarChegada).toHaveBeenCalledWith("c4");
+    expect(campo).toHaveValue("");
+    expect(campo).toHaveFocus();
+    expect(await screen.findByText(/é o nº 5, na reserva/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Desfazer" }));
+    expect(removerChegada).toHaveBeenCalledWith("c4");
   });
 });

@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { LeadsDoTime } from "./GerenteLeadsPage";
+
+vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 
 const lead = { id: "l1", nome: "Davi Melo", telefone: "81999998888", status: "em_atendimento", criadoEm: "2026-12-01T12:00:00Z", corretor: { id: "c1", nome: "Bruno" }, saidaMotivo: null };
 const tela = (props) => render(
-  <LeadsDoTime membros={[{ id: "c1", nome: "Bruno", ativo: true }]} leads={[lead]} carregando={false} erro="" atualizarLead={vi.fn()} titulo="Leads" descricao={() => ""} {...props} />,
+  <MemoryRouter><LeadsDoTime membros={[{ id: "c1", nome: "Bruno", ativo: true }]} leads={[lead]} carregando={false} erro="" atualizarLead={vi.fn()} titulo="Leads" descricao={() => ""} {...props} /></MemoryRouter>,
 );
 
 describe("saída do lead", () => {

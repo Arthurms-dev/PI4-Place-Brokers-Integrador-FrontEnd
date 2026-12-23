@@ -7,6 +7,7 @@ import { useAgora } from "@/components/leads/AtendimentoLead";
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { BotaoDestaque, BotoesDeContato, Destaque } from "@/components/corretor/Destaque";
 import { SeuDia } from "@/components/corretor/SeuDia";
+import { Numeros } from "@/components/ui/Numeros";
 import { listarEmpreendimentos, STATUS } from "@/services/empreendimentos";
 import { listarAgendamentos } from "@/services/agenda";
 import { compromissosDeHoje, localDoCompromisso } from "@/lib/agendaCalendario";
@@ -80,32 +81,6 @@ function ProximoPasso({ leads, compromissos, fotoDe, agora }) {
   );
 }
 
-function Numeros({ resumo, carregando }) {
-  const linhas = [
-    { to: "/corretor/leads", rotulo: "Clientes em atendimento", valor: resumo.leadsEmAtendimento },
-    { to: "/corretor/agenda", rotulo: "Visitas nesta semana", valor: resumo.visitasSemana },
-    { to: "/corretor/vendas", rotulo: "Vendas aguardando confirmação", valor: resumo.vendasPendentes },
-  ];
-  return (
-    <section aria-label="Seus números" className="self-start rounded-3xl bg-card p-6">
-      <Link to="/corretor/vendas" className="block hover:text-gold">
-        <span className="block text-sm text-ink-2">Você já vendeu</span>
-        <strong className="mt-1 block text-[2rem] font-bold leading-tight tracking-tight">{carregando ? "…" : brl(resumo.vgvConfirmado)}</strong>
-        <span className="block text-sm text-ink-2">{carregando ? "\u00a0" : `em ${plural(resumo.vendasConfirmadas, "venda confirmada", "vendas confirmadas")}`}</span>
-      </Link>
-      <ul className="mt-5 border-t border-line">
-        {linhas.map((l) => (
-          <li key={l.rotulo} className="border-b border-line-soft last:border-0">
-            <Link to={l.to} className="flex min-h-13 items-center justify-between gap-4 text-[15px] text-ink-2 hover:text-ink">
-              {l.rotulo} <b className="text-lg font-bold tabular-nums text-ink">{carregando ? "…" : l.valor}</b>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** Posição do corretor na roleta de hoje (lista de chegada da recepção). */
 function Roleta({ minha }) {
   const s = situacaoDoCorretor(minha);
@@ -148,6 +123,7 @@ export default function CorretorHomePage() {
     () => resumirInicio({ leads: leads.data ?? [], agendamentos: agenda.data ?? [], vendas: vendas.data ?? [] }),
     [leads.data, agenda.data, vendas.data],
   );
+  const numero = (valor) => (leads.loading || agenda.loading || vendas.loading ? "…" : valor);
   const agora = useAgora();
   const vistos = useMemo(() => ultimosAcessos(acessos.data ?? [], lista, 4), [acessos.data, lista]);
   const imoveis = useMemo(
@@ -188,7 +164,14 @@ export default function CorretorHomePage() {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
         <SeuDia itens={dia} agora={agora} />
-        <Numeros resumo={resumo} carregando={leads.loading || agenda.loading || vendas.loading} />
+        <Numeros
+          destaque={{ to: "/corretor/vendas", rotulo: "Você já vendeu", valor: numero(brl(resumo.vgvConfirmado)), detalhe: numero(`em ${plural(resumo.vendasConfirmadas, "venda confirmada", "vendas confirmadas")}`) }}
+          linhas={[
+            { to: "/corretor/leads", rotulo: "Clientes em atendimento", valor: numero(resumo.leadsEmAtendimento) },
+            { to: "/corretor/agenda", rotulo: "Visitas nesta semana", valor: numero(resumo.visitasSemana) },
+            { to: "/corretor/vendas", rotulo: "Vendas aguardando confirmação", valor: numero(resumo.vendasPendentes) },
+          ]}
+        />
       </div>
 
       {mostrados.length > 0 && (

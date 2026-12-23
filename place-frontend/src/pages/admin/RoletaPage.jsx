@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -37,9 +37,9 @@ function Situacao({ painel }) {
 
 /** Três situações de quem chegou: lista principal (até 09h05), reserva (até 10h) e fora da lista. */
 const LISTA = {
-  principal: { rotulo: "Principal", cor: "bg-gold/15 text-gold" },
-  reserva: { rotulo: "Reserva", cor: "bg-sky-500/15 text-sky-300" },
-  fora: { rotulo: "Fora da lista", cor: "bg-white/5 text-ink-3" },
+  principal: { rotulo: "Principal", cor: "text-gold" },
+  reserva: { rotulo: "Reserva", cor: "text-info" },
+  fora: { rotulo: "Fora da lista", cor: "text-ink-3" },
 };
 const listaDe = (c) => (!c.apto ? "fora" : c.reserva ? "reserva" : "principal");
 
@@ -48,16 +48,16 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
   // Chegou depois das 10h: quem libera é o gerente ou o diretor (a API também barra).
   const semPermissao = c.depoisDas10 && !c.apto && !c.podeLiberar;
   return (
-    <li className={cn("flex items-center gap-3 rounded-xl border border-line-soft bg-card-2 px-3 py-2.5", semPermissao && "flex-wrap gap-y-1.5")}>
+    <li className={cn("flex items-center gap-3 py-2.5 pr-1", semPermissao && "flex-wrap gap-y-1.5")}>
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold", c.apto ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-3")}>
         {c.ordem}
       </span>
       <span className="min-w-0 flex-1">
-        <b className="block truncate text-[14px] font-medium">{c.nome}</b>
-        <small className="block text-[13px] text-ink-3">
-          <span className={cn("mr-1.5 inline-block rounded-full px-2 py-px text-[13px] font-medium", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
+        <b className="block truncate text-base font-semibold">{c.nome}</b>
+        <small className="block text-sm text-ink-2">
+          <span className={cn("mr-2 font-semibold", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
           Chegou às {horaRecife(c.chegouEm)}
-          {c.recebidos > 0 && ` · ${c.recebidos} lead${c.recebidos > 1 ? "s" : ""} hoje`}
+          {c.recebidos > 0 && `, ${c.recebidos} lead${c.recebidos > 1 ? "s" : ""} hoje`}
         </small>
       </span>
       <button
@@ -84,7 +84,7 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
           <Icon name="x" className="size-4" />
         </button>
       )}
-      {semPermissao && <small className="basis-full text-[13px] text-amber-300">Quem libera: {c.quemLibera}</small>}
+      {semPermissao && <small className="basis-full text-sm text-gold">Quem libera: {c.quemLibera}</small>}
     </li>
   );
 }
@@ -99,6 +99,8 @@ export default function RoletaPage() {
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [busca, setBusca] = useState("");
+  const [ultima, setUltima] = useState(null); // última chegada marcada, para conferir e desfazer
+  const campoBusca = useRef(null);
 
   const atualizar = useCallback(async () => {
     try {
@@ -129,6 +131,20 @@ export default function RoletaPage() {
     }
   }
 
+  // São quase 200 corretores até as 09h05: marcou, a busca limpa e o cursor já volta para o próximo nome.
+  function chegou(c) {
+    setBusca("");
+    campoBusca.current?.focus();
+    executar(async () => {
+      const r = await marcarChegada(c.id);
+      setUltima({ id: c.id, nome: c.nome, texto: `nº ${r.ordem}${!r.apto ? ", mas chegou depois das 10h: só recebe se o gerente ou o diretor liberar" : r.reserva ? ", na reserva" : ""}` });
+    });
+  }
+  function desfazer() {
+    executar(() => removerChegada(ultima.id), `${ultima.nome} saiu da lista.`);
+    setUltima(null);
+  }
+
   const faltam = useMemo(() => {
     const q = norm(busca.trim());
     return (painel?.faltam ?? []).filter((c) => !q || norm(c.nome).includes(q));
@@ -139,6 +155,7 @@ export default function RoletaPage() {
   }
 
   const aptos = painel.chegadas.filter((c) => c.apto).length;
+  const contagem = (lista) => painel.chegadas.filter((c) => listaDe(c) === lista).length;
   const situacao = painel.horario.situacao;
   // Depois das 09h05 sem ninguém apto a roleta não começa: a tela não pode dizer "fecha às 09h05" nem oferecer o botão.
   const semRoletaHoje = !painel.iniciada && situacao !== "chegada";
@@ -147,11 +164,11 @@ export default function RoletaPage() {
   const entregues = (r) => (r.distribuidos ? `${r.distribuidos} lead${r.distribuidos > 1 ? "s" : ""} distribuído${r.distribuidos > 1 ? "s" : ""}.` : "Nenhum lead para distribuir agora.");
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Roleta do dia</h1>
-          <p className="mt-1 text-[13px] text-ink-2">{primeiraMaiuscula(diaPorExtenso(painel.dia))}</p>
+          <h1>Roleta do dia</h1>
+          <p className="mt-1 text-[15px] text-ink-2">{primeiraMaiuscula(diaPorExtenso(painel.dia))}</p>
         </div>
         <Situacao painel={semRoletaHoje && situacao === "distribuindo" ? { horario: { situacao: "fechada", mensagem: "Lista fechada às 09h05 · ninguém apto hoje" } } : painel} />
       </header>
@@ -199,13 +216,56 @@ export default function RoletaPage() {
         )}
       </Card>
 
-      <div className="order-2 grid gap-5 lg:order-none lg:grid-cols-[1.2fr_1fr] lg:items-start">
-        <Card className="order-2 lg:order-none">
-          <CardHeader title="Lista de chegada" description="Até 09h05: lista principal. Das 09h05 às 10h: reserva, que recebe quando todos da principal com foco no empreendimento tiverem 2 leads. Depois das 10h, só recebe quem o gerente ou o diretor liberar." />
-          {painel.chegadas.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line p-6 text-center text-[13px] text-ink-2">Ninguém marcado ainda.</p>
+      <div className="order-2 grid gap-6 lg:order-none lg:grid-cols-[1.1fr_1fr] lg:items-start">
+        <Card className="rounded-3xl!">
+          <h2 className="text-xl font-bold tracking-tight">Quem chegou?</h2>
+          <p className="mt-1 text-[15px] text-ink-2">
+            {situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : painel.horario.reservaAberta ? "Já passou das 09h05: quem chegar até as 10h entra na reserva." : "Já passou das 10h: quem chegar agora entra na lista, mas só recebe leads se o gerente ou o diretor liberar."}
+          </p>
+          <label className="relative mt-4 block">
+            <Icon name="search" className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-ink-3" />
+            <input ref={campoBusca} type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Digite o nome" aria-label="Buscar corretor" autoComplete="off"
+              onKeyDown={(e) => { if (e.key === "Enter" && busca.trim() && faltam.length === 1 && !ocupado) chegou(faltam[0]); }}
+              className="h-16 w-full rounded-2xl border border-line bg-card-2 pl-13 pr-4 text-xl font-semibold text-ink outline-none placeholder:font-normal focus:border-gold scheme-dark" />
+          </label>
+          {busca.trim() && faltam.length === 1 && <p className="mt-2 text-sm text-ink-2 max-lg:hidden">Enter marca {faltam[0].nome}.</p>}
+          {ultima && !busca && (
+            <p role="status" className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-ok/10 py-1.5 pl-4 pr-2 text-[15px]">
+              <span><b className="font-semibold text-ok">{ultima.nome}</b> é o {ultima.texto}.</span>
+              <button type="button" disabled={ocupado} onClick={desfazer} className="min-h-11 shrink-0 px-2 text-ink-2 underline decoration-line underline-offset-4 hover:text-ink">Desfazer</button>
+            </p>
+          )}
+          {faltam.length === 0 ? (
+            <p className="mt-4 text-[15px] text-ink-2">{painel.faltam.length ? "Nenhum corretor com esse nome." : "Todos os corretores ativos já estão na lista."}</p>
           ) : (
-            <ol className="space-y-2">
+            <ul className="mt-3 max-h-[30rem] divide-y divide-line-soft overflow-y-auto">
+              {faltam.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2 pr-2">
+                  <span className="min-w-0">
+                    <span className="block truncate text-base font-semibold">{c.nome}</span>
+                    {(c.equipe || c.gerente) && (
+                      <span className="block text-sm text-ink-2 sm:truncate">{[c.equipe, c.gerente && `gerente ${c.gerente}`].filter(Boolean).join(", ")}</span>
+                    )}
+                  </span>
+                  <button type="button" disabled={ocupado} onClick={() => chegou(c)}
+                    className="h-12 shrink-0 rounded-2xl bg-white px-5 text-[15px] font-bold text-[#0b203b] transition hover:brightness-90 disabled:opacity-50">
+                    {situacao === "chegada" ? "Chegou" : painel.horario.reservaAberta ? "Chegou (reserva)" : "Chegou (após 10h)"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="rounded-3xl!">
+          <h2 className="text-xl font-bold tracking-tight">Lista de chegada</h2>
+          <p className="mb-3 mt-1 text-[15px] text-ink-2">
+            {contagem("principal")} na principal, {contagem("reserva")} na reserva{contagem("fora") ? `, ${contagem("fora")} fora da lista` : ""}.
+          </p>
+          {painel.chegadas.length === 0 ? (
+            <p className="py-4 text-[15px] text-ink-2">Ninguém marcado ainda.</p>
+          ) : (
+            <ol className="max-h-[36rem] divide-y divide-line-soft overflow-y-auto">
               {painel.chegadas.map((c) => (
                 <LinhaChegada
                   key={c.corretorId}
@@ -216,39 +276,6 @@ export default function RoletaPage() {
                 />
               ))}
             </ol>
-          )}
-        </Card>
-
-        <Card className="order-1 lg:order-none">
-          <CardHeader
-            title="Marcar chegada"
-            description={situacao === "chegada" || !diaAberto ? "Toque no corretor assim que ele chegar." : painel.horario.reservaAberta ? "Já passou das 09h05: quem chegar até as 10h entra na reserva." : "Já passou das 10h: quem chegar agora entra na lista, mas só recebe leads se o gerente ou o diretor liberar."}
-          />
-          <label className="relative mb-3 block">
-            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
-            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar corretor"
-              className="h-11 w-full rounded-xl border border-line bg-card-2 pl-10 pr-3.5 text-base text-ink outline-none focus:border-gold scheme-dark sm:text-sm" />
-          </label>
-          {faltam.length === 0 ? (
-            <p className="text-[13px] text-ink-2">{painel.faltam.length ? "Nenhum corretor com esse nome." : "Todos os corretores ativos já estão na lista."}</p>
-          ) : (
-            <ul className="max-h-[28rem] space-y-1.5 overflow-y-auto pr-1">
-              {faltam.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-white/5">
-                  <span className="min-w-0">
-                    <span className="block truncate text-[14px]">{c.nome}</span>
-                    {(c.equipe || c.gerente) && (
-                      <span className="block truncate text-xs text-ink-3">{[c.equipe, c.gerente && `gerente ${c.gerente}`].filter(Boolean).join(" · ")}</span>
-                    )}
-                  </span>
-                  <button type="button" disabled={ocupado}
-                    onClick={() => executar(() => marcarChegada(c.id), (r) => `${c.nome}: nº ${r.ordem}${!r.apto ? " (depois das 10h: só recebe se o gerente ou o diretor liberar)" : r.reserva ? " (reserva)" : ""}.`)}
-                    className="h-11 shrink-0 rounded-full border border-gold/50 px-4 text-[13px] font-medium text-gold hover:bg-gold/10 disabled:opacity-50">
-                    {situacao === "chegada" ? "Chegou" : painel.horario.reservaAberta ? "Chegou (reserva)" : "Chegou (após 10h)"}
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
         </Card>
       </div>
@@ -276,12 +303,16 @@ export default function RoletaPage() {
         )}
       </Card>
 
-      <p className="order-5 text-[13px] text-ink-3 lg:order-none">
-        Os leads vão para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.
-        Quem ainda não escolheu o empreendimento vai para corretores com foco em algum do segmento que procura.
-        A reserva recebe os leads de um empreendimento quando todos da lista principal com foco nele tiverem recebido 2 leads no dia, ou quando nenhum tiver esse foco.
-        Os focos são definidos pelos gerentes{ehAdmin ? <> em <Link to="/admin/focos" className="inline-flex min-h-11 items-center text-gold hover:underline">Focos dos corretores</Link></> : null}.
-      </p>
+      <details className="order-5 text-[15px] text-ink-2 lg:order-none">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-ink hover:text-gold">Como a roleta distribui os leads</summary>
+        <ul className="max-w-3xl list-disc space-y-2 pl-5">
+          <li>Até 09h05, o corretor entra na lista principal. Das 09h05 às 10h, na reserva. Depois das 10h, só recebe quem o gerente ou o diretor liberar.</li>
+          <li>O lead vai para o próximo apto da lista com foco no empreendimento; no fim da lista, recomeça do topo.</li>
+          <li>Quem ainda não escolheu o empreendimento vai para corretores com foco em algum do segmento que procura.</li>
+          <li>A reserva recebe os leads de um empreendimento quando todos da lista principal com foco nele tiverem recebido 2 leads no dia, ou quando nenhum tiver esse foco.</li>
+          <li>Os focos são definidos pelos gerentes{ehAdmin ? <> em <Link to="/admin/focos" className="text-gold underline underline-offset-4">Focos dos corretores</Link></> : null}.</li>
+        </ul>
+      </details>
     </div>
   );
 }

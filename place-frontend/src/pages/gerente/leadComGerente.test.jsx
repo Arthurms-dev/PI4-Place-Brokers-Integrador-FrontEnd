@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { LeadsDoTime } from "./GerenteLeadsPage";
 
+vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
+
 // Corretor desativado e ninguém da equipe com foco no empreendimento: o lead fica com o gerente.
 const comGerente = {
   id: "l1", nome: "Carla Souza", telefone: "81999998888", status: "novo", criadoEm: "2026-12-01T12:00:00Z",
@@ -28,8 +30,8 @@ describe("lead que ficou com o gerente", () => {
     expect(within(primeiro).getByText("Com você para distribuir")).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.selectOptions(within(primeiro).getByRole("combobox", { name: "Reatribuir Carla Souza" }), "c2");
-    await user.click(within(primeiro).getByRole("button", { name: "Confirmar" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reatribuir Carla Souza" }), "c2");
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(reatribuir).toHaveBeenCalledWith("l1", "c2");
     expect(atualizarLead).toHaveBeenCalled();
   });
@@ -42,14 +44,16 @@ describe("lead que ficou com o gerente", () => {
           reatribuir={vi.fn()} titulo="Leads" descricao={() => ""} />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Davi Melo")).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Ficha de Davi Melo" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Reatribuir Davi Melo" })).not.toBeInTheDocument();
   });
 
   it("para o diretor, o aviso fala da diretoria", () => {
     render(
-      <LeadsDoTime membros={membros} leads={[comGerente]} carregando={false} erro="" atualizarLead={vi.fn()}
-        reatribuir={vi.fn()} escopo="diretoria" titulo="Leads" descricao={() => ""} />,
+      <MemoryRouter>
+        <LeadsDoTime membros={membros} leads={[comGerente]} carregando={false} erro="" atualizarLead={vi.fn()}
+          reatribuir={vi.fn()} escopo="diretoria" titulo="Leads" descricao={() => ""} />
+      </MemoryRouter>,
     );
     expect(screen.getByRole("status")).toHaveTextContent("1 lead está com você para distribuir: nenhum corretor da diretoria com foco");
     expect(screen.getByRole("combobox", { name: "Reatribuir Carla Souza" })).toBeInTheDocument();

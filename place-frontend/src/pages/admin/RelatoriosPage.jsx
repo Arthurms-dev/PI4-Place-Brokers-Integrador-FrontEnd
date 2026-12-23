@@ -11,7 +11,6 @@ import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { intervaloDoFiltro } from "@/lib/periodoDashboard";
 import { brl } from "@/lib/format";
 import { leadsPorOrigem } from "@/lib/origemLead";
-import Contagem from "@/components/ui/Contagem";
 
 const FUNIL = [["novo", "Novos"], ["em_atendimento", "Em atendimento"], ["convertido", "Convertidos"], ["perdido", "Perdidos"]];
 const AGENDA = [["agendado", "Agendados"], ["confirmado", "Confirmados"], ["realizado", "Realizados"], ["nao_compareceu", "Não compareceram"], ["cancelado", "Cancelados"]];
@@ -150,11 +149,11 @@ function RelatorioVendas({ abas }) {
   }
 
   const indicadores = [
-    ["VGV confirmado", <Contagem key="v" valor={r.vgv} formato={(n) => brl(n)} />, true],
-    ["Vendas confirmadas", <Contagem key="q" valor={r.confirmadas.length} />],
-    ["Ticket médio", <Contagem key="t" valor={r.ticket} formato={(n) => brl(n)} />],
-    ["Conversão de leads (no período)", <Contagem key="c" valor={r.conversao} formato={(n) => `${n.toFixed(0)}%`} />],
-    ["Comparecimento nas visitas", <Contagem key="p" valor={r.comparecimento} formato={(n) => `${n.toFixed(0)}%`} />],
+    ["VGV confirmado", brl(r.vgv), true],
+    ["Vendas confirmadas", r.confirmadas.length],
+    ["Ticket médio", brl(r.ticket)],
+    ["Conversão de leads (no período)", `${r.conversao.toFixed(0)}%`],
+    ["Comparecimento nas visitas", `${r.comparecimento.toFixed(0)}%`],
   ];
 
   return (

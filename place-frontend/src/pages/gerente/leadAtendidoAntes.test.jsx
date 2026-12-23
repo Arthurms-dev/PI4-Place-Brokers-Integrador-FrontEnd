@@ -5,6 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import { LeadsDoTime } from "./GerenteLeadsPage";
 import { avisosDaRoleta } from "@/lib/roleta";
 
+vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
+
 // Cliente que volta e corretor desativado: o lead volta para a roleta marcado "já foi atendido antes".
 const lead = {
   id: "l1", nome: "Carla Souza", telefone: "81999998888", status: "novo", criadoEm: "2026-11-16T22:41:55Z",

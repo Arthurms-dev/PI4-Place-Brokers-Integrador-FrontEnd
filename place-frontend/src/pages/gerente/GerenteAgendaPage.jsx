@@ -48,9 +48,9 @@ export default function GerenteAgendaPage() {
 
   return (
     <div className="space-y-5">
-      <div className="animate-fade-up">
-        <h1 className="text-xl font-semibold">Agenda da equipe</h1>
-        <p className="text-[13px] text-ink-2">Visitas e reuniões dos seus corretores.</p>
+      <div>
+        <h1>Agenda da equipe</h1>
+        <p className="mt-1 text-[15px] text-ink-2">Visitas e reuniões dos seus corretores.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
@@ -73,8 +73,8 @@ export default function GerenteAgendaPage() {
         <Vazio>{filtro === "historico" ? "Nada no histórico ainda." : "Nenhum compromisso por aqui."}</Vazio>
       ) : (
         grupos.map(([d, lista]) => (
-          <section key={d} className="animate-fade-up space-y-2">
-            <h2 className="text-[13px] font-medium capitalize text-ink-2">{rotuloDia(d)}</h2>
+          <section key={d} className="space-y-2">
+            <h2 className="text-base font-bold first-letter:uppercase">{rotuloDia(d)}</h2>
             <ul className="space-y-2">
               {lista.map((a) => {
                 const [tom, rotulo] = STATUS[a.status] ?? STATUS.agendado;

@@ -18,7 +18,7 @@ function Linha({ lead, situacao, foto, ativo, onAbrir, onIniciarAtendimento }) {
           {situacao && <span className={`block text-sm ${situacao.urgente ? "text-[#ff9d94]" : situacao.grupo === "marcados" ? "text-gold" : "text-ink-3"}`}>{situacao.texto}</span>}
         </span>
       </button>
-      {lead.status === "novo" && lead.telefone && (
+      {onIniciarAtendimento && lead.status === "novo" && lead.telefone && (
         <a href={linkWhatsApp(lead.telefone)} target="_blank" rel="noreferrer" onClick={() => registrarContato("whatsapp")} aria-label={`WhatsApp de ${lead.nome}`}
           className="grid size-12 shrink-0 place-items-center rounded-full bg-[#25D366] text-[#06210f] transition hover:brightness-110">
           <Icon name="messageCircle" className="size-5" />
@@ -28,6 +28,7 @@ function Linha({ lead, situacao, foto, ativo, onAbrir, onIniciarAtendimento }) {
   );
 }
 
+/** Com `onIniciarAtendimento` (só na área do corretor), o lead novo ganha o botão de WhatsApp. */
 export function ListaDeLeads({ grupos, fotoDe, ativoId, onAbrir, onIniciarAtendimento }) {
   return (
     <div className="space-y-6">

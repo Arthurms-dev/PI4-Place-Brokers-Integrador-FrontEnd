@@ -27,20 +27,20 @@ function LeadParado({ lead, membros, onRepassado }) {
   }
 
   return (
-    <li className="space-y-2 rounded-xl bg-card px-3 py-2.5">
-      <div className="flex items-start justify-between gap-3">
+    <li className="space-y-2 rounded-2xl bg-card px-4 py-3 lg:flex lg:items-center lg:gap-6 lg:space-y-0">
+      <div className="flex items-start justify-between gap-3 lg:flex-1 lg:items-center">
         <div className="min-w-0">
-          <b className="block truncate text-[14px] font-medium">{lead.nome}</b>
-          <small className="block truncate text-[13px] text-ink-3">
-            com {lead.corretor.nome}{lead.empreendimento ? ` · ${lead.empreendimento}` : ""}
+          <b className="block truncate text-[15px] font-semibold">{lead.nome}</b>
+          <small className="block truncate text-sm text-ink-2">
+            Com {lead.corretor.nome}{lead.empreendimento ? `, ${lead.empreendimento}` : ""}
           </small>
         </div>
-        <span className={cn("shrink-0 text-[13px] font-semibold", lead.minutos >= 60 ? "text-danger" : "text-amber-300")}>
+        <span className={cn("shrink-0 text-[13px] font-semibold", lead.minutos >= 60 ? "text-danger" : "text-gold")}>
           há {duracao(lead.minutos)}
         </span>
       </div>
       {opcoes.length > 0 && (
-        <div className="flex gap-2 sm:max-w-md">
+        <div className="flex gap-2 lg:w-96">
           <select value={destino} onChange={(e) => setDestino(e.target.value)} aria-label={`Repassar ${lead.nome} para`}
             className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-card-2 px-2.5 text-[13px] text-ink outline-none focus:border-gold scheme-dark">
             <option value="">Repassar para…</option>
@@ -59,9 +59,9 @@ function LeadParado({ lead, membros, onRepassado }) {
 
 /**
  * Início do gerente: leads parados (sem ligação nem WhatsApp há 15 min ou mais), com repasse
- * manual, e o tempo de resposta de cada corretor nos últimos 30 dias.
+ * manual, o resto do Início (children) e o tempo de resposta de cada corretor nos últimos 30 dias.
  */
-export function AtendimentoEquipe({ membros }) {
+export function AtendimentoEquipe({ membros, children }) {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
@@ -76,8 +76,8 @@ export function AtendimentoEquipe({ membros }) {
     return () => clearInterval(id);
   }, [carregar]);
 
-  if (erro && !dados) return <p className="rounded-xl border border-line bg-card px-4 py-3 text-[13px] text-ink-3">Não foi possível carregar o atendimento da equipe agora.</p>;
-  if (!dados) return <div className="h-32 animate-pulse rounded-2xl bg-card" aria-busy="true" />;
+  if (erro && !dados) return <>{children}<p className="text-[15px] text-ink-2">Não foi possível carregar o atendimento da equipe agora.</p></>;
+  if (!dados) return <><div className="h-32 animate-pulse rounded-3xl bg-card" aria-busy="true" />{children}</>;
 
   const { semAtendimento, corretores, equipe, limiteMin, dias } = dados;
   const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : "—");
@@ -85,12 +85,12 @@ export function AtendimentoEquipe({ membros }) {
   return (
     <>
       {semAtendimento.length > 0 ? (
-        <section className="rounded-2xl border border-danger/50 bg-danger/10 p-4">
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+        <section className="rounded-3xl border border-danger/50 bg-danger/10 p-5">
+          <h2 className="flex items-center gap-2 text-lg font-bold">
             <Icon name="clock" className="size-4.5 text-danger" />
             {semAtendimento.length === 1 ? "1 lead sem atendimento" : `${semAtendimento.length} leads sem atendimento`}
           </h2>
-          <p className="mt-0.5 text-[13px] text-ink-2">Sem ligação nem WhatsApp há {limiteMin} min ou mais. Cobre o corretor ou repasse.</p>
+          <p className="mt-0.5 text-[15px] text-ink-2">Sem ligação nem WhatsApp há {limiteMin} min ou mais. Cobre o corretor ou repasse.</p>
           {aviso && <p role="status" className="mt-2 text-[13px] text-ok">{aviso}</p>}
           <ul className="mt-3 space-y-2">
             {semAtendimento.map((l) => (
@@ -108,11 +108,13 @@ export function AtendimentoEquipe({ membros }) {
         </p>
       )}
 
-      <section className="rounded-2xl border border-line bg-card p-5">
+      {children}
+
+      <section>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-semibold">Atendimento nos últimos {dias} dias</h2>
-          <p className="text-[13px] text-ink-3">
-            Equipe: {equipe.recebidos} leads · {pct(equipe.atendidos, equipe.recebidos)} atendidos · 1º contato em {duracao(equipe.tempoRespostaMin)}
+          <h2 className="text-xl font-bold tracking-tight">Atendimento nos últimos {dias} dias</h2>
+          <p className="text-sm text-ink-2">
+            Equipe: {equipe.recebidos} leads, {pct(equipe.atendidos, equipe.recebidos)} atendidos, 1º contato em {duracao(equipe.tempoRespostaMin)}
           </p>
         </div>
         {corretores.length === 0 ? (
@@ -123,20 +125,20 @@ export function AtendimentoEquipe({ membros }) {
             {corretores.map((c) => (
               <li key={c.id} className="py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <b className="truncate text-[14px] font-medium">{c.nome}</b>
-                  <span className={cn("shrink-0 text-[13px] tabular-nums", c.tempoRespostaMin != null && c.tempoRespostaMin > limiteMin ? "text-amber-300" : c.tempoRespostaMin != null ? "text-ok" : "text-ink-3")}>
+                  <b className="truncate text-[15px] font-semibold">{c.nome}</b>
+                  <span className={cn("shrink-0 text-[13px] tabular-nums", c.tempoRespostaMin != null && c.tempoRespostaMin > limiteMin ? "text-gold" : c.tempoRespostaMin != null ? "text-ok" : "text-ink-3")}>
                     1º contato {duracao(c.tempoRespostaMin)}
                   </span>
                 </div>
-                <p className="text-[13px] text-ink-3">
-                  {c.recebidos} leads · {pct(c.atendidos, c.recebidos)} atendidos · {c.visitas} {c.visitas === 1 ? "visita" : "visitas"} · {c.vendas} {c.vendas === 1 ? "venda" : "vendas"}
+                <p className="text-sm text-ink-2">
+                  {c.recebidos} leads, {pct(c.atendidos, c.recebidos)} atendidos, {c.visitas} {c.visitas === 1 ? "visita" : "visitas"}, {c.vendas} {c.vendas === 1 ? "venda" : "vendas"}
                 </p>
               </li>
             ))}
           </ul>
           <div className="hidden sm:block">
-            <table className="w-full text-left text-[13px]">
-              <thead className="text-xs uppercase tracking-wide text-ink-3">
+            <table className="w-full text-left text-[15px]">
+              <thead className="text-sm text-ink-3">
                 <tr>
                   <th className="pb-2 font-medium">Corretor</th>
                   <th className="pb-2 text-right font-medium">Leads</th>
@@ -152,7 +154,7 @@ export function AtendimentoEquipe({ membros }) {
                     <td className="py-2.5 pr-3">{c.nome}</td>
                     <td className="py-2.5 text-right tabular-nums">{c.recebidos}</td>
                     <td className="py-2.5 text-right tabular-nums">{pct(c.atendidos, c.recebidos)}</td>
-                    <td className={cn("py-2.5 text-right tabular-nums", c.tempoRespostaMin != null && c.tempoRespostaMin > limiteMin ? "text-amber-300" : c.tempoRespostaMin != null ? "text-ok" : "text-ink-3")}>
+                    <td className={cn("py-2.5 text-right tabular-nums", c.tempoRespostaMin != null && c.tempoRespostaMin > limiteMin ? "text-gold" : c.tempoRespostaMin != null ? "text-ok" : "text-ink-3")}>
                       {duracao(c.tempoRespostaMin)}
                     </td>
                     <td className="py-2.5 text-right tabular-nums">{c.visitas}</td>

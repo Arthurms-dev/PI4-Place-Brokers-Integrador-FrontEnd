@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Meter } from "@/components/admin/dashboard/charts";
 import { Selo, Vazio } from "@/components/admin/equipe/ui";
-import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades } from "@/services/viabilizador";
 import { brl } from "@/lib/format";
@@ -54,7 +53,7 @@ export default function OportunidadesPage() {
             {[["Visualizações", r.visualizacoes, (n) => Math.round(n)], ["Leads", r.leads, (n) => Math.round(n)], ["Visitas marcadas", r.visitas, (n) => Math.round(n)], ["VGV confirmado", r.vgv, (n) => brl(n)]].map(([rotulo, valor, formato], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
                 <p className="text-[13px] text-ink-3">{rotulo}</p>
-                <p className="mt-1 text-2xl font-semibold"><Contagem valor={valor} formato={formato} /></p>
+                <p className="mt-1 text-2xl font-semibold">{formato ? formato(valor) : valor}</p>
               </div>
             ))}
           </div>

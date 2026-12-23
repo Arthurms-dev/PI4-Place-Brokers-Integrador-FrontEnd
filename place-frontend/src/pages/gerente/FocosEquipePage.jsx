@@ -87,7 +87,7 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px]">{e.nome}</span>
                     {(e.bairro || e.cidade) && <small className="block truncate text-xs text-ink-3">{[e.bairro, e.cidade].filter(Boolean).join(", ")}</small>}
-                    {e.diretoria && <small className="block truncate text-xs text-amber-300">Leads da roleta só para: {e.diretoria}</small>}
+                    {e.diretoria && <small className="block truncate text-xs text-gold">Leads da roleta só para: {e.diretoria}</small>}
                   </span>
                 </label>
               ))}
@@ -130,7 +130,8 @@ export default function FocosEquipePage() {
   const nomes = useMemo(() => new Map((dados?.empreendimentos ?? []).map((e) => [e.id, e.nome])), [dados]);
   const corretores = useMemo(() => {
     const q = norm(busca.trim());
-    return (dados?.corretores ?? []).filter((c) => !q || norm(c.nome).includes(q));
+    // Quem está sem foco vem primeiro: não recebe lead nenhum.
+    return (dados?.corretores ?? []).filter((c) => !q || norm(c.nome).includes(q)).sort((a, b) => Number(a.focos.length > 0) - Number(b.focos.length > 0));
   }, [dados, busca]);
 
   if (!dados) return <div className="grid min-h-[50vh] place-items-center text-ink-2">{erro || "Carregando…"}</div>;
@@ -141,13 +142,13 @@ export default function FocosEquipePage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-xl font-semibold">Focos da equipe</h1>
-        <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
+        <h1>Focos da equipe</h1>
+        <p className="mt-1 max-w-2xl text-[15px] text-ink-2">
           Marque em quais empreendimentos cada corretor recebe leads. Lead de um empreendimento vai só para quem tem foco nele;
           se ninguém apto tem foco, o lead fica com o administrador para atribuir, ou com o diretor quando é só da diretoria dele.
         </p>
         {semFoco > 0 && (
-          <p role="status" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-300">
+          <p role="status" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-[13px] text-gold">
             <Icon name="bell" className="size-4" /> {semFoco} {semFoco === 1 ? "corretor sem foco: não recebe" : "corretores sem foco: não recebem"} leads da roleta.
           </p>
         )}
@@ -178,7 +179,7 @@ export default function FocosEquipePage() {
                   </button>
                 </div>
                 {c.focos.length === 0 ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-300">
+                  <p className="flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-[13px] text-gold">
                     <Icon name="bell" className="size-4 shrink-0" /> Sem foco: não recebe leads da roleta.
                   </p>
                 ) : (

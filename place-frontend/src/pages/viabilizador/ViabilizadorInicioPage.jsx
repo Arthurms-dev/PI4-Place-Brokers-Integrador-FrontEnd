@@ -3,7 +3,6 @@ import { Link, useOutletContext } from "react-router-dom";
 import { Meter } from "@/components/admin/dashboard/charts";
 import { Vazio } from "@/components/admin/equipe/ui";
 import { Pendencias } from "@/components/viabilizador/Pendencias";
-import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades, plural } from "@/services/viabilizador";
 import { brl } from "@/lib/format";
@@ -69,7 +68,7 @@ export default function ViabilizadorInicioPage() {
             ].map(([rotulo, valor, formato, destaque], i) => (
               <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
                 <p className="text-[13px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}><Contagem valor={valor} formato={formato} /></p>
+                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{formato ? formato(valor) : valor}</p>
               </div>
             ))}
           </div>
