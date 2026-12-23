@@ -64,9 +64,9 @@ export function NumerosDaPlace({ className = "" }) {
   return (
     <dl className={`grid grid-cols-2 gap-x-8 gap-y-6 ${className}`} aria-label="A Place Brokers em números">
       {NUMEROS_DA_PLACE.map((n) => (
-        <div key={n.id} className="flex flex-col-reverse justify-end">
+        <div key={n.id} className="relative flex flex-col-reverse justify-end">
           <dt className="text-[15px] leading-snug text-[#516783]">
-            {n.link ? <a href={n.link} target="_blank" rel="noreferrer" className="underline decoration-[#c3cfdc] underline-offset-4 hover:decoration-current">{n.rotulo}</a> : n.rotulo}
+            {n.link ? <a href={n.link} target="_blank" rel="noreferrer" className="underline decoration-[#c3cfdc] underline-offset-4 after:absolute after:inset-0 hover:decoration-current">{n.rotulo}</a> : n.rotulo}
           </dt>
           <dd className="text-[26px] font-bold leading-tight tracking-tight tabular-nums text-[#0b203b]">{n.valor}</dd>
         </div>
@@ -147,7 +147,7 @@ export function VideosDoTime() {
 /** Home: "Quem é a Place" com fotos, números e prêmios reais. */
 export default function ProvaSocial() {
   return (
-    <section id="a-place" aria-labelledby="titulo-a-place" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-20 pt-20 sm:px-6 sm:pt-28">
+    <section id="a-place" aria-labelledby="titulo-a-place" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6 sm:pt-24">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-3">
         <div className="max-w-xl">
           <h2 id="titulo-a-place" className="text-2xl font-bold tracking-tight text-[#0b203b] sm:text-[32px]">Gente de verdade do seu lado</h2>

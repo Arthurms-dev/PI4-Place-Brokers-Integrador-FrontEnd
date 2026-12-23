@@ -24,7 +24,7 @@ export function Topbar({ user, menuOpen, onMenuToggle, home = "/admin", items = 
   return (
     <header className="pb-topbar sticky top-0 z-10 flex h-[76px] items-center gap-4 border-b border-line-soft bg-page/95 px-4 backdrop-blur-xl sm:gap-6 sm:px-6 lg:px-8">
       {comAtalhos ? (
-        <Link to={home} aria-label="Place Brokers - início" className="shrink-0 lg:hidden"><img src={pino} alt="" className="h-10 w-auto" /></Link>
+        <Link to={home} aria-label="Place Brokers - início" className="grid size-11 shrink-0 place-items-center lg:hidden"><img src={pino} alt="" className="h-10 w-auto" /></Link>
       ) : <button
         type="button"
         onClick={onMenuToggle}

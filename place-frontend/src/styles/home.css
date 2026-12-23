@@ -28,9 +28,6 @@
   border-color: #e1e7f0;
   box-shadow: 0 8px 24px -14px rgba(9, 30, 62, 0.18);
 }
-.pb-home-clara #cidades button .relative,
-.pb-home-clara #cidades button p,
-.pb-home-clara #cidades button span { color: #fff; }
 .pb-home-clara .pb-property-card .bg-page\/80 { background-color: rgba(8, 21, 43, 0.82); color: #f3c47a; }
 .pb-home-clara section[aria-label="Fale com um especialista"] .rounded-3xl {
   border-color: #dfcaab;
@@ -85,7 +82,7 @@
 }
 .pb-site .pb-home-clara :is(h2, h3) { letter-spacing: -.035em; }
 .pb-site .pb-home-clara #lista,
-.pb-site .pb-home-clara #cidades { scroll-margin-top: 105px; }
+.pb-site .pb-home-clara #cidades { scroll-margin-top: 72px; }
 
 @media (prefers-reduced-motion: reduce) {
   .pb-site .pb-home-clara :is(.pb-home-imovel, .pb-property-card) {
@@ -101,8 +98,27 @@
 }
 .pb-site .pb-c-hero::after {display:none}
 .pb-c-overline { display:flex; align-items:center; gap:.7rem; color:#aa772f; font-size:12px; font-weight:800; letter-spacing:.12em; }
-.pb-c-hero .pb-c-photo img { animation: pb-c-photo-in .65s ease both; }
-@keyframes pb-c-photo-in { from { opacity:.35; transform:scale(1.04); } to { opacity:1; transform:scale(1); } }
+/* A foto nova aparece por cima da antiga e se aproxima devagar enquanto está na tela. */
+.pb-c-hero .pb-c-photo-image { animation: pb-c-foto-entra .9s ease both, pb-c-foto-chega 8s linear both; }
+@keyframes pb-c-foto-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pb-c-foto-chega { from { transform: none; } to { transform: scale(1.05); } }
+.pb-c-hero .pb-c-photo { height: 300px; margin-inline: -1rem; }
+.pb-c-hero .pb-c-placa { margin-inline: -1rem; padding: 1rem 1rem .75rem; }
+.pb-c-relogio { position: absolute; inset: auto 0 0; height: 4px; background: #e9ad5a; transform-origin: 0 50%; animation: pb-c-relogio 7s linear both; }
+.pb-c-relogio-parado { animation: none; }
+.pb-c-hero-visual:is(:hover, :focus-within) .pb-c-relogio { animation-play-state: paused; }
+@keyframes pb-c-relogio { from { transform: scaleX(0); } to { transform: none; } }
+@media (min-width: 640px) {
+  .pb-c-hero .pb-c-photo { height: 420px; margin-inline: 0; }
+  .pb-c-hero .pb-c-placa { margin-inline: 0; padding: 1.25rem 1.5rem 1rem; }
+}
+/* No PC a foto vai até a borda da tela e encosta no cabeçalho. */
+@media (min-width: 1024px) {
+  .pb-c-hero .pb-c-hero-visual { margin-right: calc(min(0px, (80rem - 100vw) / 2) - 1.5rem); }
+  /* Notebook: a foto encolhe para a busca aparecer já na primeira tela. */
+  .pb-c-hero .pb-c-photo { height: clamp(420px, 100svh - 240px, 600px); }
+  .pb-c-hero .pb-c-placa { position: absolute; left: 0; bottom: 0; width: min(29rem, 78%); }
+}
 .pb-site .pb-c-hero form select,.pb-site .pb-c-hero form input { color-scheme:light; }
 .pb-site .pb-home-clara {
   --color-page:#eef3f8;
@@ -129,12 +145,15 @@
 .pb-site .pb-home-clara .pb-home-imovel :is(img) {filter:none;}
 .pb-site .pb-home-clara .pb-c-filter { background:#fff !important; background-image:none !important; }
 .pb-site .pb-home-clara .pb-c-catalog { padding-bottom:1rem; }
-.pb-site .pb-home-clara :is(#titulo-lista,#titulo-cidades) {color:#0b203b}
-.pb-site .pb-home-clara #cidades {padding-top:3.5rem}
+.pb-site .pb-home-clara #titulo-lista {color:#0b203b}
 .pb-site .pb-home-clara .pb-trust-strip { background:#eff4f8; }
 .pb-site .pb-home-clara section[aria-label="Fale com um especialista"] { padding-bottom:3rem; }
 .pb-site .pb-home-clara .pb-property-card .text-gold {color:#b88036}
-@media(min-width:1024px) { .pb-site .pb-c-hero-copy { padding-bottom:5.5rem; } }
+@media(min-width:1024px) { .pb-site .pb-c-hero-copy { padding-bottom:1.5rem; } }
+@media(min-width:1024px) and (max-height:800px) {
+  .pb-c-hero .pb-c-hero-copy > p:not(.pb-c-numeros) { display:none; }
+  .pb-c-hero .pb-c-search { margin-top:1.25rem; }
+}
 @media (max-width: 639px) {
   .pb-site .pb-c-hero > .mx-auto {
     padding-top: 1.25rem;
@@ -169,17 +188,13 @@
     display: none;
   }
 
-  .pb-site .pb-c-hero .pb-c-photo {
-    height: 280px;
-  }
-
   .pb-site .pb-c-hero .pb-c-search {
     transform: none;
     margin-top: 1rem;
   }
 }
 
-@media(prefers-reduced-motion:reduce){ .pb-site .pb-c-hero .pb-c-photo img {animation:none!important;} }
+@media(prefers-reduced-motion:reduce){ .pb-c-hero .pb-c-photo-image, .pb-c-relogio {animation:none!important;} .pb-c-pausa {display:none!important;} }
 
 /* Place Brokers — Home D (out/2026): perfis, captação e prazo. Classes pb-c-numeros / pb-d-* só existem na home. */
 .pb-d-pilulas {
@@ -264,3 +279,62 @@
 }
 /* Textos de 11 px do formulário compartilhado ("Você pode pedir para apagar...", erros): 12 px na home. */
 .pb-home-clara #acesso-exclusivo form .text-\[11px\] { font-size: 12px; }
+
+/* "Quanto cabe no seu bolso?": a foto que não cabe no valor perde a cor. */
+.pb-cabe-pilha { --col: 2; --linha: min(var(--n), var(--col)); display: flex; flex-wrap: wrap-reverse; place-content: flex-start center; gap: 3px; min-height: 96px; width: calc(var(--linha) * 100% / var(--col)); margin-inline: auto; }
+.pb-cabe-pilha > * { width: calc((100% - (var(--linha) - 1) * 3px) / var(--linha) - .1px); }
+@media (min-width: 640px) { .pb-cabe-pilha { --col: 3; } }
+.pb-cabe-foto { transition: opacity .28s ease, filter .28s ease, transform .28s ease; }
+.pb-cabe-foto-fora { opacity: .28; filter: grayscale(1); transform: scale(.9); }
+.pb-cabe-nome { display: none; }
+.pb-cabe-pilha:last-child:not(:first-child) .pb-cabe-nome { left: auto; right: 0; translate: none; }
+/* No toque as fotos são pequenas demais para acertar com o dedo: quem abre os imóveis é o botão. */
+@media (hover: none) { .pb-cabe-pilha { pointer-events: none; } }
+@media (hover: hover) {
+  .pb-cabe-foto:hover { z-index: 5; opacity: 1; filter: none; transform: scale(1.18); transition-delay: 0s !important; }
+  .pb-cabe-foto:hover .pb-cabe-nome { display: block; }
+}
+/* A régua vai do meio da primeira coluna ao meio da última, então o pino para embaixo das fotos daquele valor. */
+.pb-cabe-regua {
+  --pino: 34px;
+  display: block; height: 48px; margin-inline: calc(var(--meia) - var(--pino) / 2); width: calc(100% - 2 * var(--meia) + var(--pino));
+  appearance: none; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+.pb-cabe-regua::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #0b203b var(--cheio), #d3dce7 var(--cheio)); }
+.pb-cabe-regua::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, #0b203b var(--cheio), #d3dce7 var(--cheio)); }
+.pb-cabe-regua::-webkit-slider-thumb { appearance: none; width: var(--pino); height: var(--pino); margin-top: -14px; border: 5px solid #0b203b; border-radius: 50%; background: #e9ad5a; transition: transform .15s ease; }
+.pb-cabe-regua::-moz-range-thumb { box-sizing: border-box; width: var(--pino); height: var(--pino); border: 5px solid #0b203b; border-radius: 50%; background: #e9ad5a; }
+.pb-cabe-regua:active::-webkit-slider-thumb { transform: scale(1.15); }
+.pb-cabe-regua:focus-visible { outline: 2px solid #ad7832; outline-offset: 2px; border-radius: 8px; }
+
+/* Mapa: o litoral à noite. */
+.pb-mapa-terra { transform-origin: 0 0; transition: transform .8s cubic-bezier(.4, 0, .2, 1); }
+.pb-mapa-terra path { stroke: #0b203b; stroke-width: 1; vector-effect: non-scaling-stroke; transition: fill .2s ease; }
+.pb-mapa-halo { transition: r .25s ease; }
+.pb-mapa-luz { opacity: 0; }
+.pb-mapa-aceso .pb-mapa-luz { animation: pb-acende .5s ease-out both; }
+@keyframes pb-acende { from { opacity: 0; } to { opacity: 1; } }
+/* As ruas entram quando o desenho termina de se aproximar. */
+.leaflet-container.pb-mapa-ruas { background: #0b203b; font-family: inherit; animation: pb-acende .5s .65s ease-out both; }
+.pb-mapa-ruas .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.72) sepia(1) hue-rotate(176deg) saturate(3) brightness(.7); }
+.leaflet-container.pb-mapa-ruas .leaflet-control-attribution { background: rgb(11 32 59 / .8); color: #b9c8dc; font-size: 12px; }
+.leaflet-container.pb-mapa-ruas .leaflet-control-attribution a { color: #fff !important; }
+.pb-mapa-ruas .leaflet-left { left: max(.25rem, calc((100vw - 80rem) / 2 + .9rem)); }
+.leaflet-container.pb-mapa-ruas .leaflet-control-zoom { border: 0; border-radius: 10px; overflow: hidden; }
+.leaflet-container.pb-mapa-ruas .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; border-color: #2b4f7a; background: #143256; color: #fff; }
+.leaflet-container.pb-mapa-ruas .leaflet-control-zoom a:hover { background: #1f4c7e; }
+.pb-mapa-painel { animation: pb-acende .35s .3s ease-out both; }
+.pb-ponto { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.pb-ponto::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #0b203b; background: #e9ad5a; transition: transform .2s ease; }
+.pb-ponto:hover::before { transform: scale(1.3); }
+.pb-ponto-ativo::before { background: #fff; border: 5px solid #e9ad5a; transform: scale(1.5); }
+.pb-ponto b { position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 6px; background: #fff; color: #0b203b; font: 700 14px/1.2 Manrope, sans-serif; white-space: nowrap; }
+
+/* A foto do card cresce até a página do imóvel. */
+::view-transition-group(pb-foco) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); z-index: 1; }
+::view-transition-old(pb-foco), ::view-transition-new(pb-foco) { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) {
+  .pb-mapa-terra, .pb-mapa-halo, .pb-cabe-foto { transition: none; }
+  .pb-mapa-luz, .pb-mapa-aceso .pb-mapa-luz { opacity: 1; animation: none; }
+  .pb-mapa-ruas, .pb-mapa-painel { animation: none; }
+}

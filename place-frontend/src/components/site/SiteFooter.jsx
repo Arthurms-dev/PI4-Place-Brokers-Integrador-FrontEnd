@@ -25,7 +25,7 @@ function InstagramIcon({ className }) {
 }
 
 const titulo = "mb-3 text-[15px] font-semibold text-gold";
-const item = "block py-[13px] text-sm text-ink-2 transition-colors hover:text-ink sm:py-1.5";
+const item = "block py-[13px] text-sm text-ink-2 transition-colors hover:text-ink lg:py-1.5";
 
 /** Grupo de links: no celular abre e fecha com um toque; do tablet para cima fica sempre aberto. */
 function Grupo({ rotulo, children }) {

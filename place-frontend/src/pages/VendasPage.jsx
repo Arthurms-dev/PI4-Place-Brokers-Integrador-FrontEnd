@@ -9,6 +9,7 @@ import { listarClientes } from "@/services/meusLeads";
 import { criarVenda, decidirVenda, listarVendas } from "@/services/vendas";
 import { VendaDaBase } from "@/components/vendas/VendaDaBase";
 import { brl } from "@/lib/format";
+import { comTransicao } from "@/lib/transicao";
 
 // "2026-11-24" (só a data) vira meio-dia local, senão o fuso de Recife mostraria o dia anterior.
 const dataCurta = (valor) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(valor) ? `${valor}T12:00:00` : valor)
@@ -122,7 +123,7 @@ function Venda({ v, decide, mostrarCorretor, onDecidir }) {
   }
 
   return (
-    <li className="space-y-3 py-4">
+    <li data-venda={v.id} data-status={v.status} className="space-y-3 py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="truncate text-base font-semibold">
@@ -136,7 +137,7 @@ function Venda({ v, decide, mostrarCorretor, onDecidir }) {
           </p>
           {v.da_base && <p className="text-sm text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? `, antes com ${v.corretor_anterior.nome}` : ""}</p>}
         </div>
-        <p className="shrink-0 text-lg font-bold tabular-nums">{brl(v.valor)}</p>
+        <p data-valor className="shrink-0 text-lg font-bold tabular-nums">{brl(v.valor)}</p>
       </div>
 
       {decide && v.status === "pendente" && (
@@ -181,6 +182,7 @@ export default function VendasPage() {
   const [busca, setBusca] = useState("");
   const [lancando, setLancando] = useState(ehCorretor && Boolean(clienteInicial));
   const [daBase, setDaBase] = useState(false);
+  const [somadas, setSomadas] = useState(0);
   const filtroDefinido = useRef(false);
 
   useEffect(() => {
@@ -210,7 +212,18 @@ export default function VendasPage() {
     setErro("");
     try {
       const atualizada = await decidirVenda(id, status);
-      setVendas((l) => l.map((v) => (v.id === id ? atualizada : v)));
+      const linha = document.querySelector(`[data-venda="${id}"]`);
+      const confirmou = atualizada.status === "confirmada";
+      // Venda confirmada: o valor sai da linha e entra no VGV.
+      await comTransicao(() => {
+        setVendas((l) => l.map((v) => (v.id === id ? atualizada : v)));
+        if (confirmou) setSomadas((n) => n + 1);
+      }, {
+        nome: "pb-item",
+        de: confirmou ? linha?.querySelector("[data-valor]") : null,
+        pronto: () => !document.querySelector(`[data-venda="${id}"][data-status="pendente"]`),
+        para: () => (confirmou ? document.querySelector("[data-vgv]") : null),
+      });
     } catch (e) {
       setErro(e.message);
       throw e;
@@ -255,7 +268,7 @@ export default function VendasPage() {
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
       {/* Aqui ficam os valores; a quantidade de cada status está nas abas. */}
-      <Resumo itens={[["VGV confirmado", brl(soma(confirmadas))], ...(pendentes.length ? [["Aguardando confirmação", brl(soma(pendentes))]] : [])]} />
+      <Resumo itens={[["VGV confirmado", <span key={somadas} data-vgv className={`inline-block ${somadas ? "pb-chegou" : ""}`}>{brl(soma(confirmadas))}</span>], ...(pendentes.length ? [["Aguardando confirmação", brl(soma(pendentes))]] : [])]} />
 
       <Abas rotulo="Status" itens={filtros} ativo={filtro} onEscolher={setFiltro} />
 

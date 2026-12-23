@@ -15,6 +15,7 @@ import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
+import { comTransicao } from "@/lib/transicao";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 
 const ATIVOS = ["novo", "em_atendimento"];
@@ -229,9 +230,18 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
 
   // Lead aceito volta com o contato; lead que venceu e foi para outro corretor sai da lista.
   const aceitou = useCallback((lead) => {
-    setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l)));
-    setAba("abertos");
-    setParams({ lead: lead.id }, { replace: true });
+    const aviso = () => document.querySelector(`[data-aceite="${lead.id}"]`);
+    // O aviso do lead desce para o lugar dele na lista (no celular, abre direto a ficha).
+    comTransicao(() => {
+      setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l)));
+      setAba("abertos");
+      setParams({ lead: lead.id }, { replace: true });
+    }, {
+      nome: "pb-item",
+      de: aviso(),
+      pronto: () => !aviso(),
+      para: () => [...document.querySelectorAll(`[data-lead="${lead.id}"]`)].find((el) => el.offsetParent) ?? null,
+    });
   }, [setParams]);
   const perdeu = useCallback((lead, mensagem) => {
     setLeads((lista) => lista.filter((l) => l.id !== lead.id));
@@ -284,7 +294,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
       {carregando && <p className="py-8 text-center text-[15px] text-ink-2">Carregando...</p>}
 
       {!carregando && paraAceitar.map((l) => (
-        <section key={l.id} aria-label="Novo lead da roleta" className="rounded-3xl border border-gold/60 bg-gold/10 p-5 sm:px-7">
+        <section key={l.id} data-aceite={l.id} aria-label="Novo lead da roleta" className="rounded-3xl border border-gold/60 bg-gold/10 p-5 sm:px-7">
           <h2 className="text-xl font-bold tracking-tight">Novo lead da roleta: {interesseDoLead(l)}</h2>
           {l.atendidoAntes && <p className="mt-1 text-[15px] text-gold">Este cliente já foi atendido antes.</p>}
           <div className="mt-3"><AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} /></div>

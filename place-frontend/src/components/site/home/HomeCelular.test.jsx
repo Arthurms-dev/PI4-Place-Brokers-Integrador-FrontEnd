@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import Cidades, { agruparCidades, separarCidades } from "./Cidades";
+import { agruparCidades, empilhar, temPontoExato } from "@/lib/mapaPlace";
+import { separarPorFaixa } from "@/lib/quantoCabe";
 import AcessoExclusivo from "./AcessoExclusivo";
-import SegmentosVitrine from "./SegmentosVitrine";
+import MapaPlace from "./MapaPlace";
+import QuantoCabe from "./QuantoCabe";
 import SiteFooter from "../SiteFooter";
 
 const itensDe = (contagem) =>
@@ -26,33 +28,32 @@ describe("Cidades da home", () => {
     expect(nomes.slice(0, 7)).toEqual(["Recife", "Paulista", "Jaboatão dos Guararapes", "São Lourenço da Mata", "Caruaru", "Abreu e Lima", "Camaragibe"]);
   });
 
-  it("mostra as 6 maiores e junta o resto em Outras cidades", () => {
-    const { destaque, outras } = separarCidades(agruparCidades(itensDe(CATALOGO)));
-    expect(destaque).toHaveLength(6);
-    expect(outras.map((g) => g.cidade)).toEqual(["Camaragibe", "Gravatá", "Igarassu", "Ipojuca", "Olinda", "Tamandaré"]);
+  it("só marca no mapa quem tem o ponto exato", () => {
+    expect(temPontoExato({ lat: -8.1, lng: -34.9 })).toBe(true);
+    expect(temPontoExato({ lat: -8.1, lng: -34.9, localAproximado: true })).toBe(false);
+    expect(temPontoExato({ lat: null, lng: null })).toBe(false);
   });
 
-  it("não cria Outras cidades para sobrar uma cidade só", () => {
-    const grupos = agruparCidades(itensDe({ A: 3, B: 2, C: 1, D: 1, E: 1, F: 1, G: 1 }));
-    expect(separarCidades(grupos).outras).toEqual([]);
+  it("os nomes das cidades não ficam um em cima do outro nem saem do quadro", () => {
+    const y = empilhar([10, 12, 14, 490], 46, 500);
+    y.slice(1).forEach((v, k) => expect(v - y[k]).toBeGreaterThanOrEqual(46));
+    expect(y[0]).toBeGreaterThanOrEqual(23);
+    expect(y.at(-1)).toBeLessThanOrEqual(477);
   });
 
-  it("abre a lista das outras cidades e filtra pela escolhida", () => {
-    const onEscolher = vi.fn();
-    render(<Cidades itens={itensDe(CATALOGO)} ativa="" onEscolher={onEscolher} />);
-    const botao = screen.getByRole("button", { name: /Outras cidades/ });
-    expect(botao).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("button", { name: /Olinda/, hidden: true })).not.toBeVisible();
-
-    fireEvent.click(botao);
-    expect(botao).toHaveAttribute("aria-expanded", "true");
+  it("abre a cidade, avisa quem não tem ponto exato, leva para a lista e volta", () => {
+    const onVerNaLista = vi.fn();
+    const itens = itensDe(CATALOGO).map((i) => ({ ...i, title: `Imóvel ${i.id}`, localAproximado: true, lat: -8, lng: -35 }));
+    render(<MemoryRouter><MapaPlace itens={itens} onVerNaLista={onVerNaLista} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: /Olinda/ }));
-    expect(onEscolher).toHaveBeenCalledWith("Olinda");
-  });
-
-  it("deixa a lista aberta quando a cidade filtrada está entre as outras", () => {
-    render(<Cidades itens={itensDe(CATALOGO)} ativa="Olinda" onEscolher={() => {}} />);
-    expect(screen.getByRole("button", { name: /Olinda/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "Olinda" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Todo o litoral/ })).toHaveFocus();
+    expect(screen.getByRole("link", { name: /Imóvel Olinda-0.*Endereço com o corretor/ })).toHaveAttribute("href", "/imoveis/Olinda-0");
+    fireEvent.click(screen.getByRole("button", { name: "Ver na lista" }));
+    expect(onVerNaLista).toHaveBeenCalledWith("Olinda");
+    fireEvent.click(screen.getByRole("button", { name: /Todo o litoral/ }));
+    expect(screen.queryByRole("heading", { name: "Olinda" })).toBeNull();
+    expect(screen.getByRole("button", { name: /Olinda/ })).toHaveFocus();
   });
 });
 
@@ -70,20 +71,36 @@ describe("Área do comprador", () => {
   });
 });
 
-describe("Tabela de perfis", () => {
-  it("mostra o preço de entrada de cada perfil e avisa qual foi escolhido", () => {
-    const onEscolher = vi.fn();
-    const itens = [
-      { id: "1", segmento: "mcmv", parcelaMin: 499, precoMin: 248000 },
-      { id: "2", segmento: "mcmv", parcelaMin: 699, precoMin: 260000 },
-      { id: "3", segmento: "litoral", precoMin: 420000 },
-    ];
-    render(<SegmentosVitrine itens={itens} ativo="" onEscolher={onEscolher} />);
-    const mcmv = screen.getByRole("button", { name: /Minha Casa Minha Vida/ });
-    expect(mcmv).toHaveTextContent("499");
-    expect(mcmv).toHaveTextContent("2 imóveis");
-    fireEvent.click(mcmv);
-    expect(onEscolher).toHaveBeenCalledWith("mcmv");
+describe("Quanto cabe no seu bolso", () => {
+  const itens = [
+    { id: "1", title: "Um", segmento: "mcmv", parcelaMin: 499, precoMin: 248000 },
+    { id: "2", title: "Dois", segmento: "mcmv", parcelaMin: 599, precoMin: 260000 },
+    { id: "3", title: "Três", segmento: "mcmv", parcelaMin: 699, precoMin: 260000 },
+    { id: "4", title: "Quatro", segmento: "mcmv", parcelaMin: 699, precoMin: 260000 },
+    { id: "5", title: "Cinco", segmento: "litoral", precoMin: 420000 },
+  ];
+
+  it("cada imóvel entra em uma faixa só", () => {
+    const ids = separarPorFaixa(itens, "mcmv").flatMap((f) => f.itens.map((i) => i.id));
+    expect(ids).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("arrastar a régua muda quantos cabem, e o botão leva o valor escolhido", () => {
+    const onVer = vi.fn();
+    render(<MemoryRouter><QuantoCabe itens={itens} onVer={onVer} /></MemoryRouter>);
+    const regua = screen.getByRole("slider", { name: "Parcela que cabe no mês" });
+    fireEvent.change(regua, { target: { value: "0" } });
+    expect(regua).toHaveAttribute("aria-valuetext", "até R$ 499 por mês, 1 imóvel");
+    fireEvent.change(regua, { target: { value: regua.max } });
+    fireEvent.click(screen.getByRole("button", { name: "Ver os 4 imóveis" }));
+    expect(onVer).toHaveBeenCalledWith(expect.objectContaining({ segmento: "mcmv" }));
+  });
+
+  it("perfil com poucos imóveis mostra cada um com nome, sem régua", () => {
+    render(<MemoryRouter><QuantoCabe itens={itens} onVer={() => {}} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: "Litoral" }));
+    expect(screen.queryByRole("slider")).toBeNull();
+    expect(screen.getByRole("link", { name: /Cinco/ })).toHaveAttribute("href", "/imoveis/5");
   });
 });
 

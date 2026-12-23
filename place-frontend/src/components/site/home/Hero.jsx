@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import LogoHero from "./LogoHero";
 import pinoPlace from "@/assets/logo-pino.svg";
 import { ETAPAS_HOME, PRAZOS_HOME, numerosDoCatalogo, opcoesDeFaixa } from "@/lib/catalogoHome";
+import { abrirImovel } from "@/lib/transicao";
 
 const campo =
   "h-12 w-full min-w-0 rounded-xl border border-[#d5dce6] bg-[#fff] px-3.5 text-sm text-[#102843] outline-none transition-[border-color,box-shadow] focus:border-[#c99041] focus:shadow-[0_0_0_3px_rgba(233,173,90,.15)]";
@@ -12,10 +13,24 @@ const rotulo = "mb-1 block text-sm font-semibold text-[#51657d]";
 export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar }) {
   const [comErro, setComErro] = useState([]);
   const [indice, setIndice] = useState(0);
+  const [saindo, setSaindo] = useState(null);
+  const [parado, setParado] = useState(false);
+  const navigate = useNavigate();
 
   const fotos = itens.filter((item) => item.image && !comErro.includes(item.id)).slice(0, 5);
   const indiceAtual = indice % Math.max(fotos.length, 1);
   const destaque = fotos[indiceAtual];
+  const proxima = fotos[(indiceAtual + 1) % Math.max(fotos.length, 1)];
+  // A próxima foto já chega baixada: a troca não pisca.
+  useEffect(() => {
+    if (proxima?.image) new Image().src = proxima.image;
+  }, [proxima?.image]);
+  // A foto que sai fica por baixo enquanto a nova aparece.
+  const trocar = (posicao) => {
+    if (posicao === indiceAtual) return;
+    setSaindo(destaque);
+    setIndice(posicao);
+  };
   const numeros = useMemo(() => numerosDoCatalogo(itens), [itens]);
   // No celular, Situação/Prazo/Valor/Quartos ficam atrás de "Mais filtros" (no desktop, sempre à vista).
   const [avancados, setAvancados] = useState(false);
@@ -28,15 +43,15 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
 
   return (
     <section className="pb-c-hero relative isolate overflow-hidden" aria-labelledby="pb-home-hero-title">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:pb-14 lg:pt-6">
-        <div className="grid items-center gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-12">
+      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:pb-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-12">
           <div className="pb-c-hero-copy relative z-10 py-4 lg:py-6">
             {/* No celular o logo fica menor (o header já mostra o logo ao rolar) para a busca e o destaque caberem na primeira tela. */}
             <LogoHero className="max-w-[168px] sm:max-w-[400px] lg:max-w-[440px]" />
 
             <h1
               id="pb-home-hero-title"
-              className="mt-7 max-w-[540px] font-sans text-[clamp(2.1rem,3.3vw,3.2rem)] font-extrabold leading-[1.1] tracking-[-.03em] text-[#0b203b]"
+              className="mt-7 max-w-[540px] font-sans text-[clamp(2.5rem,3.3vw,3.2rem)] font-extrabold leading-[1.1] tracking-[-.03em] text-[#0b203b]"
             >
               Seu próximo lugar é com a Place.
             </h1>
@@ -46,25 +61,28 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
             </p>
 
             {numeros.empreendimentos > 1 && (
-              <p className="pb-c-numeros mt-4 text-[15px] font-semibold text-[#0b203b]">
+              <p className="pb-c-numeros mt-4 text-balance text-[15px] font-semibold text-[#0b203b]">
                 {numeros.empreendimentos} empreendimentos{numeros.construtoras > 1 ? ` de ${numeros.construtoras} construtoras` : ""}{numeros.menorParcela != null ? `, com parcelas a partir de R$\u00a0${numeros.menorParcela}` : ""}.
               </p>
             )}
           </div>
 
-          <div className="pb-c-hero-visual relative min-w-0">
-            <div className="pb-c-photo relative h-[320px] overflow-hidden rounded-3xl bg-[#0b203b] sm:h-[420px] lg:h-[400px]">
+          <div className="pb-c-hero-visual group/hero relative min-w-0">
+            <div className="pb-c-photo relative overflow-hidden bg-[#0b203b]">
               {destaque ? (
-                <img
-                  key={destaque.id}
-                  src={destaque.image}
-                  alt={`Imagem do empreendimento ${destaque.title}`}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  onError={() => setComErro((atual) => (atual.includes(destaque.id) ? atual : [...atual, destaque.id]))}
-                  className="pb-c-photo-image absolute inset-0 h-full w-full object-cover"
-                />
+                <>
+                  {saindo && saindo.id !== destaque.id && <img src={saindo.image} alt="" className="absolute inset-0 size-full object-cover" />}
+                  <img
+                    key={destaque.id}
+                    src={destaque.image}
+                    alt={`Imagem do empreendimento ${destaque.title}`}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    onError={() => setComErro((atual) => (atual.includes(destaque.id) ? atual : [...atual, destaque.id]))}
+                    className="pb-c-photo-image absolute inset-0 size-full object-cover"
+                  />
+                </>
               ) : (
                 // Enquanto os destaques carregam (a API do plano gratuito pode demorar para acordar): fundo da marca Place.
                 <div className="pb-hero-fundo absolute inset-0 z-[1]" role="img" aria-label="Place Brokers: carregando os destaques">
@@ -79,38 +97,47 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
                   </div>
                 </div>
               )}
-
             </div>
 
-            {/* A legenda fica embaixo da foto, como em anúncio impresso: a foto aparece inteira e o texto é sempre legível. */}
+            {/* Placa do imóvel, como na fachada da obra: nome, bairro e preço sempre legíveis, fora da foto. */}
             {destaque && (
-              <Link to={`/imoveis/${destaque.id}`} className="group mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 rounded-xl text-[#0b203b]">
-                <span className="min-w-0">
-                  <b className="block text-xl font-bold tracking-tight underline decoration-transparent underline-offset-4 group-hover:decoration-[#c99041]">{destaque.title}</b>
-                  <span className="block text-[15px] text-[#516783]">{[destaque.bairro, destaque.city].filter(Boolean).join(", ")}</span>
-                </span>
-                {destaqueTemValor && (
-                  <span className="text-[15px] text-[#516783] sm:text-right">
-                    {destaque.precoRotulo} <b className="text-xl font-bold tracking-tight text-[#0b203b] sm:block">{destaque.precoValor}</b>
+              <div className="pb-c-placa bg-[#0b203b] text-white">
+                <Link to={`/imoveis/${destaque.id}`} onClick={(e) => { const foto = e.currentTarget.closest(".pb-c-hero-visual").querySelector(".pb-c-photo-image"); abrirImovel(e, navigate, foto); }} className="group flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+                  <span className="min-w-0">
+                    <b className="block text-xl font-bold tracking-tight underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-[#e9ad5a] sm:text-2xl">{destaque.title}</b>
+                    <span className="block text-[15px] text-[#b9c8dc]">{[destaque.bairro, destaque.city].filter(Boolean).join(", ")}</span>
                   </span>
+                  {destaqueTemValor && (
+                    <span className="text-[15px] text-[#b9c8dc]">
+                      {destaque.precoRotulo} <b className="text-xl font-bold tracking-tight text-white sm:block sm:text-2xl">{destaque.precoValor}</b>
+                    </span>
+                  )}
+                </Link>
+                {fotos.length > 1 && (
+                  <div className="mt-4 flex items-center gap-2">
+                    {fotos.map((foto, posicao) => {
+                      const atual = posicao === indiceAtual;
+                      return (
+                        <button
+                          key={foto.id}
+                          type="button"
+                          aria-label={`Mostrar ${foto.title}`}
+                          aria-current={atual ? "true" : undefined}
+                          onClick={() => { setParado(true); trocar(posicao); }}
+                          className={`relative h-12 min-w-0 flex-1 overflow-hidden rounded-lg transition-opacity ${atual ? "" : "opacity-55 hover:opacity-100"}`}
+                        >
+                          <img src={foto.miniatura || foto.image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                          {/* A barra é o relógio: quando ela enche, entra o próximo imóvel. */}
+                          {atual && <span onAnimationEnd={() => trocar((indiceAtual + 1) % fotos.length)} className={`pb-c-relogio ${parado ? "pb-c-relogio-parado" : ""}`} />}
+                        </button>
+                      );
+                    })}
+                    <button type="button" onClick={() => setParado((v) => !v)} aria-label={parado ? "Voltar a passar os imóveis" : "Parar de passar os imóveis"}
+                      className="pb-c-pausa grid size-11 shrink-0 place-items-center rounded-lg text-[#b9c8dc] transition-colors hover:text-white">
+                      <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">{parado ? <path d="M4 2.5v11l9-5.500z" /> : <path d="M4 2.500h3v11H4zM9 2.500h3v11H9z" />}</svg>
+                    </button>
+                  </div>
                 )}
-              </Link>
-            )}
-
-            {fotos.length > 1 && (
-              <div className="mt-3 flex gap-2">
-                {fotos.map((foto, posicao) => (
-                  <button
-                    key={foto.id}
-                    type="button"
-                    aria-label={`Mostrar ${foto.title}`}
-                    aria-current={posicao === indiceAtual ? "true" : undefined}
-                    onClick={() => setIndice(posicao)}
-                    className={`h-14 min-w-0 flex-1 overflow-hidden rounded-xl transition-opacity sm:h-16 ${posicao === indiceAtual ? "outline-2 outline-offset-2 outline-[#0b203b]" : "opacity-60 hover:opacity-100"}`}
-                  >
-                    <img src={foto.miniatura || foto.image} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-                  </button>
-                ))}
               </div>
             )}
           </div>
@@ -122,7 +149,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, onBuscar })
             onBuscar();
           }}
           aria-label="Encontrar empreendimentos"
-          className="pb-c-search mt-7 rounded-3xl bg-white p-4 sm:p-5 lg:mt-10"
+          className="pb-c-search mt-7 rounded-3xl bg-white p-4 sm:p-5 lg:mt-8"
         >
           {/* O perfil (MCMV, médio, alto, litoral) já está na vitrine de segmentos e na barra fixa da lista. */}
           <h2 className="mb-3 text-[15px] font-bold text-[#102843]">Encontre o imóvel certo</h2>

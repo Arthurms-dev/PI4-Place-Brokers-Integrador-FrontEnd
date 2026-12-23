@@ -22,7 +22,7 @@ export default function AcessoExclusivo({ opcoes }) {
   return (
     <>
     {jaChegouLiberado && (
-      <section aria-labelledby="pb-d-exclusivo-curto" className="mx-auto max-w-7xl px-4 pt-10 sm:hidden">
+      <section aria-labelledby="pb-d-exclusivo-curto" className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:hidden">
         <div className="pb-d-exclusivo flex items-center gap-3 rounded-2xl p-4 text-white">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#0f8a5f]/25 text-[#7fe0b8]">
             <Icon name="star" className="size-5" />
@@ -41,7 +41,7 @@ export default function AcessoExclusivo({ opcoes }) {
         </div>
       </section>
     )}
-    <section id="acesso-exclusivo" aria-labelledby="pb-d-exclusivo" className={`mx-auto max-w-7xl scroll-mt-24 px-4 pt-16 sm:px-6 sm:pt-20 ${jaChegouLiberado ? "max-sm:hidden" : ""}`}>
+    <section id="acesso-exclusivo" aria-labelledby="pb-d-exclusivo" className={`mx-auto max-w-7xl scroll-mt-24 px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24 ${jaChegouLiberado ? "max-sm:hidden" : ""}`}>
       <div>
         <div className="pb-d-exclusivo relative overflow-hidden rounded-3xl p-6 text-white sm:p-10 lg:p-12">
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_.9fr] lg:items-center">

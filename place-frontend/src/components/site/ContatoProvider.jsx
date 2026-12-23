@@ -64,8 +64,13 @@ export function ContatoProvider({ children }) {
   const valor = useMemo(() => ({ abrirContato }), [abrirContato]);
   // No topo da página o botão cobriria a foto em destaque: ele entra depois da primeira rolagem.
   const [rolou, setRolou] = useState(false);
+  // Passada a primeira tela, a pessoa já sabe o que ele é: fica só o ícone, para não cobrir o conteúdo.
+  const [curto, setCurto] = useState(false);
   useEffect(() => {
-    const aoRolar = () => setRolou(window.scrollY > 160);
+    const aoRolar = () => {
+      setRolou(window.scrollY > 160);
+      setCurto(window.scrollY > 900);
+    };
     aoRolar();
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
@@ -79,9 +84,10 @@ export function ContatoProvider({ children }) {
 
       {mostrarBotao && (
         // Só no celular e no tablet: no PC, o botão do cabeçalho acompanha a tela.
-        <button type="button" onClick={() => abrirContato(null, "botão flutuante")}
-          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-13 items-center gap-2.5 rounded-full bg-[#0b203b] px-5 text-[15px] font-bold text-white shadow-xl shadow-black/25 transition lg:hidden">
-          <Icon name="messageCircle" className="size-5 text-[#f3c47a]" /> Falar com corretor
+        <button type="button" onClick={() => abrirContato(null, "botão flutuante")} aria-label="Falar com corretor"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-13 items-center rounded-full bg-[#0b203b] px-4 text-[15px] font-bold text-white shadow-xl shadow-black/25 transition lg:hidden">
+          <Icon name="messageCircle" className="size-5 text-[#f3c47a]" />
+          <span className={`overflow-hidden whitespace-nowrap transition-[max-width,padding] duration-300 ${curto ? "max-w-0" : "max-w-44 pl-2.5"}`}>Falar com corretor</span>
         </button>
       )}
 

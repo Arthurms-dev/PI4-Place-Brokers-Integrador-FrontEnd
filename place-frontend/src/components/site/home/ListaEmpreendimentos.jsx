@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { SEGMENTOS_HOME, ordenarCatalogo } from "@/lib/catalogoHome";
+import { abrirImovel } from "@/lib/transicao";
 import { BotaoFavorito, useFavoritos } from "../favoritos";
 import { Etiquetas, Foto } from "./pecas";
 
@@ -13,15 +14,17 @@ const porPagina = () =>
 
 export function CartaoImovel({ p, i, onFalar }) {
   const destino = `/imoveis/${p.id}`;
+  const navigate = useNavigate();
+  const abrir = (evento) => abrirImovel(evento, navigate);
   const ehParcela = p.precoRotulo === "Parcelas a partir de";
   const temValor = p.precoMin != null || ehParcela;
   const ficha = [p.quartosTexto, p.area].filter(Boolean).join(", ");
 
   return (
     <div>
-      <article className="group flex h-full min-w-0 flex-col text-[#0b203b]">
+      <article data-imovel className="group flex h-full min-w-0 flex-col text-[#0b203b]">
         <div className="relative overflow-hidden rounded-2xl">
-          <Link to={destino} aria-label={`Ver detalhes de ${p.title}`} className="block aspect-[4/3] overflow-hidden">
+          <Link to={destino} onClick={abrir} aria-label={`Ver detalhes de ${p.title}`} className="block aspect-[4/3] overflow-hidden">
             <Foto p={p} className="size-full object-cover transition-transform duration-700" />
           </Link>
           <div className="absolute left-3 top-3">
@@ -34,6 +37,7 @@ export function CartaoImovel({ p, i, onFalar }) {
           {/* Área de toque de 44 px sem mudar o espaço do título (padding compensado pela margem negativa). */}
           <Link
             to={destino}
+            onClick={abrir}
             className="-mb-2.5 mt-[-6px] block py-2.5 text-[19px] font-bold leading-snug tracking-tight text-[#0b203b] underline-offset-4 hover:underline hover:decoration-[#c99041]"
           >
             <span className="line-clamp-2">{p.title}</span>

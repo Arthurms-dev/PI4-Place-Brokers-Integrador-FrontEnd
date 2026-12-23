@@ -6,7 +6,7 @@ import { interesseDoLead } from "@/lib/precoCatalogo";
 function Linha({ lead, situacao, foto, ativo, onAbrir, onIniciarAtendimento }) {
   const registrarContato = useContato(lead, onIniciarAtendimento);
   return (
-    <li className={`relative flex items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-card ${ativo ? "lg:bg-card" : ""}`}>
+    <li data-lead={lead.id} className={`relative flex items-center gap-3.5 rounded-2xl p-2.5 transition-colors hover:bg-card ${ativo ? "lg:bg-card" : ""}`}>
       <button type="button" onClick={() => onAbrir(lead)} aria-current={ativo ? "true" : undefined} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl text-left">
         {foto
           ? <img src={foto} alt="" loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />

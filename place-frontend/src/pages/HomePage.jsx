@@ -3,17 +3,18 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useContato } from "@/components/site/ContatoProvider";
 import EmpreendimentoModal from "@/components/site/EmpreendimentoModal";
 import AcessoExclusivo from "@/components/site/home/AcessoExclusivo";
-import Cidades from "@/components/site/home/Cidades";
 import Hero from "@/components/site/home/Hero";
 import ListaEmpreendimentos from "@/components/site/home/ListaEmpreendimentos";
+import MapaPlace from "@/components/site/home/MapaPlace";
 import ProvaSocial from "@/components/site/home/ProvaSocial";
-import SegmentosVitrine from "@/components/site/home/SegmentosVitrine";
+import QuantoCabe from "@/components/site/home/QuantoCabe";
 import { useEmpreendimentosPublicos } from "@/data/empreendimentosPublicos";
 import { aplicarMeta, metaPadrao, NOME_SITE } from "@/lib/seo";
 import { FILTROS_VAZIOS, PRAZOS_HOME, SEGMENTOS_HOME, filtrarCatalogo, opcoesDeFaixa } from "@/lib/catalogoHome";
 import { BUSCA_PRONTOS_E_USADOS, CANAL_PRONTOS_E_USADOS } from "@/lib/prontosEUsados";
 import { registrarEvento } from "@/services/eventos";
 import { rolarAteSecao } from "@/lib/rolagem";
+import { fecharImovel } from "@/lib/transicao";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,7 +70,7 @@ export default function HomePage() {
     return () => window.clearTimeout(temporizador);
   }, [location.state, carregando]);
 
-  const fechar = useCallback(() => navigate("/"), [navigate]);
+  const fechar = useCallback(() => fecharImovel(() => navigate("/")), [navigate]);
   const falar = useCallback(
     (item, canal = "home") => abrirContato(item ? { id: item.id, title: item.title, segmento: item.segmento, tag: item.tag } : null, canal),
     [abrirContato]
@@ -82,13 +83,7 @@ export default function HomePage() {
     window.setTimeout(() => irPara("lista"), 60);
   }, []);
 
-  const escolherSegmento = useCallback(
-    (segmento, rolar = false) => {
-      setFiltros((atual) => ({ ...atual, segmento, faixa: "" }));
-      if (rolar) window.setTimeout(() => irPara("lista"), 60);
-    },
-    []
-  );
+  const escolherSegmento = useCallback((segmento) => setFiltros((atual) => ({ ...atual, segmento, faixa: "" })), []);
 
   const destaques = useMemo(
     () => [...itens].sort((a, b) => Number(b.destaque) - Number(a.destaque) || (b.galeria?.length ?? 0) - (a.galeria?.length ?? 0)),
@@ -132,10 +127,9 @@ export default function HomePage() {
       <Hero itens={destaques} filtros={filtros} onFiltros={setFiltros} sugestoes={sugestoes} onBuscar={buscar} />
 
       <div>
-        <SegmentosVitrine
+        <QuantoCabe
           itens={itens}
-          ativo={filtros.segmento}
-          onEscolher={(segmento) => escolherSegmento(segmento, true)}
+          onVer={(escolha) => buscar({ ...FILTROS_VAZIOS, ...escolha })}
           onPronto={() => navigate("/prontos")}
           onBuscarUsado={pedirUsado}
         />
@@ -146,7 +140,7 @@ export default function HomePage() {
           chips={chips}
           segmento={filtros.segmento}
           segmentosDisponiveis={[...new Set(itens.map((item) => item.segmento).filter(Boolean))]}
-          onSegmento={(segmento) => escolherSegmento(segmento)}
+          onSegmento={escolherSegmento}
           onRemoverChip={(campo) =>
             setFiltros((atual) => ({ ...atual, [campo]: "", ...(campo === "segmento" ? { faixa: "" } : {}) }))
           }
@@ -165,13 +159,14 @@ export default function HomePage() {
           </div>
         )}
 
-        <AcessoExclusivo opcoes={itens} />
+        <MapaPlace itens={itens} onVerNaLista={(cidade) => buscar({ ...FILTROS_VAZIOS, texto: cidade })} />
 
-        <Cidades itens={itens} ativa={filtros.texto} onEscolher={(cidade) => buscar({ ...filtros, texto: cidade })} />
         <ProvaSocial />
+
+        <AcessoExclusivo opcoes={itens} />
       </div>
 
-      {aberto && <EmpreendimentoModal key={aberto.id} item={aberto} onClose={fechar} />}
+      {aberto && <EmpreendimentoModal key={aberto.id} item={aberto} onClose={fechar} semEntrada={Boolean(location.state?.comFoto)} />}
     </main>
   );
 }

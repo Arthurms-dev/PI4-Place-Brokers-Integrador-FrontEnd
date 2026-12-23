@@ -103,7 +103,8 @@ function ConfirmacaoPedido({ nome, compacta = false }) {
 const MiniMapa = lazy(() => import("./MiniMapa"));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default function EmpreendimentoModal({ item, onClose }) {
+/** `semEntrada`: a foto do card já cresceu até aqui, então a janela não anima de novo. */
+export default function EmpreendimentoModal({ item, onClose, semEntrada = false }) {
   const { abrirContato } = useContato();
   const [det, setDet] = useState(null);
   const [erroDetalhes, setErroDetalhes] = useState("");
@@ -176,8 +177,8 @@ export default function EmpreendimentoModal({ item, onClose }) {
   }, [liberado, item]);
 
   return (
-    <div className="animate-fade-in fixed inset-0 z-[55] overflow-x-hidden bg-black/75 sm:flex sm:items-center sm:justify-center sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={item.title} className="pb-detalhe animate-slide-up sm:animate-fade-up flex h-full min-w-0 w-full max-w-full flex-col overflow-x-hidden bg-page sm:h-auto sm:max-h-[94dvh] sm:max-w-6xl sm:rounded-3xl sm:border sm:border-line">
+    <div className={`${semEntrada ? "" : "animate-fade-in"} fixed inset-0 z-[55] overflow-x-hidden bg-black/75 sm:flex sm:items-center sm:justify-center sm:p-6`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={item.title} className={`pb-detalhe ${semEntrada ? "" : "animate-slide-up sm:animate-fade-up"} flex h-full min-w-0 w-full max-w-full flex-col overflow-x-hidden bg-page sm:h-auto sm:max-h-[94dvh] sm:max-w-6xl sm:rounded-3xl sm:border sm:border-line`}>
         <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3">
           <button type="button" onClick={onClose} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line pl-3 pr-5 text-[15px] font-medium transition-colors hover:border-gold">
             <Icon name="chevronLeft" className="size-5" /> Voltar
@@ -194,7 +195,7 @@ export default function EmpreendimentoModal({ item, onClose }) {
                 <h1 className="font-sans text-3xl font-bold tracking-tight sm:text-4xl">{item.title}</h1>
                 <p className="flex items-center gap-1.5 text-[15px] text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {[item.bairro, item.city].filter(Boolean).join(", ")}{item.construtora ? `, por ${item.construtora}` : ""}</p>
               </div>
-              <div className="min-w-0 max-sm:order-1"><GaleriaImovelPremium imagens={imagens} titulo={item.title} /></div>
+              <div className="min-w-0 max-sm:order-1"><GaleriaImovelPremium imagens={imagens} titulo={item.title} capa={item.miniatura || item.image} /></div>
 
               <div className="space-y-6 px-4 max-sm:order-3 sm:px-0">
                 {!item.disponivel && (

@@ -29,8 +29,9 @@ function Foto({ foto, titulo, indice, principal, perto, className }) {
   />;
 }
 
-/** Galeria pública responsiva; somente URLs entregues pelo catálogo e filtradas pela camada de dados. */
-export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendimento' }) {
+/** Galeria pública responsiva; somente URLs entregues pelo catálogo e filtradas pela camada de dados.
+ * `capa` aparece no fundo enquanto a primeira foto grande não chega. */
+export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendimento', capa = null }) {
   const fotos = useMemo(() => Array.isArray(imagens) ? imagens.filter((f) => f?.src) : [], [imagens]);
   const [atual, setAtual] = useState(0);
   const [ampliada, setAmpliada] = useState(false);
@@ -105,7 +106,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
 
   return (
     <section aria-label={`Fotos de ${titulo}`} className="min-w-0 space-y-3">
-      <div className="relative overflow-hidden rounded-2xl bg-[#122842] shadow-lg shadow-[#08152b]/10">
+      <div data-foto-detalhe className="relative overflow-hidden rounded-2xl bg-[#122842] bg-cover bg-center" style={capa ? { backgroundImage: `url("${capa}")` } : undefined}>
         <div
           ref={trilho}
           aria-label="Galeria do empreendimento. Deslize horizontalmente para ver outras fotos."

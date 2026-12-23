@@ -69,7 +69,7 @@ export default function ProntosPage() {
           </div>
           <p className="mt-4 text-sm text-ink-3">
             É proprietário?{" "}
-            <button type="button" onClick={irParaVenda} className="font-semibold text-gold underline underline-offset-4">Anuncie seu imóvel com a Place</button>
+            <button type="button" onClick={irParaVenda} className="min-h-11 font-semibold text-gold underline underline-offset-4">Anuncie seu imóvel com a Place</button>
           </p>
         </div>
       </section>
