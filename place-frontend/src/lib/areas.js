@@ -18,6 +18,7 @@ export const AREAS = {
       { label: "Painel de leads", href: "/corretor/painel", icon: "clock" },
       { label: "Agenda", href: "/corretor/agenda", icon: "calendar" },
       { label: "Empreendimentos", href: "/corretor/empreendimentos", icon: "building", match: ["/corretor/mapa", "/corretor/books"] },
+      { label: "Simulador", href: "/corretor/simulador", icon: "calculator" },
       { label: "Vendas", href: "/corretor/vendas", icon: "chart" },
       { label: "Meu desempenho", href: "/corretor/desempenho", icon: "trendingUp" },
       { label: "Treinamento", href: "/corretor/treinamento", icon: "star" },

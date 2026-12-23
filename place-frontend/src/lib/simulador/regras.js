@@ -6,7 +6,7 @@
 // [2] Instrução Normativa nº 48/2022, compilada em 09/04/2026 (arts. 34, 38, 51 a 54).
 // [3] Caixa, tabela de municípios com vigência em 01/01/2026 (ver municipiosPE.js).
 // [4] Simulações da Caixa de 23/12/2026 com dados de teste: seguros, tarifas, cota e arredondamentos.
-// [5] Caixa, perguntas frequentes do crédito imobiliário: idade + prazo até 80 anos e 6 meses.
+// [5] Caixa, perguntas frequentes do crédito imobiliário: idade + prazo até 80 anos e 6 meses (a última parcela vence até essa data).
 // [6] Cehab, "Morar Bem - Entrada Garantida", consultada em 23/12/2026.
 
 const VIGENCIAS = [
@@ -37,7 +37,7 @@ const VIGENCIAS = [
     taxaAdministracao: 25, // [4]
     rendaSemTaxaAdministracao: 2850, // [2] art. 52, II
     tarifaAvaliacao: 0.015, // [4] sobre o valor financiado; entra só no CET
-    descontoCeshMensal: 0.008, // [4] deduzido: reproduz o CESH das quatro simulações
+    descontoCeshMensal: 0.008005, // [4] deduzido: só entre 0,80034% e 0,80100% ao mês as cinco simulações batem
 
     // [2] arts. 53 e 54
     subsidio: {
@@ -54,11 +54,14 @@ const VIGENCIAS = [
     },
 
     // [4] % ao mês. MIP (morte e invalidez) sobre o saldo, pela idade no vencimento; DFI (danos ao imóvel) sobre o valor do imóvel.
-    // Falta a taxa acima de 60 anos: sem ela não dá para montar a tabela completa (ver calculo.js).
+    // Falta a taxa acima de 60 anos dos seguros B e C: sem ela não dá para montar a tabela completa deles (ver calculo.js).
     seguros: [
       {
         id: "a", rotulo: "Seguro A", dfi: 0.0071,
-        mip: [[25, 0.0082], [30, 0.0085], [35, 0.0108], [40, 0.0144], [45, 0.0244], [50, 0.0359], [55, 0.0645], [60, 0.0764]],
+        mip: [
+          [25, 0.0082], [30, 0.0085], [35, 0.0108], [40, 0.0144], [45, 0.0244], [50, 0.0359], [55, 0.0645], [60, 0.0764],
+          [65, 0.1296], [70, 0.2005], [75, 0.3729], [80, 0.4566],
+        ],
       },
       {
         id: "b", rotulo: "Seguro B", dfi: 0.0135,

@@ -192,6 +192,13 @@ const paths = {
       <circle cx="12" cy="10" r="3" />
     </>
   ),
+  calculator: (
+    <>
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
+    </>
+  ),
+  download: <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" />,
   chevronLeft: <path d="m15 18-6-6 6-6" />,
   chevronRight: <path d="m9 18 6-6-6-6" />,
 };
@@ -212,4 +219,4 @@ export function Icon({ name, className, ...props }) {
       {paths[name]}
     </svg>
   );
-}
+}

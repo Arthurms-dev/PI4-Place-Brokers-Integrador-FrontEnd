@@ -349,6 +349,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                         <Icon name="calendar" className="size-4" /> {agendando === l.id ? "Abrindo agenda..." : "Agendar visita"}
                       </button>
                     )}
+                    {ATIVOS.includes(l.status) && (
+                      <Link to={`/corretor/simulador${l.empreendimento?.id ? `?empreendimento=${l.empreendimento.id}` : ""}`} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
+                        <Icon name="calculator" className="size-4" /> Simular
+                      </Link>
+                    )}
                     <button type="button" onClick={() => setAberto((v) => (v === l.id ? null : l.id))} aria-expanded={aberto === l.id}
                       className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
                       Mais <Icon name="chevronDown" className={`size-4 transition-transform ${aberto === l.id ? "rotate-180" : ""}`} />
@@ -399,6 +404,9 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                 <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
                 <div className="flex flex-wrap gap-2">
                   {c.telefone && <BotaoZap telefone={c.telefone} />}
+                  <Link to="/corretor/simulador" className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
+                    Simular
+                  </Link>
                   {!c.aguardaAprovacao && (
                     <Link to={`/corretor/vendas?cliente=${c.id}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
                       Lançar venda

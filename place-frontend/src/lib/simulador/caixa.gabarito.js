@@ -1,4 +1,4 @@
-// Gabarito: quatro simulações da Caixa de 23/12/2026, feitas com dados de teste.
+// Gabarito: cinco simulações da Caixa de 23/12/2026, feitas com dados de teste.
 // Imóvel novo de R$ 220.000 no Recife, renda de R$ 3.100, 3 anos de FGTS, mais de um comprador.
 // parcelas: [número, prestação, MIP, total, saldo]
 export const CAIXA = [
@@ -96,6 +96,26 @@ export const CAIXA = [
       [361, 832.93, 34.09, 911.58, 44014.05],
       [419, 832.93, 0.64, 878.13, 831.8],
       [420, 834.92, 0.0, 859.92, 0.0],
+    ],
+  },
+  {
+    nome: "SAC, seguro A, comprador acima de 60 anos", sistema: "SAC", nascimento: "1966-01-01", prazo: 234,
+    entrada: 113518.47, financiamento: 99608.53, seguro: "a",
+    primeiraParcela: 915.92, ultimaParcela: 452.27, total: 177806.57, cet: 6.95, cesh: 13.82,
+    parcelas: [
+      [1, 799.21, 128.54, 968.37, 99182.85],
+      [2, 797.62, 127.99, 966.23, 98757.17],
+      [3, 796.02, 127.44, 964.08, 98331.49],
+      [60, 705.03, 95.99, 841.64, 74067.73],
+      [61, 703.43, 147.65, 891.7, 73642.05],
+      [82, 669.91, 129.73, 840.26, 64702.77],
+      [120, 609.25, 97.3, 747.17, 48526.93],
+      [121, 607.66, 179.37, 827.65, 48101.25],
+      [180, 513.47, 85.72, 639.81, 22986.13],
+      [181, 511.88, 103.01, 655.51, 22560.45],
+      [200, 481.55, 66.08, 588.25, 14472.53],
+      [233, 428.87, 1.94, 471.43, 425.09],
+      [234, 427.27, 0.0, 452.27, 0.0],
     ],
   },
 ];

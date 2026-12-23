@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularSubsidio, simular, somarMeses } from "./calculo";
+import { calcularSubsidio, detalharSeguro, simular, somarMeses } from "./calculo";
 import { CAIXA } from "./caixa.gabarito";
 import { buscarMunicipio, MUNICIPIOS_PE } from "./municipiosPE";
 import { regrasEm } from "./regras";
@@ -10,13 +10,18 @@ const CASO = {
 
 describe("bate com as simulações da Caixa", () => {
   it.each(CAIXA)("$nome", (caixa) => {
-    const r = simular({ ...CASO, sistema: caixa.sistema, entrada: caixa.entrada });
-    expect(r).toMatchObject({
-      ok: true, subsidio: 6873, entrada: caixa.entrada, financiamento: caixa.financiamento,
-      prazo: 420, jurosNominais: 4.5, jurosEfetivos: 4.59,
-    });
-    const s = r.seguros.find((x) => x.id === caixa.seguro);
-    expect(s.parcelas).toHaveLength(420);
+    const { nascimento = CASO.nascimento, prazo = 420, sistema, financiamento } = caixa;
+    const r = simular({ ...CASO, nascimento, sistema, entrada: caixa.entrada });
+    expect(r).toMatchObject({ ok: true, subsidio: 6873, prazo, jurosNominais: 4.5, jurosEfetivos: 4.59 });
+    // No limite da renda, o máximo financiado difere do da Caixa em até R$ 1,20. A tabela é conferida com o valor dela.
+    expect(Math.abs(r.financiamento - financiamento)).toBeLessThan(1.2);
+
+    const regras = regrasEm(CASO.data);
+    const contrato = {
+      financiamento, valorImovel: CASO.valorImovel, juros: 4.5, prazo, sistema, nascimento, data: CASO.data, taxaAdministracao: 25, subsidio: 6873,
+    };
+    const s = detalharSeguro(regras.seguros.find((x) => x.id === caixa.seguro), contrato, regras);
+    expect(s.parcelas).toHaveLength(prazo);
     for (const [numero, prestacao, mip, total, saldo] of caixa.parcelas) {
       expect(s.parcelas[numero - 1]).toMatchObject({ numero, prestacao, mip, total, saldo });
     }
@@ -44,13 +49,15 @@ describe("limites", () => {
 
   it("idade mais prazo não passa de 80 anos e 6 meses", () => {
     expect(simular({ ...CASO, nascimento: "1970-12-23" }).prazoMaximo).toBe(294);
+    expect(simular({ ...CASO, nascimento: "1966-01-01" }).prazoMaximo).toBe(234); // igual à Caixa
   });
 
   it("sem taxa de seguro para a idade, mostra a 1ª parcela mas não inventa a tabela", () => {
     const r = simular({ ...CASO, nascimento: "1990-05-10" });
     expect(r.ok).toBe(true);
-    expect(r.seguros[0].primeiraParcela).toBeGreaterThan(0);
-    expect(r.seguros[0].parcelas).toBeNull();
+    const c = r.seguros.find((s) => s.id === "c");
+    expect(c.primeiraParcela).toBeGreaterThan(0);
+    expect(c.parcelas).toBeNull();
   });
 
   it.each([

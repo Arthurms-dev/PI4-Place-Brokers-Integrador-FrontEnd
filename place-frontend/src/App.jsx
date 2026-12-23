@@ -40,6 +40,7 @@ const CatalogoPage = lazy(() => import("@/pages/corretor/CatalogoPage"));
 const MapaGeralPage = lazy(() => import("@/pages/corretor/MapaGeralPage"));
 const MeusLeadsPage = lazy(() => import("@/pages/corretor/MeusLeadsPage"));
 const AgendaPage = lazy(() => import("@/pages/corretor/AgendaPage"));
+const SimuladorPage = lazy(() => import("@/pages/corretor/SimuladorPage"));
 const TreinamentoPage = lazy(() => import("@/pages/corretor/TreinamentoPage"));
 const GerenteInicioPage = lazy(() => import("@/pages/gerente/GerenteInicioPage"));
 const MinhaEquipePage = lazy(() => import("@/pages/gerente/MinhaEquipePage"));
@@ -91,6 +92,7 @@ export default function App() {
         <Route path="leads" element={<MeusLeadsPage />} />
         <Route path="painel" element={<PainelLeadsPage />} />
         <Route path="agenda" element={<AgendaPage />} />
+        <Route path="simulador" element={<SimuladorPage />} />
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
         <Route path="desempenho" element={<DesempenhoPage cargo="corretor" />} />
