@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { CONTATO } from "@/components/site/SiteFooter";
 import FormularioContato from "@/components/site/FormularioContato";
 import Reveal from "@/components/site/Reveal";
@@ -5,6 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import { useEmpreendimentosPublicos } from "@/data/empreendimentosPublicos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import fotoDoTime from "@/assets/instagram/time-place.webp";
+
+// O mapa pesa: só baixa nesta página, depois do formulário.
+const MiniMapa = lazy(() => import("@/components/site/MiniMapa"));
 
 export default function ContatoPage() {
   usePageTitle("Contato");
@@ -36,6 +40,14 @@ export default function ContatoPage() {
                 <Icon name="map" className="size-4.5" /> Como chegar
               </a>
             </div>
+          </div>
+        </Reveal>
+
+        <Reveal atraso={200} className="min-w-0 lg:col-span-2">
+          <div className="isolate h-72 overflow-hidden rounded-3xl border border-line sm:h-96">
+            <Suspense fallback={<div className="grid size-full place-items-center text-sm text-ink-2">Carregando mapa…</div>}>
+              <MiniMapa {...CONTATO.ponto} titulo="Escritório da Place Brokers" />
+            </Suspense>
           </div>
         </Reveal>
       </div>
