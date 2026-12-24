@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getAtividadesLead, marcarSaidaLead, reatribuirLead } from "@/services/gerente";
 import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
 import { Selo, Vazio } from "@/components/admin/equipe/ui";
@@ -35,7 +36,9 @@ const dataCurta = (iso) => {
 function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLead }) {
   const [destino, setDestino] = useState("");
   const [salvando, setSalvando] = useState(false);
-  const opcoes = membros.filter((m) => m.ativo && m.id !== lead.corretor?.id);
+  // Lead encerrado: escolher o corretor reabre, e pode ser o mesmo.
+  const reabrir = lead.status === "perdido";
+  const opcoes = membros.filter((m) => m.ativo && (reabrir || m.id !== lead.corretor?.id));
   const nomeDestino = membros.find((m) => m.id === destino)?.nome;
 
   async function confirmar() {
@@ -56,7 +59,7 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
   const rotulo = rotuladorDePessoas(opcoes);
   return destino ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
-      <p className="text-sm text-ink-2">Passar este lead para <strong className="text-ink">{nomeDestino}</strong>?</p>
+      <p className="text-sm text-ink-2">{reabrir ? "Reabrir este lead com" : "Passar este lead para"} <strong className="text-ink">{nomeDestino}</strong>?</p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setDestino("")} className="h-11 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
         <button type="button" disabled={salvando} onClick={confirmar} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] disabled:opacity-60">{salvando ? "Passando..." : "Confirmar"}</button>
@@ -64,15 +67,14 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
     </div>
   ) : (
     <select value="" onChange={(e) => setDestino(e.target.value)} aria-label={`Reatribuir ${lead.nome}`} className="h-11 w-full rounded-xl border border-line bg-card-2 px-3 text-sm text-ink-2 outline-none focus:border-gold">
-      <option value="">{lead.comGerente ? "Escolher o corretor…" : "Passar para outro corretor…"}</option>
+      <option value="">{lead.comGerente ? "Escolher o corretor…" : reabrir ? "Reabrir o lead com…" : "Passar para outro corretor…"}</option>
       {opcoes.map((m) => <option key={m.id} value={m.id}>{rotulo(m)}</option>)}
     </select>
   );
 }
 
 function MarcarSaida({ lead, marcar, onFeito, onErro }) {
-  // Com pedido do corretor, o motivo dele já vem escolhido: o gerente só confirma ou troca.
-  const [motivo, setMotivo] = useState(lead.saidaPedida ?? "");
+  const [motivo, setMotivo] = useState("");
   const [salvando, setSalvando] = useState(false);
 
   async function confirmar() {
@@ -89,16 +91,16 @@ function MarcarSaida({ lead, marcar, onFeito, onErro }) {
   return motivo ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
       <p className="text-sm text-ink-2">
-        Marcar a saída de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : ""}.
+        Encerrar o lead de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : ""}.
       </p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setMotivo("")} className="h-11 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
-        <button type="button" disabled={salvando} onClick={confirmar} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] disabled:opacity-60">{salvando ? "Marcando..." : "Marcar saída"}</button>
+        <button type="button" disabled={salvando} onClick={confirmar} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] disabled:opacity-60">{salvando ? "Encerrando..." : "Encerrar lead"}</button>
       </div>
     </div>
   ) : (
     <select value="" onChange={(e) => setMotivo(e.target.value)} aria-label={`Saída de ${lead.nome}`} className="h-11 w-full rounded-xl border border-line bg-card-2 px-3 text-sm text-ink-2 outline-none focus:border-gold">
-      <option value="">Marcar saída do lead…</option>
+      <option value="">Encerrar lead…</option>
       {Object.entries(MOTIVOS_SAIDA).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
     </select>
   );
@@ -131,8 +133,8 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
               <button type="button" onClick={onAbrir} className="block w-full truncate text-left after:absolute after:inset-0 group-hover:text-gold">{lead.nome}</button>
             </h3>
             <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
-            {lead.saidaPedida
-              ? <p className="text-sm font-semibold leading-snug text-gold">Pediu saída: {MOTIVOS_SAIDA[lead.saidaPedida].toLowerCase()}</p>
+            {lead.encerradoPeloCorretor
+              ? <p className="text-sm font-semibold leading-snug text-gold">Encerrado pelo corretor: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}</p>
               : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Sem contato, vai para o painel {quandoFalado(lead.vaiAoPainelEm)}</p>}
           </div>
           <p className="truncate text-sm text-ink-2">
@@ -163,7 +165,8 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
   const [falha, setFalha] = useState("");
   const [busca, setBusca] = useState("");
   const [corretorId, setCorretorId] = useState("");
-  const [status, setStatus] = useState("");
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState(params.get("status") ?? "");
   const [limite, setLimite] = useState(POR_PAGINA);
   useEffect(() => setLimite(POR_PAGINA), [busca, corretorId, status]);
   const fotoDe = useFotos();
@@ -173,8 +176,8 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
     const q = busca.trim().toLowerCase();
     return leads
       .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
-      // Primeiro o que ficou com o gerente ou com o diretor para distribuir, depois o pedido de saída e o que vai para o painel.
-      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || Number(Boolean(b.saidaPedida)) - Number(Boolean(a.saidaPedida)) || Number(vaiSairDaLista(b)) - Number(vaiSairDaLista(a)) || new Date(b.criadoEm) - new Date(a.criadoEm));
+      // Primeiro o que ficou com o gerente ou com o diretor para distribuir, depois o que vai para o painel.
+      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || Number(vaiSairDaLista(b)) - Number(vaiSairDaLista(a)) || new Date(b.criadoEm) - new Date(a.criadoEm));
   }, [leads, busca, corretorId]);
   const visiveis = semStatus.filter((l) => !status || l.status === status);
   const comVoce = leads.filter((l) => l.comGerente).length;
@@ -183,7 +186,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
 
   const repasse = (l) => (
     <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} onErro={(m) => { setAviso(""); setFalha(m); }}
-      onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); ficha.fechar(); }} />
+      onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(l.status === "perdido" ? `Lead de ${novo.nome} reaberto com ${nome}.` : `Lead de ${novo.nome} passou para ${nome}.`); ficha.fechar(); }} />
   );
   const mensagens = (
     <>
@@ -256,10 +259,9 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
             <div className="space-y-3">
               <p className="text-sm text-ink-2">{aberto.comGerente ? "Com você para distribuir." : <>Com o corretor <b className="font-semibold text-ink">{aberto.corretor?.nome ?? "nenhum"}</b>.</>}</p>
               {aberto.tentativas > 0 && <p className="text-sm text-ink-2">{aberto.tentativas === 1 ? "1 tentativa" : `${aberto.tentativas} tentativas seguidas`} sem conseguir falar com o cliente.</p>}
-              {marcarSaida && aberto.saidaPedida && <p className="text-sm font-medium text-gold">O corretor pediu a saída. Confirme, ou passe o lead para outro corretor tentar.</p>}
-              {aberto.saidaMotivo && <p className="text-sm text-ink-2">Saída: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span></p>}
+              {aberto.saidaMotivo && <p className="text-sm text-ink-2">{aberto.encerradoPeloCorretor ? "Encerrado pelo corretor" : "Saída"}: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span>{aberto.encerradoPeloCorretor && ". Se não foi isso, reabra com ele ou com outro corretor."}</p>}
               {repasse(aberto)}
-              {marcarSaida && <MarcarSaida key={`${aberto.id}-${aberto.saidaPedida ?? ""}`} lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
+              {marcarSaida && <MarcarSaida lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} encerrado: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
             </div>
           </ParteDaFicha>
           {historico && <LeadAtividadesToggle leadId={aberto.id} listar={historico} somenteLeitura />}

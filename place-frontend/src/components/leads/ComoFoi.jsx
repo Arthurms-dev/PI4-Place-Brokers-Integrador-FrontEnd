@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { PedirSaida } from "@/components/leads/PedirSaida";
+import { EncerrarLead } from "@/components/leads/EncerrarLead";
 import { atalhosLembrete, paraCampoDataHora } from "@/lib/atendimento";
 import { ABRIU_CONTATO, avisarResposta, contatoPendente, limparContato } from "@/lib/contatoPendente";
 import { registrarAtividade } from "@/services/leadAtividades";
@@ -12,7 +12,7 @@ const ESPERA_MS = 1500;
 const TITULOS = {
   conversei: "O que ficou combinado?",
   retorno: "Quando retornar?",
-  saida: "Por que o lead sai?",
+  saida: "Por que encerrar?",
 };
 
 /**
@@ -183,7 +183,7 @@ export function ComoFoi() {
               </form>
             )}
 
-            {passo === "saida" && <PedirSaida leadId={contato.id} onFeito={() => setFeito("Pedido enviado ao seu gerente.")} />}
+            {passo === "saida" && <EncerrarLead leadId={contato.id} onFeito={() => setFeito("Lead encerrado. O seu gerente foi avisado.")} />}
 
             {erro && <p role="alert" className="text-sm text-danger">{erro}</p>}
           </>

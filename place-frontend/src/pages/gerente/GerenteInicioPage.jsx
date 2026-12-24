@@ -64,7 +64,8 @@ export default function GerenteInicioPage() {
     .sort((a, b) => b.vgv - a.vgv);
   const maior = Math.max(...ranking.map((r) => r.vgv), 1);
 
-  const pedidosDeSaida = leads.filter((l) => l.saidaPedida).length;
+  // Encerrar é do corretor; o gerente confere os dos últimos 3 dias.
+  const encerrados = leads.filter((l) => l.encerradoPeloCorretor && agora - new Date(l.saidaEm) < 3 * 86400000);
   // Sem conversa, o lead sai da lista do corretor e vai para o painel: dá tempo de cobrar ou repassar.
   const saindo = leads.filter(vaiSairDaLista).sort((a, b) => new Date(a.vaiAoPainelEm) - new Date(b.vaiAoPainelEm));
   const deQuem = [...new Set(saindo.map((l) => l.corretor?.nome).filter(Boolean))].join(", ");
@@ -97,8 +98,8 @@ export default function GerenteInicioPage() {
             {saindo.length > 0 && (
               <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead sem contato vai para o painel" : `${saindo.length} leads sem contato vão para o painel`} texto={`${saindo.length === 1 ? `Parado com ${deQuem}. Vai` : `Parados com ${deQuem}. O primeiro vai`} ${quandoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
             )}
-            {pedidosDeSaida > 0 && (
-              <AvisoComLink icone="check" titulo={pedidosDeSaida === 1 ? "1 pedido de saída para confirmar" : `${pedidosDeSaida} pedidos de saída para confirmar`} texto="Confirme ou passe o lead para outro corretor tentar." to="/gerente/leads" acao="Decidir" />
+            {encerrados.length > 0 && (
+              <AvisoComLink icone="check" titulo={encerrados.length === 1 ? "1 lead encerrado pelo corretor" : `${encerrados.length} leads encerrados pelos corretores`} texto="Nos últimos 3 dias. Confira o motivo e reabra se for o caso." to="/gerente/leads?status=perdido" acao="Conferir" />
             )}
             {paraDistribuir > 0 && (
               <AvisoComLink icone="users" titulo={paraDistribuir === 1 ? "1 lead com você para distribuir" : `${paraDistribuir} leads com você para distribuir`} texto="Escolha o corretor que vai atender." to="/gerente/leads" acao="Distribuir" />

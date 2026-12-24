@@ -33,5 +33,5 @@ export function limparContato() {
   }
 }
 
-/** Avisa as telas abertas que o lead mudou (prazo, tentativas ou pedido de saída). */
+/** Avisa as telas abertas que o lead mudou (prazo, tentativas ou lead encerrado). */
 export const avisarResposta = (id) => window.dispatchEvent(new CustomEvent(CONTATO_RESPONDIDO, { detail: { id } }));

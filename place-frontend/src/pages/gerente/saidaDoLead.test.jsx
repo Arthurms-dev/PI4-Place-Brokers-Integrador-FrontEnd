@@ -23,19 +23,22 @@ describe("saída do lead", () => {
     const user = userEvent.setup();
     await user.selectOptions(screen.getByRole("combobox", { name: "Saída de Davi Melo" }), "sem_renda");
     expect(marcarSaida).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Marcar saída" }));
+    await user.click(screen.getByRole("button", { name: "Encerrar lead" }));
     expect(marcarSaida).toHaveBeenCalledWith("l1", "sem_renda");
     expect(atualizarLead).toHaveBeenCalledWith(novo);
-    expect(await screen.findByText("Saída de Davi Melo marcada: sem renda.")).toBeInTheDocument();
+    expect(await screen.findByText("Lead de Davi Melo encerrado: sem renda.")).toBeInTheDocument();
   });
 
-  it("pedido do corretor chega com o motivo escolhido: o gerente só confirma", async () => {
-    const marcarSaida = vi.fn().mockResolvedValue({ ...lead, status: "perdido", saidaMotivo: "desistiu" });
-    tela({ marcarSaida, leads: [{ ...lead, saidaPedida: "desistiu", tentativas: 2 }] });
-    expect(screen.getByText("Pediu saída: desistiu")).toBeInTheDocument();
+  it("encerrado pelo corretor: o gerente vê o motivo e pode reabrir com o mesmo corretor", async () => {
+    const reatribuir = vi.fn().mockResolvedValue({ ...lead, status: "novo" });
+    tela({ marcarSaida: vi.fn(), reatribuir, leads: [{ ...lead, status: "perdido", saidaMotivo: "desistiu", encerradoPeloCorretor: true, tentativas: 2 }] });
+    expect(screen.getByText("Encerrado pelo corretor: desistiu")).toBeInTheDocument();
     expect(screen.getByText(/2 tentativas seguidas/)).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Marcar saída" }));
-    expect(marcarSaida).toHaveBeenCalledWith("l1", "desistiu");
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reatribuir Davi Melo" }), "c1");
+    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    expect(reatribuir).toHaveBeenCalledWith("l1", "c1");
+    expect(await screen.findByText("Lead de Davi Melo reaberto com Bruno.")).toBeInTheDocument();
   });
 
   it("some depois de marcada, em lead vendido e para o diretor", () => {

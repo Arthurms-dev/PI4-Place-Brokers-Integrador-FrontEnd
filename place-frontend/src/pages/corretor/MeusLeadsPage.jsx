@@ -23,7 +23,7 @@ import { brl } from "@/lib/format";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
-import { PedirSaida } from "@/components/leads/PedirSaida";
+import { EncerrarLead } from "@/components/leads/EncerrarLead";
 
 const STATUS = {
   novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
@@ -184,7 +184,7 @@ function LeadNaLista({ lead, situacao, grupo, foto, onAbrir, onIniciarAtendiment
 }
 
 function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAgendar, onStatus, onRetorno, onLead }) {
-  const [pedindoSaida, setPedindoSaida] = useState(false);
+  const [encerrando, setEncerrando] = useState(false);
   const ativo = ATIVOS.includes(lead.status);
   const acao = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
   return (
@@ -199,9 +199,8 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
         </p>
       )}
       {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
-      {lead.saidaMotivo && <p className="text-sm text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}.</p>}
+      {lead.saidaMotivo && <p className="text-sm text-ink-2">{lead.encerradoPeloCorretor ? "Você encerrou" : "Encerrado pelo gerente"}: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}. Para reabrir, fale com o seu gerente.</p>}
 
-      {ativo && lead.saidaPedida && <p className="text-sm text-ink-2">Você pediu a saída ({MOTIVOS_SAIDA[lead.saidaPedida].toLowerCase()}). Falta o gerente confirmar.</p>}
       {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. A próxima não segura mais o prazo.</p>}
 
       {ativo ? (
@@ -224,16 +223,16 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
         </div>
       )}
       {lead.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{lead.email}</span></p>}
-      {ativo && !lead.saidaPedida && (pedindoSaida ? (
-        <section aria-label="Pedir saída" className="animate-fade-in space-y-3 rounded-2xl border border-line p-4">
+      {ativo && (encerrando ? (
+        <section aria-label="Encerrar lead" className="animate-fade-in space-y-3 rounded-2xl border border-line p-4">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold">Por que o lead sai?</h3>
-            <button type="button" onClick={() => setPedindoSaida(false)} className="min-h-11 text-sm text-ink-2 hover:text-ink">Voltar</button>
+            <h3 className="font-semibold">Por que encerrar?</h3>
+            <button type="button" onClick={() => setEncerrando(false)} className="min-h-11 text-sm text-ink-2 hover:text-ink">Voltar</button>
           </div>
-          <PedirSaida leadId={lead.id} onFeito={(novo) => { setPedindoSaida(false); onLead(novo); }} />
+          <EncerrarLead leadId={lead.id} onFeito={(novo) => { setEncerrando(false); onLead(novo); }} />
         </section>
       ) : (
-        <button type="button" onClick={() => setPedindoSaida(true)} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Pedir saída do lead</button>
+        <button type="button" onClick={() => setEncerrando(true)} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Encerrar lead</button>
       ))}
       {lead.status === "perdido" && !lead.saidaMotivo && (
         <button type="button" disabled={salvando} onClick={() => onStatus(lead.id, "em_atendimento")} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Retomar atendimento</button>

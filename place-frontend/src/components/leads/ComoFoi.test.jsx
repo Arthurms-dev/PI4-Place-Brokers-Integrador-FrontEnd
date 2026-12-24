@@ -4,10 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { ComoFoi } from "./ComoFoi";
 import { anotarContato, CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
 import { registrarAtividade } from "@/services/leadAtividades";
-import { pedirSaidaLead } from "@/services/meusLeads";
+import { encerrarLead } from "@/services/meusLeads";
 
 vi.mock("@/services/leadAtividades", () => ({ registrarAtividade: vi.fn() }));
-vi.mock("@/services/meusLeads", () => ({ pedirSaidaLead: vi.fn() }));
+vi.mock("@/services/meusLeads", () => ({ encerrarLead: vi.fn() }));
 
 const ana = { id: "l1", nome: "Ana Teste" };
 const voltar = () => act(() => { document.dispatchEvent(new Event("visibilitychange")); });
@@ -62,17 +62,17 @@ describe("Como foi o contato", () => {
     expect(registrarAtividade).toHaveBeenLastCalledWith("l1", expect.objectContaining({ resultado: "conversou", proximoContatoEm: expect.any(String) }));
   });
 
-  it("número errado vai para o gerente; fechar não pergunta de novo", async () => {
-    pedirSaidaLead.mockResolvedValue({ ...ana, saidaPedida: "numero_errado" });
+  it("número errado encerra o lead; fechar não pergunta de novo", async () => {
+    encerrarLead.mockResolvedValue({ ...ana, status: "perdido", saidaMotivo: "numero_errado" });
     render(<ComoFoi />);
     act(() => anotarContato(ana, "whatsapp"));
     voltar();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Desistiu ou o número está errado" }));
     await user.click(screen.getByRole("button", { name: "Número errado" }));
-    await user.click(screen.getByRole("button", { name: "Pedir saída ao gerente" }));
-    expect(pedirSaidaLead).toHaveBeenCalledWith("l1", "numero_errado");
-    expect(await screen.findByText("Pedido enviado ao seu gerente.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Encerrar lead" }));
+    expect(encerrarLead).toHaveBeenCalledWith("l1", "numero_errado");
+    expect(await screen.findByText("Lead encerrado. O seu gerente foi avisado.")).toBeInTheDocument();
     await user.keyboard("{Escape}");
     voltar();
     expect(screen.queryByRole("dialog")).toBeNull();

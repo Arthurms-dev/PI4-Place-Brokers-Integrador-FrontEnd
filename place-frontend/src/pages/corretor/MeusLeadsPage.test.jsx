@@ -3,14 +3,14 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import MeusLeadsPage from "./MeusLeadsPage";
-import { atualizarStatusLead, listarMeusLeads, pedirSaidaLead } from "@/services/meusLeads";
+import { atualizarStatusLead, listarMeusLeads, encerrarLead } from "@/services/meusLeads";
 
 vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/leadAtividades", () => ({ listarRetornos: vi.fn().mockResolvedValue([]), registrarAtividade: vi.fn(), listarAtividades: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/vendas", () => ({ listarVendas: vi.fn().mockResolvedValue([]), listarVendasPerdidas: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/meusLeads", () => ({
   listarMeusLeads: vi.fn(), listarClientes: vi.fn().mockResolvedValue([]),
-  atualizarStatusLead: vi.fn(), criarCliente: vi.fn(), levarLeadParaCarteira: vi.fn(), aceitarLead: vi.fn(), pedirSaidaLead: vi.fn(),
+  atualizarStatusLead: vi.fn(), criarCliente: vi.fn(), levarLeadParaCarteira: vi.fn(), aceitarLead: vi.fn(), encerrarLead: vi.fn(),
 }));
 
 const min = (m) => new Date(Date.now() + m * 60000).toISOString();
@@ -34,18 +34,19 @@ describe("Meus leads", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("pede a saída com motivo, e o lead mostra que espera o gerente", async () => {
-    pedirSaidaLead.mockResolvedValue(lead("b", "Beto Teste", "em_atendimento", -900, { saidaPedida: "sem_renda" }));
+  it("encerra o lead com motivo, e só o gerente reabre", async () => {
+    const encerrado = lead("b", "Beto Teste", "perdido", -900, { saidaMotivo: "sem_renda", encerradoPeloCorretor: true });
+    encerrarLead.mockResolvedValue(encerrado);
     const user = abrir("/corretor/leads?lead=b");
-    await user.click(await screen.findByRole("button", { name: "Pedir saída do lead" }));
-    expect(screen.getByRole("button", { name: "Pedir saída ao gerente" })).toBeDisabled();
-    listarMeusLeads.mockResolvedValue([await pedirSaidaLead()]);
-    pedirSaidaLead.mockClear();
+    await user.click(await screen.findByRole("button", { name: "Encerrar lead" }));
+    expect(screen.getByRole("button", { name: "Encerrar lead" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Sem renda" }));
-    await user.click(screen.getByRole("button", { name: "Pedir saída ao gerente" }));
-    expect(pedirSaidaLead).toHaveBeenCalledWith("b", "sem_renda");
-    expect(await screen.findByText(/Falta o gerente confirmar/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Pedir saída do lead" })).toBeNull();
+    listarMeusLeads.mockResolvedValue([encerrado]);
+    await user.click(screen.getByRole("button", { name: "Encerrar lead" }));
+    expect(encerrarLead).toHaveBeenCalledWith("b", "sem_renda");
+    expect(await screen.findByText(/Você encerrou: sem renda/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Encerrar lead" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Retomar atendimento" })).toBeNull();
   });
 
   it("lead perdido antes da regra nova pode ser retomado", async () => {
