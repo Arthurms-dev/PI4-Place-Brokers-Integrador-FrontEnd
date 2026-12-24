@@ -222,7 +222,8 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
           ))}
         </div>
 
-        <div className="mt-5 flex gap-3">
+        {/* No celular o botão fica sempre à vista, logo acima da barra de atalhos. */}
+        <div className="mt-5 flex gap-3 max-lg:sticky max-lg:bottom-[calc(4.875rem+env(safe-area-inset-bottom))] max-lg:z-10">
           {passo > 0 && (
             <button type="button" onClick={() => setPasso(passo - 1)} aria-label="Voltar uma pergunta" className="grid size-14 shrink-0 place-items-center rounded-2xl border border-line text-ink-2 hover:text-ink lg:hidden">
               <Icon name="chevronLeft" className="size-5" />
