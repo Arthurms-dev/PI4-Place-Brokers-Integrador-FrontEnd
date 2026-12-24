@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import CorretorHomePage from "./CorretorHomePage";
 import { listarMeusLeads } from "@/services/meusLeads";
-import { listarRetornos } from "@/services/leadAtividades";
+import { listarRetornos, registrarAtividade } from "@/services/leadAtividades";
+import { avisarResposta, contatoPendente } from "@/lib/contatoPendente";
+import { atualizarStatusLead } from "@/services/meusLeads";
 
 vi.mock("@/components/leads/AvisoNotificacoes", () => ({ AvisoNotificacoes: () => null }));
 vi.mock("@/services/empreendimentos", () => ({ STATUS: {}, listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
@@ -30,6 +32,20 @@ describe("Para fazer agora", () => {
     expect(await screen.findByRole("link", { name: "Beto Teste" })).toBeInTheDocument();
     expect(screen.getByText(/Prazo acaba/)).toBeInTheDocument();
     expect(screen.queryByText("Tudo em dia.")).toBeNull();
+  });
+
+  it("chamar um cliente de retorno pergunta como foi, e ele sai da lista depois da resposta", async () => {
+    registrarAtividade.mockResolvedValue({});
+    atualizarStatusLead.mockResolvedValue({});
+    listarMeusLeads.mockResolvedValue([{ id: "l1", nome: "Beto Teste", telefone: "81900000001", status: "em_atendimento", criadoEm: horas(-60), precisaAvancar: true, etapas: ["interesse"] }]);
+    listarRetornos.mockResolvedValue([{ atividadeId: "a1", leadId: "l1", nome: "Beto Teste", telefone: "81900000001", proximoContatoEm: horas(-1), atrasado: true, nota: "Mandar a simulação" }]);
+    abrir();
+    const botao = await screen.findByRole("link", { name: "WhatsApp de Beto Teste" });
+    botao.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.click(botao);
+    expect(contatoPendente()).toMatchObject({ id: "l1", tipo: "whatsapp", precisaAvancar: true, etapas: ["interesse"] });
+    act(() => avisarResposta("l1"));
+    expect(screen.queryByText("Retornar para Beto Teste")).toBeNull();
   });
 
   it("sem ninguém esperando, diz que está tudo em dia", async () => {

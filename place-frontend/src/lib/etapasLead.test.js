@@ -24,4 +24,11 @@ describe("etapas do lead", () => {
     expect(caminho.map((e) => e.leads.map((l) => l.id).join())).toEqual(["a", "b", "d", "", "c"]);
     expect(caminho.at(-1).passo).toBe("faça a proposta");
   });
+
+  it("em cada etapa, mostra primeiro o lead com o prazo mais perto", () => {
+    const lead = (id, vaiAoPainelEm) => ({ id, etapas: [], status: "em_atendimento", vaiAoPainelEm });
+    const [conversando] = caminhoDaVenda([lead("sem"), lead("depois", "2026-12-28T12:00:00Z"), lead("antes", "2026-12-26T12:00:00Z")]);
+    expect(conversando.leads.map((l) => l.id)).toEqual(["antes", "depois", "sem"]);
+    expect(conversando.passo).toBe("ofereça simulação ou visita");
+  });
 });

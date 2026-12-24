@@ -24,16 +24,20 @@ export function respostaDaConversa({ renovou, precisaAvancar, etapas } = {}) {
 
 // Do mais longe ao mais perto da venda: a etapa e o próximo passo do corretor.
 const CAMINHO = [
-  ["conversa", "Conversando"],
+  ["conversa", "Conversando", "ofereça simulação ou visita"],
   ["interesse", "Quer simular ou visitar", "marque a visita"],
   ["documentos", "Vai mandar documentos", "cobre os documentos"],
   ["visita_marcada", "Visita marcada", "confirme o horário"],
   ["visita_realizada", "Já visitou", "faça a proposta"],
 ];
 
+// Primeiro o lead com o prazo mais perto. Quem não tem prazo vai para o fim.
+const prazo = (l) => (l.vaiAoPainelEm ? new Date(l.vaiAoPainelEm).getTime() : Infinity);
+const porPrazo = (a, b) => (prazo(a) === prazo(b) ? 0 : prazo(a) - prazo(b));
+
 /** Leads em atendimento em cada etapa (cada um conta na mais adiantada) e o próximo passo para levar à seguinte. */
 export function caminhoDaVenda(leads = []) {
-  const ativos = leads.filter((l) => l.status === "em_atendimento").map((lead) => ({
+  const ativos = leads.filter((l) => l.status === "em_atendimento").sort(porPrazo).map((lead) => ({
     lead,
     posicao: Math.max(0, ...(lead.etapas ?? []).map((e) => CAMINHO.findIndex(([id]) => id === e))),
   }));

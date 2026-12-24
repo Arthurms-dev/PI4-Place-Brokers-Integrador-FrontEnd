@@ -68,11 +68,11 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   const fimDoDia = new Date(agora);
   fimDoDia.setHours(23, 59, 59, 999);
   const doDia = [
-    ...retornos.filter((r) => new Date(r.proximoContatoEm) <= fimDoDia).map((r) => ({
+    ...retornos.filter((r) => new Date(r.proximoContatoEm) <= fimDoDia && !atendidos.has(r.leadId)).map((r) => ({
       id: `r${r.atividadeId}`, leadId: r.leadId, data: new Date(r.proximoContatoEm), para: `/corretor/leads?lead=${encodeURIComponent(r.leadId)}`, foto: fotoDe(r.empreendimento),
       titulo: `Retornar para ${r.nome}`, detalhe: [r.empreendimento?.nome, r.nota].filter(Boolean).join(". "),
       quando: r.atrasado ? `Atrasado, era ${horario(r.proximoContatoEm)}` : `Hoje, ${horario(r.proximoContatoEm)}`, cor: r.atrasado ? "text-[#ff8a80]" : "text-gold",
-      nome: r.nome, telefone: r.telefone,
+      nome: r.nome, telefone: r.telefone, onContato: (tipo) => contato(leads.find((l) => l.id === r.leadId) ?? { id: r.leadId, nome: r.nome }, tipo),
     })),
     ...compromissos.map((c) => ({
       id: `c${c.id}`, data: new Date(c.dataHora), para: "/corretor/agenda", foto: fotoDe(c.empreendimento),
@@ -105,31 +105,36 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
         </div>
       ) : (
         <ul className="divide-y divide-line-soft px-4 sm:px-5">
-          {(tudo ? itens : itens.slice(0, MOSTRAR)).map((i) => (
-            <li key={i.id} className="group relative flex items-center gap-3.5 py-3.5">
-              <FotoImovel src={i.foto} className="size-14 sm:h-16 sm:w-20" />
+          {(tudo ? itens : itens.slice(0, MOSTRAR)).map((i, posicao) => {
+            // O primeiro é por onde começar: maior e com os botões cheios. Os outros ficam mais quietos.
+            const primeiro = posicao === 0;
+            return (
+            <li key={i.id} className={cn("group relative flex items-center gap-x-3 sm:gap-x-3.5", primeiro ? "flex-wrap gap-y-3.5 pb-5 pt-3 sm:flex-nowrap" : "py-3.5")}>
+              <FotoImovel src={i.foto} className={primeiro ? "size-[4.5rem] sm:h-24 sm:w-32" : "size-14 sm:h-16 sm:w-20"} />
               <div className="min-w-0 flex-1">
-                <Link to={i.para} className="line-clamp-2 text-[0.9375rem] font-bold leading-snug after:absolute after:inset-0 group-hover:text-gold sm:text-base">{i.titulo}</Link>
-                <p className="truncate text-sm text-ink-2">{i.detalhe}</p>
-                <p className={cn("text-sm font-semibold", i.cor)}>{i.quando}</p>
+                <Link to={i.para} className={cn("line-clamp-2 font-bold leading-snug after:absolute after:inset-0 group-hover:text-gold", primeiro ? "text-lg sm:text-xl" : "text-[0.9375rem] sm:text-base")}>{i.titulo}</Link>
+                <p className="line-clamp-2 text-sm text-ink-2">{i.detalhe}</p>
+                <p className={cn("text-balance font-semibold", primeiro ? "text-[0.9375rem]" : "text-sm", i.cor)}>{i.quando}</p>
               </div>
-              <div className="relative z-[1] flex shrink-0 gap-2">
-                {i.aceitar && <Link to="/corretor/leads" className="inline-flex h-11 items-center rounded-xl bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]">Aceitar</Link>}
+              <div className={cn("relative z-[1] flex shrink-0 gap-2", primeiro && "w-full sm:w-auto")}>
+                {i.aceitar && <Link to="/corretor/leads" className={cn("inline-flex h-11 items-center justify-center rounded-xl bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]", primeiro && "max-sm:flex-1")}>Aceitar</Link>}
                 {!i.aceitar && i.telefone && (
                   <>
                     <a href={linkWhatsApp(i.telefone)} target="_blank" rel="noreferrer" onClick={() => i.onContato?.("whatsapp")} aria-label={`WhatsApp de ${i.nome}`}
-                      className="inline-flex size-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-semibold text-[#06210f] transition hover:brightness-110 xl:w-auto xl:px-4">
-                      <Icon name="messageCircle" className="size-5" /> <span className="hidden xl:inline">WhatsApp</span>
+                      className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition",
+                        primeiro ? "bg-[#25D366] px-4 text-[#06210f] hover:brightness-110 max-sm:flex-1" : "w-11 bg-[#25D366]/15 text-[#5fe08f] hover:bg-[#25D366]/25 xl:w-auto xl:px-4")}>
+                      <Icon name="messageCircle" className="size-5" /> <span className={primeiro ? undefined : "hidden xl:inline"}>WhatsApp</span>
                     </a>
                     <a href={linkLigar(i.telefone)} onClick={() => i.onContato?.("ligacao")} aria-label={`Ligar para ${i.nome}`}
-                      className="grid size-11 place-items-center rounded-xl border border-line bg-white/[0.04] transition-colors hover:border-gold">
-                      <Icon name="phone" className="size-4.5" />
+                      className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-white/[0.04] text-sm font-semibold transition-colors hover:border-gold", primeiro ? "px-4 max-sm:flex-1" : "w-11")}>
+                      <Icon name="phone" className="size-4.5" /> {primeiro && "Ligar"}
                     </a>
                   </>
                 )}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
       {itens.length > MOSTRAR && (
@@ -262,7 +267,7 @@ export default function CorretorHomePage() {
       {imoveis.length > 0 && (
         <section aria-labelledby="imoveis-recentes">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="imoveis-recentes" className="text-lg font-bold tracking-tight">{vistos.length ? "Você abriu por último" : "Atualizados recentemente"}</h2>
+            <h2 id="imoveis-recentes" className="text-lg font-bold tracking-tight">{vistos.length ? "Você abriu por último" : "Imóveis atualizados"}</h2>
             <Link to="/corretor/empreendimentos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold hover:underline">Ver todos <Icon name="chevronRight" className="size-4" /></Link>
           </div>
           <div className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0">
