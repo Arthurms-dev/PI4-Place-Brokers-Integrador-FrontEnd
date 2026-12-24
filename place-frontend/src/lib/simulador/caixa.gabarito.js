@@ -226,7 +226,7 @@ export const CAIXA = [
   },
 ];
 
-// Mais cinco, de 24/12/2026, fora do Minha Casa, Minha Vida, em empreendimento financiado na Caixa.
+// Mais sete, de 24/12/2026, fora do Minha Casa, Minha Vida. Só a última é sem obra financiada na Caixa.
 // Imóvel novo no Recife, com dados de teste. Mesmo formato de parcelas.
 export const CAIXA_LINHAS = [
   {
@@ -309,6 +309,40 @@ export const CAIXA_LINHAS = [
       [260, 2573.48, 485.72, 3123.8, 91437.6],
       [312, 1756.66, 9.16, 1830.42, 1725.12],
       [313, 1740.95, 0.0, 1765.95, 0.0],
+    ],
+  },
+  {
+    nome: "SBPE, SAC, comprador de 23 anos", linha: "sbpe", sistema: "SAC", dados: { nascimento: "2003-06-10" }, prazo: 420, entrada: 45000, financiamento: 405000, juros: 10.9259, jurosEfetivos: 11.49,
+    primeiraParcela: 4744.14, ultimaParcela: 998.05, total: 1219751.04, cet: 11.88, cesh: 1.96,
+    parcelas: [
+      [1, 4651.78, 37.58, 4744.06, 404035.71],
+      [2, 4643.0, 37.49, 4735.19, 403071.42],
+      [30, 4397.17, 36.1, 4487.97, 376071.3],
+      [90, 3870.38, 36.91, 3961.99, 318213.9],
+      [150, 3343.59, 40.09, 3438.38, 260356.5],
+      [210, 2816.81, 51.03, 2922.54, 202499.1],
+      [270, 2290.02, 55.83, 2400.55, 144641.7],
+      [330, 1763.23, 58.67, 1876.6, 86784.3],
+      [390, 1236.45, 44.34, 1335.49, 28926.9],
+      [419, 981.83, 1.48, 1038.01, 962.49],
+      [420, 973.05, 0.0, 998.05, 0.0],
+    ],
+  },
+  {
+    nome: "SBPE, SAC, sem obra da Caixa", linha: "sbpe", sistema: "SAC", dados: { obraCaixa: false }, prazo: 420, entrada: 90000, financiamento: 360000, juros: 10.9259, jurosEfetivos: 11.49,
+    primeiraParcela: 4231.37, ultimaParcela: 889.96, total: 1121373.23, cet: 12.17, cesh: 3.77,
+    parcelas: [
+      [1, 4134.91, 41.66, 4231.27, 359142.86],
+      [2, 4127.11, 41.56, 4223.37, 358285.72],
+      [3, 4119.3, 55.04, 4229.04, 357428.58],
+      [63, 3651.05, 77.11, 3782.86, 306000.18],
+      [123, 3182.8, 98.26, 3335.76, 254571.78],
+      [183, 2714.55, 137.32, 2906.57, 203143.38],
+      [243, 2246.3, 232.58, 2533.58, 151714.98],
+      [303, 1778.05, 273.88, 2106.63, 100286.58],
+      [363, 1309.79, 159.23, 1523.72, 48858.18],
+      [419, 872.76, 2.8, 930.26, 858.34],
+      [420, 864.96, 0.0, 889.96, 0.0],
     ],
   },
 ];

@@ -14,7 +14,7 @@
 // [10] SBPE: 80% no SAC e 70% na Price (Caixa, 2026); teto do SFH da Resolução CMN nº 5.255/2025.
 // [11] Fase de obra: cartilha "Juros na fase de obras" da Caixa (juros e TR sobre o valor já liberado, seguro de vida e taxa).
 //      O terreno sai na assinatura (fgts.gov.br, Financiamentos). TR: Banco Central, série 7811, consultada em 24/12/2026.
-// [12] Simulador da Caixa, 24/12/2026: Pró-Cotista e SBPE com taxa de balcão, em empreendimento financiado na Caixa.
+// [12] Simulador da Caixa, 24/12/2026: Pró-Cotista e SBPE com taxa de balcão, com e sem obra financiada na Caixa.
 
 const VIGENCIAS = [
   {
@@ -45,18 +45,18 @@ const VIGENCIAS = [
     tarifaAvaliacao: 0.015, // [4] sobre o valor financiado; entra só no CET
     descontoCeshMensal: 0.008005, // [4] deduzido: com ele, o CESH das dez simulações bate
 
-    // [12] Fora do Minha Casa, Minha Vida, conferido com cinco simulações da Caixa.
+    // [12] Fora do Minha Casa, Minha Vida, conferido com sete simulações da Caixa.
     linhas: {
       pro_cotista: { juros: 8.66, cota: { SAC: 0.8, PRICE: 0.6 }, tetoImovel: 1000000 }, // [9]
-      // `cotaObraCaixa`: prédio com obra financiada pela Caixa. `cota`: os outros [10], ainda sem simulação para conferir.
-      sbpe: { jurosEfetivos: 11.49, cota: { SAC: 0.8, PRICE: 0.7 }, cotaObraCaixa: { SAC: 0.9, PRICE: 0.8 }, prazoMaximo: { PRICE: 360 }, tetoImovel: 2250000 },
+      // `cotaObraCaixa`: prédio com obra financiada pela Caixa. `cota`: os outros; na Price, a cota vem de [10], ainda sem simulação para conferir.
+      sbpe: { jurosEfetivos: 11.49, cota: { SAC: 0.8, PRICE: 0.7 }, cotaObraCaixa: { SAC: 0.9, PRICE: 0.8 }, prazoMaximo: { PRICE: 360 }, tarifaAvaliacao: 841.44, tetoImovel: 2250000 },
     },
-    // Seguro dessas linhas, nas mesmas medidas de `seguros`. Até 30 anos falta simulação: vale a taxa de 31 a 35, que é maior ou igual.
+    // Seguro dessas linhas, nas mesmas medidas de `seguros`.
     segurosLinhas: [
       {
         id: "a", rotulo: "Seguro A", dfi: 0.0066,
         mip: [
-          [35, 0.0116], [40, 0.0154], [45, 0.0252], [50, 0.0386], [55, 0.0676], [60, 0.1533],
+          [25, 0.0093], [30, 0.0096], [35, 0.0116], [40, 0.0154], [45, 0.0252], [50, 0.0386], [55, 0.0676], [60, 0.1533],
           [65, 0.2731], [70, 0.3259], [75, 0.4894], [80, 0.5312],
         ],
       },

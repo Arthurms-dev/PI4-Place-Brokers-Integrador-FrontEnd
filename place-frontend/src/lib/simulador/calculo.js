@@ -152,7 +152,7 @@ export function detalharSeguro(seguro, contrato, regras) {
   const { financiamento, subsidio } = contrato;
   const seguroAVista = seguroNaAssinatura(seguro, contrato);
   const parcelas = montarParcelas({ ...contrato, seguro });
-  const recebido = financiamento + subsidio - seguroAVista - financiamento * (contrato.tarifaAvaliacao ?? regras.tarifaAvaliacao);
+  const recebido = financiamento + subsidio - seguroAVista - (contrato.tarifaAvaliacao ?? financiamento * regras.tarifaAvaliacao);
   const segurosPresente = parcelas.reduce((soma, p) => soma + (p.mip + p.dfi) / (1 + regras.descontoCeshMensal) ** p.numero, 0);
   return {
     id: seguro.id,
@@ -186,9 +186,9 @@ function condicoesDaLinha(dados, municipio, regras) {
   const l = regras.linhas[linha];
   if (linha === "pro_cotista" && !cotista) return naoAtende("cotista");
   if (valorImovel > l.tetoImovel) return naoAtende("teto", { teto: l.tetoImovel });
-  // No SBPE a Caixa não põe a tarifa de avaliação no CET.
+  // No SBPE a tarifa de avaliação é um valor fixo, em reais, e só existe quando a Caixa não financia a obra.
   return linha === "sbpe"
-    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: (dados.obraCaixa ? l.cotaObraCaixa : l.cota)[sistema], prazoMaximo: l.prazoMaximo[sistema], tarifaAvaliacao: 0 }
+    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: (dados.obraCaixa ? l.cotaObraCaixa : l.cota)[sistema], prazoMaximo: l.prazoMaximo[sistema], tarifaAvaliacao: dados.obraCaixa ? 0 : l.tarifaAvaliacao }
     : { ok: true, juros: l.juros, cota: l.cota[sistema] };
 }
 
