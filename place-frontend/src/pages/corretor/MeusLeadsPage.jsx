@@ -201,7 +201,7 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
       {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
       {lead.saidaMotivo && <p className="text-sm text-ink-2">{lead.encerradoPeloCorretor ? "Você encerrou" : "Encerrado pelo gerente"}: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}. Para reabrir, fale com o seu gerente.</p>}
 
-      {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. A próxima não segura mais o prazo.</p>}
+      {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. O prazo continua correndo.</p>}
 
       {ativo ? (
         <AtendimentoLead lead={lead} retorno={retorno} onIniciarAtendimento={(l) => onStatus(l.id, "em_atendimento")} onRetorno={onRetorno} />

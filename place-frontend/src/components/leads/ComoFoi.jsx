@@ -137,7 +137,7 @@ export function ComoFoi() {
                   <button type="button" autoFocus disabled={salvando} onClick={() => setPasso("conversei")} className={`${resposta} bg-gold-gradient text-[#1a1408] hover:brightness-110`}>
                     <Icon name="messageCircle" className="size-6" /> Conversei
                   </button>
-                  <button type="button" disabled={salvando} onClick={() => registrar({ resultado: "nao_atendeu" }, "Tentativa anotada. Só a primeira segura o lead, por 24 horas.")}
+                  <button type="button" disabled={salvando} onClick={() => registrar({ resultado: "nao_atendeu" }, "Tentativa anotada. O prazo continua correndo.")}
                     className={`${resposta} border border-line bg-white/[0.04] text-ink hover:border-gold`}>
                     <Icon name="clock" className="size-6 text-ink-2" /> {ligou ? "Não atendeu" : "Não respondeu"}
                   </button>
