@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* As fontes ficam no próprio site: abre mais rápido e ninguém precisa se conectar ao Google. */
+@font-face {
+  font-family: "Manrope";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/fonts/playfair-display.woff2") format("woff2");
+}
+
 @theme {
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-fade-up: fade-up 0.5s ease-out both;

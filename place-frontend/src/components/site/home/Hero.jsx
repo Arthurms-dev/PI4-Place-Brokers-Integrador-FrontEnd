@@ -96,7 +96,9 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                   fetchPriority="high"
                   decoding="async"
                   onError={() => setComErro((atual) => (atual.includes(destaque.id) ? atual : [...atual, destaque.id]))}
-                  className="pb-c-photo-image absolute inset-0 h-full w-full object-cover"
+                  // A miniatura aparece na hora e a foto grande entra por cima.
+                  style={destaque.miniatura ? { backgroundImage: `url("${destaque.miniatura}")` } : undefined}
+                  className="pb-c-photo-image absolute inset-0 h-full w-full bg-cover bg-center object-cover"
                 />
               ) : (
                 // Enquanto os destaques carregam (a API do plano gratuito pode demorar para acordar): fundo da marca Place.

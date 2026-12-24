@@ -1,6 +1,7 @@
 import { Icon } from "@/components/ui/Icon";
 
-export function Foto({ p, className = "", sizes = "(min-width: 768px) 360px, 90vw" }) {
+// 640 px bastam para um card no celular. O navegador pediria a foto de 1.600 px por causa da tela de alta densidade.
+export function Foto({ p, className = "", sizes = "(min-width: 768px) 360px, 210px" }) {
   if (!p.image) {
     return (
       <div
