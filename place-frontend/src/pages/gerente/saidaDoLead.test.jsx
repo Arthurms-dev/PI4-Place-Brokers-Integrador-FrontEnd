@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { LeadsDoTime } from "./GerenteLeadsPage";
@@ -38,7 +38,8 @@ describe("saída do lead", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Reatribuir Davi Melo" }), "c1");
     await user.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(reatribuir).toHaveBeenCalledWith("l1", "c1");
-    expect(await screen.findByText("Lead de Davi Melo reaberto com Bruno.")).toBeInTheDocument();
+    // A mensagem passa da ficha para a página quando a ficha fecha.
+    await waitFor(() => expect(screen.getByText("Lead de Davi Melo reaberto com Bruno.")).toBeInTheDocument());
   });
 
   it("some depois de marcada, em lead vendido e para o diretor", () => {
