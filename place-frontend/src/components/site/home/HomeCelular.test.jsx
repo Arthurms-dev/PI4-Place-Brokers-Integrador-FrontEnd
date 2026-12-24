@@ -3,6 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Cidades, { agruparCidades, separarCidades } from "./Cidades";
 import AcessoExclusivo from "./AcessoExclusivo";
+import ListaEmpreendimentos from "./ListaEmpreendimentos";
 import { colunasNoPc } from "./SegmentosVitrine";
 import SiteFooter from "../SiteFooter";
 
@@ -74,6 +75,29 @@ describe("Perfis no PC", () => {
   it("dá uma coluna mais larga ao perfil de nome mais longo", () => {
     const segs = ["Minha Casa Minha Vida", "Médio padrão", "Alto padrão", "Litoral"].map((rotulo) => ({ rotulo }));
     expect(colunasNoPc(segs)).toBe("1.3fr 1fr 1fr 1fr");
+  });
+});
+
+describe("Lista no celular", () => {
+  const imoveis = Array.from({ length: 20 }, (_, i) => ({ id: `i${i}`, title: `Imóvel ${i}`, cidade: "Recife", bairro: "Centro" }));
+  const abrir = (celular) => {
+    vi.stubGlobal("matchMedia", (consulta) => ({ matches: celular && consulta.includes("639px"), addEventListener() {}, removeEventListener() {} }));
+    render(<MemoryRouter><ListaEmpreendimentos itens={imoveis} chips={[]} segmento="" onSegmento={() => {}} onFalar={() => {}} /></MemoryRouter>);
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("começa com 4 e cada toque traz mais 8", () => {
+    abrir(true);
+    expect(screen.getAllByRole("article")).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Ver mais 8 empreendimentos (faltam 16)" }));
+    expect(screen.getAllByRole("article")).toHaveLength(12);
+  });
+
+  it("no PC continua de 6 em 6", () => {
+    abrir(false);
+    expect(screen.getAllByRole("article")).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: "Ver mais 6 empreendimentos (faltam 14)" }));
+    expect(screen.getAllByRole("article")).toHaveLength(12);
   });
 });
 

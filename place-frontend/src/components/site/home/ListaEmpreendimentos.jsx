@@ -9,9 +9,11 @@ import { Etiquetas, Foto } from "./pecas";
 
 const POR_PAGINA = 6;
 const POR_PAGINA_CELULAR = 4;
-// No celular a lista fica em uma coluna: menos cartões por vez deixam a página mais curta.
-const porPagina = () =>
-  typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)")?.matches ? POR_PAGINA_CELULAR : POR_PAGINA;
+const MAIS_NO_CELULAR = 8;
+const noCelular = () => typeof window !== "undefined" && Boolean(window.matchMedia?.("(max-width: 639px)")?.matches);
+// No celular a lista fica em uma coluna: começa curta e cada toque em "Ver mais" traz mais imóveis.
+const porPagina = () => (noCelular() ? POR_PAGINA_CELULAR : POR_PAGINA);
+const quantosMais = () => (noCelular() ? MAIS_NO_CELULAR : POR_PAGINA);
 
 export function CartaoImovel({ p, i, onFalar }) {
   const destino = `/imoveis/${p.id}`;
@@ -233,10 +235,10 @@ export default function ListaEmpreendimentos({
       {lista.length > limite && (
         <button
           type="button"
-          onClick={() => setLimite((atual) => atual + porPagina())}
+          onClick={() => setLimite((atual) => atual + quantosMais())}
           className="mx-auto mt-8 block min-h-12 rounded-full border border-line bg-white px-8 text-sm font-bold text-[#0d203b] transition-colors hover:border-[#c89650]"
         >
-          Ver mais {Math.min(porPagina(), lista.length - limite)} empreendimentos (faltam {lista.length - limite})
+          Ver mais {Math.min(quantosMais(), lista.length - limite)} empreendimentos (faltam {lista.length - limite})
         </button>
       )}
     </section>
