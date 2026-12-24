@@ -33,7 +33,8 @@ function Coqueiro({ x, y, escala, espelhado }) {
   );
 }
 
-export function CenaRecife({ className = "" }) {
+/** `calma`: sem as janelas acesas, para textos e valores que ficam por cima da cidade. */
+export function CenaRecife({ className = "", calma = false }) {
   return (
     <svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className={className}>
       <defs>
@@ -54,7 +55,7 @@ export function CenaRecife({ className = "" }) {
       <path d={LONGE} fill="#2c4263" opacity=".75" />
       <path d={MEIO} fill="#1a3152" />
       <path d={contorno(PERTO, CHAO)} fill="#0f2443" />
-      {JANELAS.map((j) => <rect key={`${j.x}-${j.y}`} x={j.x} y={j.y} width="4" height="5" fill="#f3c47a" opacity=".55" />)}
+      {!calma && JANELAS.map((j) => <rect key={`${j.x}-${j.y}`} x={j.x} y={j.y} width="4" height="5" fill="#f3c47a" opacity=".55" />)}
       <rect y={CHAO} width="1200" height="90" fill="url(#sim-rio)" />
       <path d={`M0 368h610v24H0z${ARCOS}`} fill="#0b1d38" fillRule="evenodd" />
       {REFLEXOS.map(([x, y, w]) => <rect key={x} x={x} y={y} width={w} height="1.6" rx="1" fill="#e9ad5a" opacity=".28" />)}

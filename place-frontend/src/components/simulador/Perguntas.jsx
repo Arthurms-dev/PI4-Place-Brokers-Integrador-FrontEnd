@@ -36,6 +36,16 @@ const GRUPOS = [
 const oQueFalta = (p, dados) => (p.opcoes ? dados[p.id] == null && "Escolha uma opção." : p.falta(dados)) || null;
 const noCelular = () => Boolean(window.matchMedia?.("(max-width: 1023px)")?.matches);
 
+/** Lista de opções com a seta alinhada ao texto do campo (a do navegador cola na borda). */
+function Lista({ className, children, ...props }) {
+  return (
+    <span className="relative mt-1.5 block">
+      <select {...props} className={`${className} appearance-none truncate border-line pr-11 focus:border-gold`}>{children}</select>
+      <Icon name="chevronDown" className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-2" />
+    </span>
+  );
+}
+
 /** O prédio acende conforme as respostas chegam e já mostra o que dá para saber. */
 function Painel({ dados, empreendimento, passo }) {
   const respondidas = PERGUNTAS.filter((p) => !oQueFalta(p, dados)).length;
@@ -174,10 +184,10 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
                       <div className="grid gap-4 lg:grid-cols-3">
                         <label className="block text-sm text-ink-2">
                           Empreendimento
-                          <select value={dados.empreendimentoId} onChange={(e) => escolherImovel(e.target.value)} className={`${campo} mt-1.5 border-line focus:border-gold`}>
+                          <Lista value={dados.empreendimentoId} onChange={(e) => escolherImovel(e.target.value)} className={campo}>
                             <option value="">Outro imóvel</option>
                             {empreendimentos.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
-                          </select>
+                          </Lista>
                         </label>
                         <label className="block text-sm text-ink-2">
                           Valor do imóvel
@@ -185,9 +195,9 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
                         </label>
                         <label className="block text-sm text-ink-2">
                           Cidade
-                          <select value={dados.cidade} onChange={(e) => mudar(p.id, { cidade: e.target.value })} className={`${campo} mt-1.5 border-line focus:border-gold`}>
+                          <Lista value={dados.cidade} onChange={(e) => mudar(p.id, { cidade: e.target.value })} className={campo}>
                             {MUNICIPIOS_PE.map((m) => <option key={m.nome}>{m.nome}</option>)}
-                          </select>
+                          </Lista>
                         </label>
                         {imovel && (
                           <div className="animate-fade-in flex items-center gap-3.5 lg:col-span-3">

@@ -150,7 +150,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
       )}
 
       <section className="relative overflow-hidden rounded-3xl border border-line">
-        <CenaRecife className="absolute inset-0 size-full" />
+        <CenaRecife calma className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-linear-to-b from-[#081730]/70 via-[#081730]/45 to-[#081730]/55 lg:bg-linear-to-r lg:from-[#081730]/85 lg:via-[#081730]/30 lg:to-[#081730]/65" />
         <div className="relative flex flex-col gap-8 px-5 pt-6 sm:px-9 lg:flex-row lg:items-end lg:justify-between lg:pt-9">
           <div className="lg:self-start lg:pb-16">
