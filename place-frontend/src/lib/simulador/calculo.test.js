@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calcularSubsidio, detalharSeguro, encargosDaObra, imoveisQueCabem, jurosDaObra, mesesAteAsChaves, simular, somarMeses } from "./calculo";
-import { CAIXA } from "./caixa.gabarito";
+import { CAIXA, CAIXA_LINHAS } from "./caixa.gabarito";
 import { buscarMunicipio, MUNICIPIOS_PE } from "./municipiosPE";
 import { regrasEm } from "./regras";
 
@@ -111,12 +111,25 @@ describe("regras de 2027 (Resolução CCFGTS 1.171)", () => {
 });
 
 describe("fora do Minha Casa, Minha Vida", () => {
+  it.each(CAIXA_LINHAS)("bate com a simulação da Caixa: $nome", (caixa) => {
+    const { linha, sistema, prazo, entrada, financiamento, jurosEfetivos } = caixa;
+    const r = simular({ ...CASO, valorImovel: 450000, renda: 20000, nascimento: "1991-03-15", data: "2026-12-24", obraCaixa: true, ...caixa.dados, linha, sistema });
+    expect(r).toMatchObject({ ok: true, prazo, entrada, financiamento, jurosEfetivos });
+    expect(r.jurosNominais).toBeCloseTo(caixa.juros, 4);
+    const [s] = r.seguros;
+    expect(s.parcelas).toHaveLength(prazo);
+    for (const [numero, prestacao, mip, total, saldo] of caixa.parcelas) {
+      expect(s.parcelas[numero - 1]).toMatchObject({ numero, prestacao, mip, total, saldo });
+    }
+    expect(s).toMatchObject({ ultimaParcela: caixa.ultimaParcela, total: caixa.total, cet: caixa.cet, cesh: caixa.cesh });
+    expect(Math.abs(s.primeiraParcela - caixa.primeiraParcela)).toBeLessThan(0.021);
+  });
+
   const ALTO = { ...CASO, valorImovel: 600000, renda: 20000 };
 
-  it("SBPE: taxa efetiva do banco, cota de 80% no SAC e 70% na Price, sem subsídio", () => {
+  it("SBPE: sem obra da Caixa, cota de 80% no SAC e 70% na Price; com a taxa que o corretor informar", () => {
     const sac = simular({ ...ALTO, linha: "sbpe" });
-    expect(sac).toMatchObject({ ok: true, financiamento: 480000, entrada: 120000, subsidio: 0, jurosEfetivos: 10.99, taxaAdministracao: 25 });
-    expect(sac.jurosNominais).toBeCloseTo(10.47, 2);
+    expect(sac).toMatchObject({ ok: true, financiamento: 480000, entrada: 120000, subsidio: 0, jurosEfetivos: 11.49, taxaAdministracao: 25 });
     expect(simular({ ...ALTO, linha: "sbpe", sistema: "PRICE", renda: 30000 }).financiamento).toBe(420000);
     expect(simular({ ...ALTO, linha: "sbpe", jurosEfetivos: 12 }).jurosEfetivos).toBe(12);
   });

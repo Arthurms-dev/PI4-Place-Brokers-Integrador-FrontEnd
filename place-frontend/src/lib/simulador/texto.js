@@ -24,7 +24,7 @@ export const LINHAS = [
   { id: "sbpe", nome: "SBPE" },
 ];
 export const nomeDaLinha = (id) => LINHAS.find((l) => l.id === id).nome;
-export const AVISO_LINHA = "Conta feita com a taxa divulgada em 2026 e com os seguros do Minha Casa, Minha Vida. Confirme com o banco.";
+export const AVISO_SBPE = "Taxa, seguro e entrada mudam de banco para banco. A conta usa os da Caixa, sem desconto de relacionamento.";
 
 /** Por que o cliente não entra na linha, em poucas palavras. */
 export function porQueNao({ motivo, teto }) {

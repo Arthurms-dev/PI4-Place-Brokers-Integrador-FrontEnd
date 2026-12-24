@@ -1,6 +1,6 @@
 // Cálculo do simulador: funções puras, sem tela, sem rede e sem guardar nada.
 // Os arredondamentos seguem as simulações da Caixa usadas nos testes.
-import { regrasEm } from "./regras";
+import { regrasEm, segurosDaLinha } from "./regras";
 import { buscarMunicipio } from "./municipiosPE";
 
 const arred = (x, casas) => Math.round(x * 10 ** casas + 1e-6) / 10 ** casas;
@@ -186,15 +186,15 @@ function condicoesDaLinha(dados, municipio, regras) {
   const l = regras.linhas[linha];
   if (linha === "pro_cotista" && !cotista) return naoAtende("cotista");
   if (valorImovel > l.tetoImovel) return naoAtende("teto", { teto: l.tetoImovel });
-  // A tarifa do SBPE é um valor fixo de cada banco: fica fora do CET.
+  // No SBPE a Caixa não põe a tarifa de avaliação no CET.
   return linha === "sbpe"
-    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: l.cota[sistema], tarifaAvaliacao: 0 }
+    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: (dados.obraCaixa ? l.cotaObraCaixa : l.cota)[sistema], prazoMaximo: l.prazoMaximo[sistema], tarifaAvaliacao: 0 }
     : { ok: true, juros: l.juros, cota: l.cota[sistema] };
 }
 
 /**
  * Simula a compra de imóvel residencial novo em Pernambuco, na linha de crédito escolhida.
- * @param {{ linha?: "mcmv"|"pro_cotista"|"sbpe", jurosEfetivos?: number, valorImovel: number, cidade: string, renda: number,
+ * @param {{ linha?: "mcmv"|"pro_cotista"|"sbpe", jurosEfetivos?: number, obraCaixa?: boolean, valorImovel: number, cidade: string, renda: number,
  *   nascimento: string, cotista: boolean, unipessoal: boolean,
  *   jaTeveSubsidio?: boolean, temOutroImovel?: boolean, temFinanciamento?: boolean, entrada?: number, parcelaMaxima?: number,
  *   prazo?: number, sistema?: "SAC"|"PRICE", data?: string, resumo?: boolean }} dados nascimento e data em AAAA-MM-DD; use o participante mais velho
@@ -211,7 +211,7 @@ export function simular(dados) {
   const { juros, cota, tarifaAvaliacao } = condicoes;
   const mcmv = linha === "mcmv";
 
-  const prazoMaximo = prazoMaximoPara(nascimento, data, regras);
+  const prazoMaximo = Math.min(prazoMaximoPara(nascimento, data, regras), condicoes.prazoMaximo ?? Infinity);
   if (prazoMaximo < 1) return naoAtende("idade");
   const prazo = Math.min(dados.prazo || prazoMaximo, prazoMaximo);
   const idade = idadeEm(nascimento, data);
@@ -219,11 +219,12 @@ export function simular(dados) {
   const subsidio = mcmv ? calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio: dados.jaTeveSubsidio }, regras) : 0;
   const taxaAdministracao = mcmv && renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;
 
+  const opcoesDeSeguro = segurosDaLinha(linha, regras);
   // Quanto cabe na renda: a 1ª parcela com o seguro mais caro não passa do limite.
   const limiteParcela = Math.min(renda * regras.comprometimento, parcelaMaxima || Infinity);
   const fator = fatorPrimeiraPrestacao(sistema, juros / 1200, prazo);
   const pelaRenda = Math.min(
-    ...regras.seguros.map((s) => (limiteParcela - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fator + taxaMip(s, idade))),
+    ...opcoesDeSeguro.map((s) => (limiteParcela - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fator + taxaMip(s, idade))),
   );
   const pelaCota = valorImovel * cota;
   const pelaEntrada = valorImovel - subsidio - entrada;
@@ -233,9 +234,9 @@ export function simular(dados) {
   const contrato = { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio, tarifaAvaliacao };
   // `resumo`: só entrada e primeira parcela, para comparar muitos imóveis sem montar as parcelas de cada um.
   if (dados.resumo) {
-    return { ok: true, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...regras.seguros.map((s) => primeiraParcela(s, contrato))) };
+    return { ok: true, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...opcoesDeSeguro.map((s) => primeiraParcela(s, contrato))) };
   }
-  const seguros = regras.seguros.map((seguro) => detalharSeguro(seguro, contrato, regras));
+  const seguros = opcoesDeSeguro.map((seguro) => detalharSeguro(seguro, contrato, regras));
 
   return {
     ok: true,

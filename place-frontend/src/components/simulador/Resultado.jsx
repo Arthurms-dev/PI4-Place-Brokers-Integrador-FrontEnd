@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 import { lerAndamento } from "@/lib/andamentoObra";
 import { encargosDaObra, hojeISO, mesesAteAsChaves, simular } from "@/lib/simulador/calculo";
 import { avaliarMorarBem } from "@/lib/simulador/morarBem";
-import { regrasEm } from "@/lib/simulador/regras";
+import { regrasEm, segurosDaLinha } from "@/lib/simulador/regras";
 import { AVISO_MORAR_BEM, avisoDaLinha, avisosDasRegras, composicao, dataBR, explicar, LINHAS, nomeDaLinha, porcento, prazoEmAnos, reais } from "@/lib/simulador/texto";
 
 const CARTAO = "rounded-2xl border border-line bg-card p-5 sm:p-7";
@@ -159,6 +159,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const [ajuste, setAjuste] = useState({ sistema: "SAC", prazo: null, entrada: null, parcelaMaxima: null });
   const [linhaEscolhida, setLinhaEscolhida] = useState(null);
   const [jurosEfetivos, setJurosEfetivos] = useState(() => regrasEm(hojeISO()).linhas.sbpe.jurosEfetivos);
+  const [obraCaixa, setObraCaixa] = useState(true);
   const [obra, setObra] = useState({ meses: null, pronto: null });
   const [seguroId, setSeguroId] = useState(null);
   const [comMorarBem, setComMorarBem] = useState(false);
@@ -170,15 +171,15 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
 
   // `entra`: se o cliente pode usar a linha. `valores`: a menor entrada e a parcela com os ajustes de agora.
   const opcoes = useMemo(() => Object.fromEntries(LINHAS.map(({ id }) => {
-    const daLinha = { ...respostas, linha: id, jurosEfetivos, resumo: true };
+    const daLinha = { ...respostas, linha: id, jurosEfetivos, obraCaixa, resumo: true };
     return [id, { entra: simular(daLinha), valores: simular({ ...daLinha, ...ajuste, entrada: 0 }) }];
-  })), [respostas, ajuste, jurosEfetivos]);
+  })), [respostas, ajuste, jurosEfetivos, obraCaixa]);
   // Sem escolha, fica a primeira em que o cliente entra. A ordem vai da mais barata para a mais cara.
   const linha = opcoes[linhaEscolhida]?.entra.ok ? linhaEscolhida : LINHAS.find((l) => opcoes[l.id].entra.ok)?.id ?? "sbpe";
-  const dados = useMemo(() => ({ ...respostas, linha, jurosEfetivos }), [respostas, linha, jurosEfetivos]);
+  const dados = useMemo(() => ({ ...respostas, linha, jurosEfetivos, obraCaixa }), [respostas, linha, jurosEfetivos, obraCaixa]);
 
   // `minimo`: a menor entrada possível com o prazo, o sistema e a parcela escolhidos.
-  const inicial = useMemo(() => simular(dados), [dados]);
+  const inicial = useMemo(() => simular({ ...dados, sistema: ajuste.sistema }), [dados, ajuste.sistema]);
   const minimo = useMemo(() => simular({ ...dados, ...ajuste, entrada: 0 }), [dados, ajuste]);
   const r = useMemo(() => (ajuste.entrada > minimo.entrada ? simular({ ...dados, ...ajuste }) : minimo), [dados, ajuste, minimo]);
 
@@ -236,7 +237,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const pronto = obra.pronto ?? obraFeita(empreendimento);
   const encargos = r.ok ? encargosDaObra({
     financiamento: r.financiamento, juros: r.jurosNominais, taxaAdministracao: r.taxaAdministracao, nascimento: dados.nascimento, meses, pronto: pronto / 100,
-    seguro: regrasEm(hojeISO()).seguros.find((s) => s.id === seguro.id),
+    seguro: segurosDaLinha(linha, regrasEm(hojeISO())).find((s) => s.id === seguro.id),
   }) : [];
 
   async function gerarPdf(acao) {
@@ -332,7 +333,19 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
             </Ajuste>
           )}
 
-          {r.ok && (
+          {linha === "sbpe" && (
+            <fieldset>
+              <legend className="mb-2 text-sm text-ink-2">Quem financia a obra do prédio</legend>
+              <Escolha total={2} escolhida={obraCaixa ? 0 : 1} className="border border-line bg-side">
+                {[[true, "Caixa"], [false, "Outro banco"]].map(([valor, rotulo]) => (
+                  <button key={rotulo} type="button" aria-pressed={obraCaixa === valor} onClick={() => { setObraCaixa(valor); ajustar({ entrada: null }); }} className={`${opcao(obraCaixa === valor)} font-bold`}>{rotulo}</button>
+                ))}
+              </Escolha>
+              <p className="mt-2 text-sm text-ink-2">Confirme com a construtora: com outro banco, a entrada é maior.</p>
+            </fieldset>
+          )}
+
+          {seguros.length > 1 && (
             <fieldset>
               <legend className="mb-2 text-sm text-ink-2">Seguro obrigatório, com a primeira parcela de cada um</legend>
               <Escolha total={seguros.length} escolhida={seguros.indexOf(seguro)} className="border border-line bg-side">

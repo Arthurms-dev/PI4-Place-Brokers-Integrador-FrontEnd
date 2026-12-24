@@ -2,7 +2,7 @@
 import { jsPDF } from "jspdf";
 import logo from "@/assets/logo-texto-escuro.svg";
 import { hojeISO } from "./calculo";
-import { avisoDaLinha, AVISO_LINHA, AVISO_MORAR_BEM, composicao, dataBR, nomeDaLinha, porcento, prazoEmAnos, reais } from "./texto";
+import { avisoDaLinha, AVISO_SBPE, AVISO_MORAR_BEM, composicao, dataBR, nomeDaLinha, porcento, prazoEmAnos, reais } from "./texto";
 
 const MARGEM = 18;
 const DIREITA = 210 - MARGEM;
@@ -87,7 +87,7 @@ export function montarPdf({ resultado: r, seguro, obra = [], morarBem, fgts, cid
     texto(valor, DIREITA, y + 5.2, { alinhar: "right" });
     y += 8;
   }
-  if (r.linha !== "mcmv") texto(AVISO_LINHA, MARGEM, 257, { tamanho: 8.5, cor: CINZA });
+  if (r.linha === "sbpe") texto(AVISO_SBPE, MARGEM, 257, { tamanho: 8.5, cor: CINZA });
   doc.setFillColor("#fbf3e6").rect(MARGEM, 262, DIREITA - MARGEM, 14, "F");
   texto(avisoDaLinha(r.linha), MARGEM + 5, 270.4, { tamanho: 10.5, forte: true });
 

@@ -1,4 +1,4 @@
-import { AVISO_LINHA, LINHAS, porQueNao, reaisInteiros } from "@/lib/simulador/texto";
+import { AVISO_SBPE, LINHAS, porQueNao, reaisInteiros } from "@/lib/simulador/texto";
 
 /** As linhas de crédito lado a lado, com a menor entrada e a primeira parcela de cada uma. */
 export function Linhas({ opcoes, linha, onEscolher }) {
@@ -30,7 +30,7 @@ export function Linhas({ opcoes, linha, onEscolher }) {
           );
         })}
       </ul>
-      {linha !== "mcmv" && <p className="mt-4 text-sm text-ink-2">{AVISO_LINHA}</p>}
+      {linha === "sbpe" && <p className="mt-4 text-sm text-ink-2">{AVISO_SBPE}</p>}
     </section>
   );
 }

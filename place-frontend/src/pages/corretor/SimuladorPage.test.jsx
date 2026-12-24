@@ -87,14 +87,19 @@ describe("simulador do corretor", () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=9");
     await screen.findByDisplayValue("Edifício Alto");
-    await responder(u, { renda: "2000000" });
+    await responder(u, { renda: "3000000" });
     expect(screen.getByRole("button", { name: /Minha Casa, Minha Vida.*Renda acima de/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^Pró-Cotista/ })).toHaveAttribute("aria-pressed", "true");
     temTexto("Falta para a entrega1 ano e 6 meses");
     temTexto("Por mês, durante a obra");
 
     await u.click(screen.getByRole("button", { name: /^SBPE/ }));
-    temTexto("10,99% ao ano");
+    temTexto("11,49% ao ano");
+    expect(limpo(screen.getByLabelText("Entrada").value)).toBe("R$ 60.000,00");
+    await u.click(screen.getByRole("button", { name: "Outro banco" }));
+    expect(limpo(screen.getByLabelText("Entrada").value)).toBe("R$ 120.000,00");
+    await u.click(screen.getByRole("button", { name: /Prestação fixa/ }));
+    temTexto("360 meses");
     await u.clear(screen.getByLabelText("Juros do banco ao ano"));
     await u.type(screen.getByLabelText("Juros do banco ao ano"), "1150");
     temTexto("11,50% ao ano");
