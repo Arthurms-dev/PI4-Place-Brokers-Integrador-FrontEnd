@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { LeadDetailsDrawer } from "@/components/admin/leads/LeadDetailsDrawer";
 import { LeadsKanban } from "@/components/admin/leads/LeadsKanban";
 import { LeadsSummary } from "@/components/admin/leads/LeadsSummary";
@@ -20,7 +21,9 @@ export default function LeadsPage() {
   const { data, loading, error } = useAsyncData(loadLeadsPage);
   const [leads, setLeads] = useState([]);
   const [view, setView] = useState("table");
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  // "Leads sem corretor", no Início, já abre filtrado.
+  const corretorInicial = useLocation().state?.corretor;
+  const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, ...(corretorInicial && { corretor: corretorInicial }) });
   const [actionError, setActionError] = useState("");
   const [assignNotice, setAssignNotice] = useState(null);
 

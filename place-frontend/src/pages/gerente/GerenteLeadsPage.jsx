@@ -12,6 +12,7 @@ import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
+import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -129,6 +130,7 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
               <button type="button" onClick={onAbrir} className="block w-full truncate text-left after:absolute after:inset-0 group-hover:text-gold">{lead.nome}</button>
             </h3>
             <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
+            {vaiSairDaLista(lead) && <p className="truncate text-sm font-semibold text-[#ff8a80]">Sai da lista {quandoFalado(lead.vaiAoPainelEm)}</p>}
           </div>
           <p className="truncate text-sm text-ink-2">
             {lead.comGerente
@@ -168,8 +170,8 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
     const q = busca.trim().toLowerCase();
     return leads
       .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
-      // Lead que ficou com o gerente ou com o diretor para distribuir vem primeiro.
-      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || new Date(b.criadoEm) - new Date(a.criadoEm));
+      // Primeiro o que ficou com o gerente ou com o diretor para distribuir, depois o que vai sair da lista do corretor.
+      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || Number(vaiSairDaLista(b)) - Number(vaiSairDaLista(a)) || new Date(b.criadoEm) - new Date(a.criadoEm));
   }, [leads, busca, corretorId]);
   const visiveis = semStatus.filter((l) => !status || l.status === status);
   const comVoce = leads.filter((l) => l.comGerente).length;

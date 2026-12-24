@@ -58,4 +58,16 @@ describe("lead que ficou com o gerente", () => {
     expect(screen.getByRole("status")).toHaveTextContent("1 lead está com você para distribuir: nenhum corretor da diretoria com foco");
     expect(screen.getByRole("combobox", { name: "Reatribuir Carla Souza" })).toBeInTheDocument();
   });
+
+  it("lead que vai sair da lista do corretor vem antes dos outros, com o prazo", () => {
+    const parado = { ...doCorretor, id: "l3", nome: "Elisa Nunes", status: "em_atendimento", criadoEm: "2026-11-01T12:00:00Z", vaiAoPainelEm: "2026-12-24T23:01:00Z" };
+    render(
+      <MemoryRouter>
+        <LeadsDoTime membros={membros} leads={[doCorretor, parado]} carregando={false} erro="" atualizarLead={vi.fn()} reatribuir={vi.fn()} titulo="Leads" descricao={() => ""} />
+      </MemoryRouter>,
+    );
+    const [primeiro] = screen.getAllByRole("listitem");
+    expect(within(primeiro).getByText("Elisa Nunes")).toBeInTheDocument();
+    expect(within(primeiro).getByText(/^Sai da lista /)).toBeInTheDocument();
+  });
 });

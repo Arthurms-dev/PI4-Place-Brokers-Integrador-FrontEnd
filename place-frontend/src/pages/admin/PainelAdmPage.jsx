@@ -1,4 +1,5 @@
 import { useOutletContext } from "react-router-dom";
+import { PendenciasDoAdmin } from "@/components/admin/painel-adm/PendenciasDoAdmin";
 import { ResumoOperacional } from "@/components/admin/painel-adm/ResumoOperacional";
 import { ProcuraELeads } from "@/components/admin/painel-adm/ProcuraELeads";
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
@@ -31,6 +32,8 @@ export default function PainelAdmPage (){
 
             <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos no celular"
                 texto="O celular toca quando um lead ficar sem corretor depois das 10h, mesmo com o site fechado." />
+
+            <PendenciasDoAdmin />
 
             <ResumoOperacional/>
 

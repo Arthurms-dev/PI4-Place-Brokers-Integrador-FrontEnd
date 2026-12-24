@@ -3,9 +3,8 @@ import { Meter } from "@/components/admin/dashboard/charts";
 import { Selo, Vazio } from "@/components/admin/equipe/ui";
 import Contagem from "@/components/ui/Contagem";
 import { FotoImovel } from "@/components/ui/FotoImovel";
-import { Icon } from "@/components/ui/Icon";
 import { Numeros } from "@/components/ui/Numeros";
-import { PrecisaDeVoce } from "@/components/ui/PrecisaDeVoce";
+import { AvisoComLink, PrecisaDeVoce } from "@/components/ui/PrecisaDeVoce";
 import { useFotos } from "@/hooks/useFotos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
@@ -13,24 +12,12 @@ import { LeadsParados, TabelaAtendimento, useAtendimentoEquipe } from "@/compone
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
+import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { brl } from "@/lib/format";
 
 const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
-
-/** Aviso com um botão que leva para onde se resolve. */
-function AvisoComLink({ icone, titulo, texto, to, acao }) {
-  return (
-    <section className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold"><Icon name={icone} className="size-4.5 text-gold" /> {titulo}</h2>
-        <p className="mt-0.5 text-sm text-ink-2">{texto}</p>
-      </div>
-      <Link to={to} className="inline-flex h-11 items-center rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">{acao}</Link>
-    </section>
-  );
-}
 
 function Bloco({ titulo, acao, atraso = 0, children }) {
   return (
@@ -77,6 +64,9 @@ export default function GerenteInicioPage() {
     .sort((a, b) => b.vgv - a.vgv);
   const maior = Math.max(...ranking.map((r) => r.vgv), 1);
 
+  // Sem movimentação, o lead sai da lista do corretor e vai para o painel: dá tempo de cobrar ou repassar.
+  const saindo = leads.filter(vaiSairDaLista).sort((a, b) => new Date(a.vaiAoPainelEm) - new Date(b.vaiAoPainelEm));
+  const deQuem = [...new Set(saindo.map((l) => l.corretor?.nome).filter(Boolean))].join(", ");
   const paraDistribuir = leads.filter((l) => l.comGerente).length;
   const indicadores = [
     { rotulo: "VGV confirmado da equipe", valor: <Contagem valor={vgv} formato={(n) => brl(n)} />, destaque: true, to: "/gerente/vendas" },
@@ -103,6 +93,9 @@ export default function GerenteInicioPage() {
         <>
           <PrecisaDeVoce>
             <LeadsParados membros={membros} atendimento={atendimento} />
+            {saindo.length > 0 && (
+              <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead vai sair da lista do corretor" : `${saindo.length} leads vão sair da lista do corretor`} texto={`${saindo.length === 1 ? `Parado com ${deQuem}. Sai` : `Parados com ${deQuem}. O primeiro sai`} ${quandoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
+            )}
             {paraDistribuir > 0 && (
               <AvisoComLink icone="users" titulo={paraDistribuir === 1 ? "1 lead com você para distribuir" : `${paraDistribuir} leads com você para distribuir`} texto="Escolha o corretor que vai atender." to="/gerente/leads" acao="Distribuir" />
             )}

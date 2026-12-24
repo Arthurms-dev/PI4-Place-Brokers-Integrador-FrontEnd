@@ -11,7 +11,7 @@ import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { listarEmpreendimentos, STATUS } from "@/services/empreendimentos";
 import { listarAgendamentos } from "@/services/agenda";
 import { compromissosDeHoje, localDoCompromisso } from "@/lib/agendaCalendario";
-import { situacaoDoLead } from "@/lib/filaLeads";
+import { situacaoDoLead, vaiSairDaLista } from "@/lib/filaLeads";
 import { leadsEsperando, resumirInicio, ultimosAcessos } from "@/lib/inicioCorretor";
 import { atualizarStatusLead, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
@@ -73,7 +73,7 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   ].sort((x, y) => x.data - y.data);
   // Sem movimentação, o lead vai para o painel e outro corretor pode pegar. Quem já tem retorno hoje está em doDia.
   const saindo = leads
-    .filter((l) => l.status === "em_atendimento" && l.vaiAoPainelEm && !atendidos.has(l.id) && !doDia.some((d) => d.leadId === l.id))
+    .filter((l) => vaiSairDaLista(l) && !atendidos.has(l.id) && !doDia.some((d) => d.leadId === l.id))
     .sort((x, y) => new Date(x.vaiAoPainelEm) - new Date(y.vaiAoPainelEm))
     .map((l) => ({
       id: `s${l.id}`, para: `/corretor/leads?lead=${encodeURIComponent(l.id)}`, foto: fotoDe(l.empreendimento),

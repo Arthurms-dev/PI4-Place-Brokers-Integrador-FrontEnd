@@ -11,6 +11,9 @@ export function quandoFalado(iso, agora = new Date()) {
   return `${dia}, ${d.toLocaleTimeString("pt-BR", HORA)}`;
 }
 
+/** Parado há mais de 48 horas: se ninguém falar com o cliente, o lead sai da lista e vai para o painel. */
+export const vaiSairDaLista = (lead) => lead.status === "em_atendimento" && Boolean(lead.vaiAoPainelEm);
+
 /** O que fazer com o lead em aberto: { grupo: "agora" | "marcados" | "conversa", texto, urgente }. */
 export function situacaoDoLead(lead, retorno, agora = new Date()) {
   if (lead.status === "novo") {
