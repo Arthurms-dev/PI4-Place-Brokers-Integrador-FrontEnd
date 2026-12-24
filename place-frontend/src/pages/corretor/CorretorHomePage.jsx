@@ -11,6 +11,7 @@ import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { listarEmpreendimentos, STATUS } from "@/services/empreendimentos";
 import { listarAgendamentos } from "@/services/agenda";
 import { compromissosDeHoje, localDoCompromisso } from "@/lib/agendaCalendario";
+import { situacaoDoLead } from "@/lib/filaLeads";
 import { leadsEsperando, resumirInicio, ultimosAcessos } from "@/lib/inicioCorretor";
 import { atualizarStatusLead, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
@@ -32,7 +33,8 @@ const MOSTRAR = 5;
 
 /**
  * Tudo o que pede o corretor hoje, numa lista só e já na ordem: primeiro quem espera o primeiro
- * contato (quem retorna primeiro leva o cliente), depois os retornos e compromissos pelo horário.
+ * contato (quem retorna primeiro leva o cliente), depois quem está para sair da lista e, por fim, os
+ * retornos e compromissos pelo horário.
  */
 function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   const [atendidos, setAtendidos] = useState(() => new Set());
@@ -58,7 +60,7 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   fimDoDia.setHours(23, 59, 59, 999);
   const doDia = [
     ...retornos.filter((r) => new Date(r.proximoContatoEm) <= fimDoDia).map((r) => ({
-      id: `r${r.atividadeId}`, data: new Date(r.proximoContatoEm), para: `/corretor/leads?lead=${encodeURIComponent(r.leadId)}`, foto: fotoDe(r.empreendimento),
+      id: `r${r.atividadeId}`, leadId: r.leadId, data: new Date(r.proximoContatoEm), para: `/corretor/leads?lead=${encodeURIComponent(r.leadId)}`, foto: fotoDe(r.empreendimento),
       titulo: `Retornar para ${r.nome}`, detalhe: [r.empreendimento?.nome, r.nota].filter(Boolean).join(". "),
       quando: r.atrasado ? `Atrasado, era ${horario(r.proximoContatoEm)}` : `Hoje, ${horario(r.proximoContatoEm)}`, cor: r.atrasado ? "text-[#ff8a80]" : "text-gold",
       nome: r.nome, telefone: r.telefone,
@@ -69,7 +71,17 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
       quando: `Hoje, ${horario(c.dataHora)}`, cor: "text-gold", nome: c.cliente?.nome, telefone: c.cliente?.telefone,
     })),
   ].sort((x, y) => x.data - y.data);
-  const itens = [...esperando, ...doDia];
+  // Sem movimentação, o lead vai para o painel e outro corretor pode pegar. Quem já tem retorno hoje está em doDia.
+  const saindo = leads
+    .filter((l) => l.status === "em_atendimento" && l.vaiAoPainelEm && !atendidos.has(l.id) && !doDia.some((d) => d.leadId === l.id))
+    .sort((x, y) => new Date(x.vaiAoPainelEm) - new Date(y.vaiAoPainelEm))
+    .map((l) => ({
+      id: `s${l.id}`, para: `/corretor/leads?lead=${encodeURIComponent(l.id)}`, foto: fotoDe(l.empreendimento),
+      titulo: l.nome, detalhe: l.empreendimento?.nome ?? "Interesse geral",
+      quando: situacaoDoLead(l, null, agora).texto, cor: "text-[#ff8a80]",
+      nome: l.nome, telefone: l.telefone, onContato: (tipo) => contato(l, tipo),
+    }));
+  const itens = [...esperando, ...saindo, ...doDia];
 
   return (
     <section aria-labelledby="para-fazer" className="rounded-2xl border border-line bg-card">

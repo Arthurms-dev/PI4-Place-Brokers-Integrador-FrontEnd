@@ -10,7 +10,7 @@ import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { criarFeedsDoCatalogo } from "@/components/admin/painel-adm/catalogoFeeds";
 import { agruparAvisosIguais } from "@/components/admin/painel-adm/agruparAvisos";
 
-const hoje = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Recife" });
+const hoje = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Recife" }).replace(/^./, (l) => l.toUpperCase());
 
 export default function PainelAdmPage (){
     usePageTitle("Painel Administrativo");

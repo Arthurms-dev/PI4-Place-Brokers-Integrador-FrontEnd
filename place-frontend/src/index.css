@@ -331,7 +331,7 @@ select:-webkit-autofill {
 /* Mapa escuro nos painéis (as mesmas imagens do OpenStreetMap, com as cores invertidas). */
 .pb-workspace .leaflet-container { background: #0b1b36; }
 .pb-workspace .leaflet-bar a { background: var(--color-card-2); border-color: var(--color-line); color: var(--color-ink); }
-.pb-workspace .leaflet-tile-pane { filter: invert(1) hue-rotate(188deg) brightness(.92) contrast(.86) saturate(.55); }
+.pb-workspace .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(.78) contrast(.9) sepia(1) hue-rotate(178deg) saturate(2.6); }
 /* "Precisa de você": um aviso embaixo do outro; o "tudo em dia" só aparece sem nenhum. */
 .pb-precisa > * { margin-top: 1rem; }
 .pb-precisa > * + * { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--pb-calm-border); }

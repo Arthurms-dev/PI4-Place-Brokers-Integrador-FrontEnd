@@ -42,7 +42,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                 </span>
                 <LeadStatusBadge status={lead.status} />
               </span>
-              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"}</span>
+              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Interesse geral"}</span>
               <span className="truncate text-xs text-ink-2">
                 {formatDateTime(lead.criadoEm)}, {lead.corretor ? `com ${lead.corretor.nome}` : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
               </span>
@@ -102,7 +102,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                       </span>
                     </span>
                   ) : (
-                    SEGMENTOS[lead.segmento] ?? "—"
+                    SEGMENTOS[lead.segmento] ?? "Interesse geral"
                   )}
                 </td>
                 <td className="max-w-32 truncate px-3">
@@ -145,4 +145,4 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
       </div>
     </>
   );
-}
+}

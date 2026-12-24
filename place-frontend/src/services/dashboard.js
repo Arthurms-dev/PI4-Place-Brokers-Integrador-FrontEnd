@@ -43,7 +43,7 @@ export async function getDashboardData(filtros = {}) {
     },
     locations: [],
     recentLeads: d.leads.recentes.map((l) => ({
-      id: l.id, name: l.nome, property: l.empreendimento ?? "—",
+      id: l.id, name: l.nome, property: l.empreendimento ?? "Interesse geral",
       createdAt: l.criadoEm, status: STATUS_DO_LEAD[l.status] ?? "novo",
     })),
     platform: [

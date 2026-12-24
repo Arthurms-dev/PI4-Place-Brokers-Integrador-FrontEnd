@@ -10,7 +10,7 @@ export const CONTATO = {
   horario: "Segunda a sexta, das 08h às 18h",
   // Exigência do COFECI (Resolução 1.065/2007, art. 5º): número da imobiliária em toda publicidade.
   creci: "CRECI 18303-J",
-  endereco: "R. Bruno Veloso, 333, apto 2, Boa Viagem, Recife/PE, 51021-280",
+  endereco: "R. Bruno Veloso, 333A, Boa Viagem, Recife/PE, 51021-280",
   mapa: "https://maps.app.goo.gl/AwEPzwRm4A9bqAHNA",
   // Ponto da ficha da Place Brokers no Google Maps (conferido em 23/12/2026).
   ponto: { lat: -8.1217306, lng: -34.8998458 },

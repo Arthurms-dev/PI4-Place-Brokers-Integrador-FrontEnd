@@ -8,7 +8,7 @@ const ENCARREGADO = { nome: "Renan Falcão", email: "renan.mkt@placebrokers.com.
 
 const SECOES = [
   ["Quem somos", [
-    "A Place Brokers Negócios Imobiliários (CRECI 18303-J), com escritório na R. Bruno Veloso, 333, apto 2, Boa Viagem, Recife/PE, é a controladora dos dados pessoais coletados neste site.",
+    "A Place Brokers Negócios Imobiliários (CRECI 18303-J), com escritório na R. Bruno Veloso, 333A, Boa Viagem, Recife/PE, é a controladora dos dados pessoais coletados neste site.",
   ]],
   ["Quais dados coletamos", [
     "Quando você preenche um formulário: nome, telefone (WhatsApp), e-mail, o empreendimento de interesse e a mensagem que escrever. No formulário de venda, também os dados do imóvel que você quer vender.",
