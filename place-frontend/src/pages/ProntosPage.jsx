@@ -13,10 +13,10 @@ import { rolarAteSecao } from "@/lib/rolagem";
 import "@/styles/home.css";
 
 const PASSOS_VENDA = [
-  ["list", "Você conta como é o imóvel", "Tipo, bairro, tamanho e quanto quer. Leva 1 minuto."],
-  ["phone", "Um corretor liga", "Combina a visita e faz a avaliação com base no que está sendo vendido na região."],
-  ["star", "A Place prepara o anúncio", "Fotos, descrição e o imóvel aqui no site, com o nosso time oferecendo aos clientes."],
-  ["home", "Venda com segurança", "Acompanhamos a proposta, a documentação e o financiamento do comprador até as chaves."],
+  ["Você conta como é o imóvel", "Tipo, bairro, tamanho e quanto quer. Leva 1 minuto."],
+  ["Um corretor liga", "Combina a visita e faz a avaliação com base no que está sendo vendido na região."],
+  ["A Place prepara o anúncio", "Fotos, descrição e o imóvel aqui no site, com o nosso time oferecendo aos clientes."],
+  ["Proposta e documentos", "A gente cuida da proposta, da papelada e do financiamento de quem compra."],
 ];
 
 export default function ProntosPage() {
@@ -53,12 +53,12 @@ export default function ProntosPage() {
       <section className="mx-auto max-w-7xl px-4 pb-4 pt-10 sm:px-6 sm:pt-16">
         <Reveal atraso={90}>
           <h1 className="max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Imóveis prontos para você <span className="pb-texto-ouro">mudar agora</span>
+            Imóveis prontos para morar
           </h1>
         </Reveal>
         <Reveal atraso={180}>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-2">
-            Prontos para morar, sem esperar obra, e seminovos selecionados pelo nosso time, com um corretor da Place do primeiro contato até as chaves.
+            Prontos e seminovos, sem esperar obra. Se nenhum servir, a gente procura outro para você.
           </p>
         </Reveal>
         <Reveal atraso={260}>
@@ -81,9 +81,9 @@ export default function ProntosPage() {
         <section id="portfolio" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 sm:px-6">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-[#0b203b] sm:text-3xl">Prontos para morar</h2>
+              <h2 className="text-2xl font-bold text-[#0b203b] sm:text-3xl">Disponíveis agora</h2>
               <p className="mt-1 text-sm text-[#4a5d74]">
-                {carregando ? "Carregando imóveis..." : `${prontos.length} ${prontos.length === 1 ? "imóvel disponível" : "imóveis disponíveis"} agora, com corretor da Place.`}
+                {carregando ? "Carregando imóveis..." : `${prontos.length} ${prontos.length === 1 ? "imóvel" : "imóveis"}`}
               </p>
             </div>
           </div>
@@ -129,12 +129,12 @@ export default function ProntosPage() {
             Prontos e seminovos em Recife, na Região Metropolitana, em Caruaru e no litoral. Nosso time já atende quem procura imóvel todos os dias.
           </p>
           <ol className="mt-7 space-y-4">
-            {PASSOS_VENDA.map(([icone, titulo, texto], i) => (
+            {PASSOS_VENDA.map(([titulo, texto], i) => (
               <Reveal as="li" key={titulo} atraso={i * 80}>
                 <div className="flex gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-5" /></span>
+                  <span aria-hidden="true" className="w-7 shrink-0 text-3xl font-extrabold leading-none tabular-nums text-gold">{i + 1}</span>
                   <div>
-                    <h3 className="text-[0.9375rem] font-semibold">{i + 1}. {titulo}</h3>
+                    <h3 className="text-[0.9375rem] font-semibold">{titulo}</h3>
                     <p className="mt-0.5 text-sm leading-relaxed text-ink-2">{texto}</p>
                   </div>
                 </div>

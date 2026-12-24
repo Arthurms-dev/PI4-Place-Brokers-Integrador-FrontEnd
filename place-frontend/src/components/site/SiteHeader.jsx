@@ -129,8 +129,8 @@ export default function SiteHeader() {
           >
             <Icon name="messageCircle" className="size-4.5 max-[379px]:hidden" />
             {/* Texto curto no celular e de 1024 a 1439 px: com as abas e a barra de rolagem do Windows, o texto longo passava da tela. */}
-            <span className="hidden whitespace-nowrap sm:inline lg:max-[1440px]:hidden">Fale com especialista</span>
-            <span className="sm:hidden lg:max-[1440px]:inline">Especialista</span>
+            <span className="hidden whitespace-nowrap sm:inline lg:max-[1440px]:hidden">Fale com um corretor</span>
+            <span className="sm:hidden lg:max-[1440px]:inline">Conversar</span>
           </button>
           <button
             type="button"
@@ -160,7 +160,7 @@ export default function SiteHeader() {
           })}
           <div className="mt-3 grid gap-2 border-t border-line-soft pt-3">
             <button type="button" onClick={() => { setMenu(false); abrirContato(null, "menu do celular"); }} className="h-12 rounded-xl bg-gold-gradient text-[0.9375rem] font-semibold text-[#1a1408]">
-              Fale com um especialista
+              Fale com um corretor
             </button>
             <Link to={destinoAreaRestrita} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-sm text-ink-2">
               <Icon name="user" className="size-4" /> {textoAreaRestrita}

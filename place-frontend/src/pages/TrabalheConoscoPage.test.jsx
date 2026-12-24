@@ -72,7 +72,7 @@ describe("Trabalhe conosco", () => {
     expect(opcoes).toEqual(["Banco de talentos", "Perto", "Longe", "Sem prazo"]);
     expect(screen.getByText("Autônomo")).toBeInTheDocument();
     expect(screen.getByText("1 vaga")).toBeInTheDocument();
-    expect(screen.getByText(/^Últimos dias · até/)).toBeInTheDocument();
+    expect(screen.getByText(/^Últimos dias, até/)).toBeInTheDocument();
     expect(screen.getByText("CLT")).toBeInTheDocument();
     expect(screen.getByText("3 vagas")).toBeInTheDocument();
     expect(screen.getByText("CRECI ativo")).toBeInTheDocument();

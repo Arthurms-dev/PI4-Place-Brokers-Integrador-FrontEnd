@@ -43,7 +43,7 @@ export default function HomePage() {
     const local = [aberto.bairro, aberto.city].filter(Boolean).join(", ");
     aplicarMeta({
       titulo: `${aberto.title}${aberto.cidade ? ` — ${aberto.cidade}` : ""} | ${NOME_SITE}`,
-      descricao: [`${aberto.title}${local ? ` em ${local}` : ""}.`, aberto.preco !== "Sob consulta" ? `${aberto.preco}.` : null, aberto.prazo ? `${aberto.prazo}.` : null, "Fotos, localização e atendimento com especialista da Place Brokers."].filter(Boolean).join(" "),
+      descricao: [`${aberto.title}${local ? ` em ${local}` : ""}.`, aberto.preco !== "Sob consulta" ? `${aberto.preco}.` : null, aberto.prazo ? `${aberto.prazo}.` : null, "Fotos, localização e atendimento com um corretor da Place Brokers."].filter(Boolean).join(" "),
       imagem: aberto.miniatura || aberto.image || `${base}/icone-512.png`,
       url: `${base}/imoveis/${aberto.id}`,
     });

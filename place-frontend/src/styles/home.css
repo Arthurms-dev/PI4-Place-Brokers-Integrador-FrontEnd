@@ -20,7 +20,6 @@
   background: #fff;
   border-color: #e3e9f1;
 }
-.pb-home-clara .pb-site-eyebrow { color: #986827; }
 .pb-home-clara .pb-property-card,
 .pb-home-clara .pb-home-imovel {
   background: #fff;
@@ -197,10 +196,6 @@
 .pb-c-numeros strong { color: #0b203b; font-size: 16px; font-weight: 800; margin-right: .2rem; }
 .pb-c-perfis { scrollbar-width: none; }
 .pb-c-perfis::-webkit-scrollbar { display: none; }
-.pb-d-overline {
-  display: flex; align-items: center; gap: .7rem;
-  color: #f3c47a; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
-}
 .pb-d-pilulas {
   background: rgba(238, 243, 248, .92);
   backdrop-filter: blur(10px);
@@ -277,7 +272,6 @@
 
 /* Home no celular (nov/2026): busca e destaque na primeira tela, textos com 12 px ou mais e áreas de toque de 44 px.
    Só a home: o modal do empreendimento fica fora de .pb-home-clara e .pb-c-hero e não muda. */
-.pb-home-clara .pb-site-eyebrow { font-size: 13px; }
 @media (max-width: 639px) {
   /* Ordem no celular: logo pequeno, título, busca, destaque; o texto, os números e os botões vêm depois da foto. */
   .pb-site .pb-c-hero > .mx-auto { display: flex; flex-direction: column; padding-top: 1rem; }

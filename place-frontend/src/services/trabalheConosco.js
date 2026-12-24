@@ -34,7 +34,7 @@ export function detalhesDaVaga(v, hoje = hojeRecife()) {
     const faltam = diasAte(v.prazo, hoje);
     chips.push(
       faltam <= 0 ? { texto: "Último dia: inscrições até hoje", urgente: true }
-        : faltam <= 7 ? { texto: `Últimos dias · até ${diaMes(v.prazo)}`, urgente: true }
+        : faltam <= 7 ? { texto: `Últimos dias, até ${diaMes(v.prazo)}`, urgente: true }
           : { texto: `Inscrições até ${diaMes(v.prazo)}` },
     );
   }

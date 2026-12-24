@@ -23,7 +23,7 @@ export function CartaoImovel({ p, i, onFalar }) {
   const ehParcela = p.precoRotulo === "Parcelas a partir de";
   const temValor = p.precoMin != null || ehParcela;
   const fotos = (p.galeria?.length ?? 0) + (p.image ? 1 : 0);
-  const ficha = [p.quartosTexto, p.area].filter(Boolean).join(" · ");
+  const ficha = [p.quartosTexto, p.area].filter(Boolean).join(", ");
 
   return (
     <Reveal atraso={(i % 3) * 60}>
@@ -49,7 +49,7 @@ export function CartaoImovel({ p, i, onFalar }) {
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
           {p.construtora && (
-            <p className="text-xs font-bold uppercase tracking-[.12em] text-[#8f6129]">{p.construtora}</p>
+            <p className="text-sm font-semibold text-[#8f6129]">{p.construtora}</p>
           )}
           {/* Área de toque de 44 px sem mudar o espaço do título (padding compensado pela margem negativa). */}
           <Link
@@ -123,9 +123,8 @@ export default function ListaEmpreendimentos({
     <section id="lista" aria-labelledby="titulo-lista" className="pb-c-catalog mx-auto max-w-7xl scroll-mt-24 px-4 pt-12 sm:px-6 sm:pt-16">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-site-eyebrow">Catálogo atualizado</p>
           <h2 id="titulo-lista" className="mt-1 text-2xl font-extrabold tracking-tight sm:text-[32px]">
-            {chips.length ? "Resultados para você" : "Empreendimentos à venda"}
+            {chips.length ? "Resultado da busca" : "Empreendimentos à venda"}
           </h2>
           <p className="mt-1 text-sm text-ink-2" aria-live="polite">
             {carregando ? "Carregando…" : `${lista.length} ${lista.length === 1 ? "empreendimento encontrado" : "empreendimentos encontrados"}`}
@@ -205,7 +204,7 @@ export default function ListaEmpreendimentos({
               ? ids.length === 0
                 ? "Você ainda não adicionou imóveis aos favoritos."
                 : "Nenhum favorito corresponde aos filtros selecionados."
-              : "Nenhum empreendimento com esses filtros, mas um especialista pode achar o ideal para você."}
+              : "Nenhum empreendimento com esses filtros, mas um corretor pode procurar para você."}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
@@ -219,7 +218,7 @@ export default function ListaEmpreendimentos({
               Ver todos
             </button>
             <button type="button" onClick={() => onFalar(null)} className="min-h-11 rounded-full bg-[#e9ad5a] px-5 text-sm font-semibold text-[#08152b]">
-              Falar com especialista
+              Falar com um corretor
             </button>
           </div>
         </div>

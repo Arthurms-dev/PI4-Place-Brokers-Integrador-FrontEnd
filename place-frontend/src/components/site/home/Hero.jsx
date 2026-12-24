@@ -57,7 +57,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
             </h1>
 
             <p className="mt-5 max-w-[470px] text-[0.9375rem] leading-7 text-[#526780] sm:text-[1.0625rem]">
-              Do primeiro apê com parcelas que cabem no bolso ao alto padrão: os lançamentos das melhores construtoras, com quem conhece cada detalhe.
+              Do primeiro apê ao alto padrão, em Recife, na Região Metropolitana, em Caruaru e no litoral. Você escolhe aqui e um corretor da Place mostra de perto.
             </p>
 
             {numeros.empreendimentos > 0 && (
@@ -74,7 +74,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                 type="button"
                 className="pb-c-primary inline-flex min-h-12 items-center gap-2 rounded-full bg-[#0c2846] px-6 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#163c61]"
               >
-                Explorar imóveis <Icon name="arrowRight" className="size-4" />
+                Ver imóveis
               </button>
               <a href="#acesso-exclusivo" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#9a6a2c] underline-offset-4 hover:underline">
                 Ver plantas e tabelas
@@ -109,8 +109,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                     </span>
                   </span>
                   <div className="absolute inset-x-6 bottom-6 sm:inset-x-8 sm:bottom-8">
-                    <p className="text-xs font-bold uppercase tracking-[.19em] text-[#eec37e]">Place Brokers</p>
-                    <p className="mt-1 text-lg font-extrabold text-white sm:text-xl">Separando os melhores destaques</p>
+                    <p className="text-lg font-extrabold text-white sm:text-xl">Carregando os imóveis</p>
                     <span className="pb-hero-fundo-barra mt-3 block h-1 w-40 overflow-hidden rounded-full bg-white/15" />
                   </div>
                 </div>
@@ -121,10 +120,10 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
               {destaque && (
                 <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white sm:bottom-7 sm:left-7 sm:right-7">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold uppercase tracking-[.19em] text-[#eec37e]">EM DESTAQUE</p>
+                    <p className="text-sm font-semibold text-white">Em destaque</p>
                     <h2 className="mt-1 text-xl font-extrabold sm:text-[28px]">{destaque.title}</h2>
                     <p className="mt-1 text-sm text-white/85 sm:text-[0.9375rem]">
-                      {[destaque.bairro, destaque.city].filter(Boolean).join(" · ")}
+                      {[destaque.bairro, destaque.city].filter(Boolean).join(", ")}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -139,7 +138,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
                       onClick={(e) => abrirImovel(e, navigate, e.currentTarget.closest(".pb-c-photo").querySelector(".pb-c-photo-image"))}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/45 bg-white/20 px-5 text-sm font-bold text-white backdrop-blur-md hover:bg-white/30"
                     >
-                      Conhecer <Icon name="arrowRight" className="size-4" />
+                      Ver imóvel
                     </Link>
                   </div>
                 </div>
@@ -183,7 +182,7 @@ export default function Hero({ itens, filtros, onFiltros, sugestoes, cidades, on
           className="pb-c-search mt-7 rounded-[22px] border border-[#d8e1e9] bg-white p-4 shadow-[0_15px_55px_-30px_rgba(13,37,62,.28)] sm:p-5 lg:mt-3"
         >
           {/* O perfil (MCMV, médio, alto, litoral) já está na vitrine de segmentos e na barra fixa da lista. */}
-          <h2 className="mb-3 text-[0.9375rem] font-bold text-[#102843]">Encontre o imóvel certo</h2>
+          <h2 className="mb-3 text-[0.9375rem] font-bold text-[#102843]">Buscar imóvel</h2>
 
           <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1.5fr_.9fr_.9fr_1fr_.75fr_auto]">
             <label className="col-span-2 block min-w-0 lg:col-span-1">

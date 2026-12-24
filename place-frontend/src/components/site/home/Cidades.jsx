@@ -42,8 +42,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
   return (
     <section id="cidades" aria-labelledby="titulo-cidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6">
       <Reveal className="mb-5">
-        <p className="pb-site-eyebrow">Onde você quer morar</p>
-        <h2 id="titulo-cidades" className="text-2xl font-extrabold tracking-tight sm:text-[29px]">Explore por cidade</h2>
+        <h2 id="titulo-cidades" className="text-2xl font-extrabold tracking-tight sm:text-[29px]">Imóveis por cidade</h2>
         <p className="mt-1 text-sm text-ink-2">Do litoral sul à Região Metropolitana.</p>
       </Reveal>
       <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${outras.length ? "md:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-5"}`}>
@@ -81,7 +80,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
               <span>
                 <span className="block text-lg font-semibold leading-tight">Outras cidades</span>
                 <span className="block text-xs text-ink-2">
-                  {outras.length} cidades · {plural(totalOutras)}
+                  {outras.length} cidades, {plural(totalOutras)}
                 </span>
                 <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-sm font-semibold">
                   {mostrarOutras ? "Fechar" : "Ver todas"}

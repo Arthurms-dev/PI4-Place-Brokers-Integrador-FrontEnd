@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Campo, CAMPO, CAMPO_TEXTO, borda, mascarar } from "@/components/site/FormularioContato";
 import Reveal from "@/components/site/Reveal";
-import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { normalizarTelefone } from "@/lib/telefone";
 import {
@@ -14,9 +13,9 @@ const LINKEDIN_REGEX = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/i;
 const BANCO = "";
 
 const MOTIVOS = [
-  ["building", "Lançamentos de várias construtoras", "MCMV, médio e alto padrão e litoral no mesmo catálogo."],
-  ["refresh", "Leads todos os dias", "Os contatos dos anúncios chegam pela roleta, na ordem de chegada da equipe."],
-  ["mapPin", "Recife, Caruaru e Paulista", "Escolha a unidade mais perto de você."],
+  ["Lançamentos de várias construtoras", "Minha Casa Minha Vida, médio e alto padrão e litoral no mesmo catálogo."],
+  ["Leads todos os dias", "Os contatos dos anúncios chegam pela roleta, na ordem de chegada da equipe."],
+  ["Recife, Caruaru e Paulista", "Escolha a unidade mais perto de você."],
 ];
 
 const REQUISITOS_VISIVEIS = 3;
@@ -137,24 +136,21 @@ export default function TrabalheConoscoPage() {
       <Reveal>
         <h1 className="max-w-3xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Venda imóveis com a Place Brokers</h1>
         <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-2">
-          Estamos sempre conhecendo corretores e profissionais para as nossas unidades. Se não houver uma vaga aberta para o seu perfil,
-          o seu contato fica no banco de talentos e o RH chama quando surgir a oportunidade.
+          Procuramos corretores e gente para o escritório nas nossas unidades. Não tem vaga para você agora?
+          Deixe o contato no banco de talentos e o RH chama quando aparecer.
         </p>
       </Reveal>
 
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div className="min-w-0 space-y-8">
-          <ul className="space-y-3">
-            {MOTIVOS.map(([icone, titulo, texto], i) => (
-              <Reveal key={titulo} as="li" atraso={i * 80} className="flex items-start gap-4 rounded-2xl border border-line bg-card p-4">
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
-                <span className="min-w-0">
-                  <span className="block text-[0.9375rem] font-medium">{titulo}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-ink-2">{texto}</span>
-                </span>
-              </Reveal>
+          <dl className="divide-y divide-line border-y border-line">
+            {MOTIVOS.map(([titulo, texto]) => (
+              <div key={titulo} className="py-4">
+                <dt className="font-bold">{titulo}</dt>
+                <dd className="mt-0.5 text-sm leading-relaxed text-ink-2">{texto}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
 
           <section aria-labelledby="vagas-abertas">
             <h2 id="vagas-abertas" className="text-lg font-semibold">Vagas abertas</h2>
@@ -167,7 +163,7 @@ export default function TrabalheConoscoPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-medium">{v.titulo}</p>
-                        <p className="text-xs text-ink-3">{NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}</p>
+                        <p className="text-xs text-ink-3">{NOME_DA_AREA[v.area]}{v.unidade ? `, ${v.unidade}` : ""}</p>
                       </div>
                       <button type="button" onClick={() => escolherVaga(v)}
                         className="h-11 shrink-0 rounded-full border border-gold/60 px-4 text-sm font-medium text-gold transition-colors hover:bg-gold/10">
@@ -210,7 +206,7 @@ export default function TrabalheConoscoPage() {
                   </Campo>
                   {vaga && (
                     <p className="-mt-2 text-xs text-ink-3">
-                      {[NOME_DA_AREA[vaga.area], vaga.unidade, ...detalhesDaVaga(vaga).map((c) => c.texto)].filter(Boolean).join(" · ")}
+                      {[NOME_DA_AREA[vaga.area], vaga.unidade, ...detalhesDaVaga(vaga).map((c) => c.texto)].filter(Boolean).join(", ")}
                     </p>
                   )}
                   <div className="grid gap-3.5 sm:grid-cols-2">

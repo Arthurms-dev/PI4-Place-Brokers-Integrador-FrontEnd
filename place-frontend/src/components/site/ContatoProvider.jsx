@@ -28,10 +28,10 @@ function JanelaContato({ inicial, canal, onClose }) {
 
   return (
     <div className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center bg-black/65 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Fale com um especialista" className="pb-claro animate-slide-up sm:animate-fade-up max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-7">
+      <div role="dialog" aria-modal="true" aria-label="Fale com um corretor" className="pb-claro animate-slide-up sm:animate-fade-up max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl border border-line bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-3xl sm:p-7">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight">Fale com um especialista</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Fale com um corretor</h2>
             <p className="mt-1 text-sm text-ink-2">{inicial?.chamada ?? "Deixe seus dados e um corretor entra em contato."}</p>
             {inicial?.title && !inicial.chamada && (
               <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
@@ -62,7 +62,7 @@ export function ContatoProvider({ children }) {
   }, []);
   const fechar = useCallback(() => setAberto(false), []);
   const valor = useMemo(() => ({ abrirContato }), [abrirContato]);
-  // PC e tablet: no topo o header já tem "Fale com especialista" e o flutuante cobriria o "Buscar" da home.
+  // PC e tablet: no topo o header já tem "Fale com um corretor" e o flutuante cobriria o "Buscar" da home.
   const [rolou, setRolou] = useState(false);
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 160);
@@ -78,8 +78,8 @@ export function ContatoProvider({ children }) {
       {children}
 
       {mostrarBotao && (
-        <button type="button" onClick={() => abrirContato(null, "botão flutuante")} aria-label="Fale com especialista" className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-3 sm:right-6 ${rolou ? "" : "sm:hidden"}`}>
-          <span className="animate-fade-in hidden rounded-full border border-line bg-card/95 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur sm:block">Fale com especialista</span>
+        <button type="button" onClick={() => abrirContato(null, "botão flutuante")} aria-label="Fale com um corretor" className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-3 sm:right-6 ${rolou ? "" : "sm:hidden"}`}>
+          <span className="animate-fade-in hidden rounded-full border border-line bg-card/95 px-4 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur sm:block">Fale com um corretor</span>
           <span className="relative grid size-14 place-items-center rounded-full bg-[#25D366] text-[#06210f] shadow-xl shadow-black/40 transition-transform hover:scale-105 active:scale-95">
             <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25D366]/40" />
             <Icon name="messageCircle" className="size-7" />

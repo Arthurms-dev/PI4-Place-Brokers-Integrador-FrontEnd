@@ -25,9 +25,8 @@ export default function SegmentosVitrine({ itens, ativo, onEscolher, prontoAtivo
   return (
     <section aria-labelledby="pb-d-perfis" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-12">
       <Reveal className="mb-5">
-        <p className="pb-site-eyebrow">Para cada momento de vida</p>
         <h2 id="pb-d-perfis" className="text-2xl font-extrabold tracking-tight text-[#0b203b] sm:text-[29px]">
-          Comece pelo seu perfil
+          O que você procura?
         </h2>
       </Reveal>
 

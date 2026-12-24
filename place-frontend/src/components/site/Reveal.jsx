@@ -25,7 +25,7 @@ export default function Reveal({ children, atraso = 0, className = "", as: Tag =
   }, []);
 
   return (
-    <Tag ref={ref} style={{ animationDelay: `${atraso}ms` }} className={`${visivel ? "animate-fade-up" : "opacity-0"} ${className}`}>
+    <Tag ref={ref} style={{ animationDelay: `${atraso}ms` }} className={`${visivel ? "animate-fade-in" : "opacity-0"} ${className}`}>
       {children}
     </Tag>
   );

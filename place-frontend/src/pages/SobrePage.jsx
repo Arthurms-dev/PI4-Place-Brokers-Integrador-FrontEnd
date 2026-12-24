@@ -6,12 +6,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { PERFIL_INSTAGRAM } from "@/lib/provaSocial";
 import fotoDoTime from "@/assets/instagram/time-place.webp";
 
-const PILARES = [
-  ["messageCircle", "Atendimento especializado", "Cada cliente fala com um corretor que conhece o imóvel a fundo."],
-  ["book", "Informação clara", "Book, tabela de preços e condições sempre atualizados, sem letra miúda."],
-  ["building", "Acompanhamento até as chaves", "Da primeira visita à entrega do imóvel, a gente continua por perto."],
-];
-
 export default function SobrePage() {
   usePageTitle("Sobre nós");
   const { abrirContato } = useContato();
@@ -20,11 +14,11 @@ export default function SobrePage() {
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-16">
       <div className="max-w-[850px]">
         <Reveal atraso={90}>
-          <h1 className="font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Imóveis com <span className="pb-texto-ouro">gente de verdade</span> ao seu lado</h1>
+          <h1 className="font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Quem é a Place Brokers</h1>
         </Reveal>
         <Reveal atraso={180}>
         <p className="mt-5 text-base leading-relaxed text-ink-2">
-          A Place Brokers é uma imobiliária de alta performance em Recife. Atuamos na Região Metropolitana, em Caruaru e no litoral, com lançamentos de diversas construtoras e imóveis prontos para morar. Cada cliente é atendido por um corretor do nosso time, que ajuda a escolher com segurança.
+          Somos uma imobiliária de Recife desde 2023. Vendemos lançamentos de várias construtoras e imóveis prontos na Região Metropolitana, em Caruaru e no litoral. Quem atende você é um corretor do nosso time, da primeira conversa até a entrega.
         </p>
         </Reveal>
       </div>
@@ -40,7 +34,7 @@ export default function SobrePage() {
         </Reveal>
         <Reveal atraso={100}>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">A Place em números</h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-2">Dados que você mesmo pode conferir: a nota no Google, o nosso Instagram e o registro no CRECI.</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">Toque para conferir a nota no Google, o Instagram e o registro no CRECI.</p>
           <NumerosDaPlace className="mt-5" />
           <a href={PERFIL_INSTAGRAM.url} target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold underline-offset-4 hover:underline">
             <Icon name="instagram" className="size-5" /> Acompanhe o dia a dia em @{PERFIL_INSTAGRAM.usuario}
@@ -53,24 +47,12 @@ export default function SobrePage() {
       </section>
 
       <section className="mt-14" aria-labelledby="titulo-dia-a-dia">
-        <h2 id="titulo-dia-a-dia" className="mb-4 text-xl font-semibold sm:text-2xl">O time no dia a dia</h2>
+        <h2 id="titulo-dia-a-dia" className="mb-4 text-xl font-extrabold tracking-tight sm:text-2xl">O time no dia a dia</h2>
         <VideosDoTime />
       </section>
 
-      <div className="mt-14 grid gap-4 sm:grid-cols-3">
-        {PILARES.map(([icone, titulo, texto], i) => (
-          <Reveal key={titulo} atraso={i * 100}>
-            <div className="group h-full rounded-2xl border border-line bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:shadow-xl">
-              <span className="grid size-12 place-items-center rounded-xl bg-gold/15 text-gold transition duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-gold/25"><Icon name={icone} className="size-6" /></span>
-              <h2 className="mt-4 text-lg font-semibold">{titulo}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{texto}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-
       <Reveal className="mt-12">
-        <button type="button" onClick={() => abrirContato(null, "página sobre")} className="h-14 rounded-full bg-gold-gradient px-8 text-[0.9375rem] font-semibold text-[#1a1408] transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:scale-95">Fale com um especialista</button>
+        <button type="button" onClick={() => abrirContato(null, "página sobre")} className="h-14 rounded-full bg-gold-gradient px-8 text-[0.9375rem] font-semibold text-[#1a1408] transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg active:scale-95">Fale com um corretor</button>
       </Reveal>
       </div>
     </main>

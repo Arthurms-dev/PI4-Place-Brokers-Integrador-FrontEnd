@@ -84,7 +84,7 @@ export default function TipologiasPublicas({ tipologias = [] }) {
 
       <p className="text-xs leading-relaxed text-ink-3">
         As características podem variar conforme a unidade.
-        Consulte um especialista para confirmar a disponibilidade.
+        Fale com um corretor para confirmar a disponibilidade.
       </p>
     </section>
   );

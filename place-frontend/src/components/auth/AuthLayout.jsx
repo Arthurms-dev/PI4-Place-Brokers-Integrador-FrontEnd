@@ -62,7 +62,7 @@ function FotoDeDestaque() {
         <div className="absolute bottom-10 left-10 right-10">
           <p key={foto.id} className="animate-fade-up text-sm text-ink-2">
             <span className="block text-lg font-semibold text-ink">{foto.title}</span>
-            {[foto.bairro, foto.city].filter(Boolean).join(" · ")}
+            {[foto.bairro, foto.city].filter(Boolean).join(", ")}
           </p>
           {total > 1 && (
             <div className="mt-4 flex gap-1.5">

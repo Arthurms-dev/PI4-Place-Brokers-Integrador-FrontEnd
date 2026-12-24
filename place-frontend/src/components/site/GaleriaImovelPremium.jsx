@@ -98,7 +98,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
     <div className="grid aspect-[4/3] place-content-center gap-2 rounded-2xl bg-[#172c46] px-5 text-center text-white">
       <span className="text-3xl text-[#e9ad5a]" aria-hidden="true">⌂</span>
       <p className="text-sm font-semibold">Galeria em preparação</p>
-      <p className="max-w-xs text-xs text-white/60">Peça mais imagens deste empreendimento ao especialista.</p>
+      <p className="max-w-xs text-xs text-white/60">Peça mais imagens deste empreendimento ao corretor.</p>
     </div>
   );
   const mosaico = fotos.length > 2;
@@ -171,7 +171,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
       </>}
 
       {ampliada && createPortal(
-        <div role="dialog" aria-modal="true" aria-label={`Imagem ampliada — ${titulo}`} className="fixed inset-0 z-[100] flex flex-col bg-[#050b15]/98 p-3 text-white sm:p-6">
+        <div role="dialog" aria-modal="true" aria-label={`Imagem ampliada: ${titulo}`} className="fixed inset-0 z-[100] flex flex-col bg-[#050b15]/98 p-3 text-white sm:p-6">
           <header className="flex shrink-0 items-center justify-between gap-3 pb-3">
             <div className="min-w-0"><p className="truncate text-sm font-semibold">{titulo}</p><p className="text-xs text-white/60">Foto {atual + 1} de {fotos.length}</p></div>
             <button ref={fecharRef} type="button" onClick={() => setAmpliada(false)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">Fechar <span aria-hidden="true">×</span></button>

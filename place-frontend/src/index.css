@@ -67,13 +67,6 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 6px 18px -8px rgb(233 173 90 / 0.55);
 }
 
-@utility text-gold-gradient {
-  background-image: linear-gradient(90deg, #f6d08f, #e9ad5a 50%, #c98b3f);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 @utility hairline-gold {
   height: 1px;
   background-image: linear-gradient(90deg, transparent, rgb(233 173 90 / 0.55), transparent);
@@ -570,14 +563,6 @@ select:-webkit-autofill {
   .pb-kpi-card:hover, .pb-nav-item:hover, .pb-primary-button:hover { transform: none; }
 }
 
-.pb-site-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--color-gold);
-  margin-bottom: 10px;
-}
 .pb-property-card { overflow: hidden; }
 .pb-property-card > a img { filter: saturate(.92); }
 .pb-property-card:hover > a img { filter: saturate(1); }
@@ -591,18 +576,8 @@ select:-webkit-autofill {
 }
 .pb-site :is(button.bg-gold-gradient, a.bg-gold-gradient):hover { filter: brightness(1.06); }
 
-/* Página Sobre: destaque dourado com brilho suave no título */
-.pb-texto-ouro {
-  background: linear-gradient(100deg, #e9ad5a 0%, #f6d7a3 40%, #c98b3f 60%, #e9ad5a 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: pb-brilho 5s ease-in-out infinite alternate;
-}
-@keyframes pb-brilho { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 @media (prefers-reduced-motion: reduce) {
-  .pb-texto-ouro, .pb-editorial-page .animate-kenburns { animation: none; }
+  .pb-editorial-page .animate-kenburns { animation: none; }
 }
 
 /* Revisão de telas (24/11/2026)
@@ -635,7 +610,6 @@ fieldset { min-width: 0; }
 @media (max-width: 767px) { .pb-site .pb-claro h2:is(.text-lg, .text-xl) { font-size: 1.25rem; } }
 .pb-claro :is(input, select, textarea) { color-scheme: light; }
 .pb-claro .text-emerald-300 { color: #0d7d56; }
-.pb-claro .pb-texto-ouro { background-image: linear-gradient(100deg, #a8702c 0%, #d59a4a 40%, #8f5f22 60%, #a8702c 100%); }
 .pb-site main:has(.pb-claro) + footer, .pb-site main.pb-claro + footer { margin-top: 0; }
 
 /* Botões +/− do mapa com 44 px, como o resto das áreas de toque. */

@@ -18,7 +18,7 @@ async function preencher(user, segmento) {
   await user.type(screen.getByLabelText("E-mail"), "ana@x.com");
   await user.click(screen.getByRole("checkbox", { name: /Autorizo a Place/ }));
   if (segmento) await user.selectOptions(screen.getByLabelText("O que você procura?"), segmento);
-  await user.click(screen.getByRole("button", { name: "Quero falar com um especialista" }));
+  await user.click(screen.getByRole("button", { name: "Quero falar com um corretor" }));
 }
 
 describe("Formulário de contato, ainda não decidi", () => {

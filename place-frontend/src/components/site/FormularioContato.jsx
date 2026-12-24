@@ -42,7 +42,7 @@ export function Campo({ rotulo, erro, children }) {
  * @param canal
  * @param aoVoltar
  */
-export default function FormularioContato({ empreendimento = null, opcoes = [], autoFoco = false, aoVoltar, aoEnviar, canal = "", textoBotao = "Quero falar com um especialista" }) {
+export default function FormularioContato({ empreendimento = null, opcoes = [], autoFoco = false, aoVoltar, aoEnviar, canal = "", textoBotao = "Quero falar com um corretor" }) {
   const [f, setF] = useState({ escolha: "", segmento: "", detalhes: "", nome: "", email: "", telefone: "", website: "", aceite: false, novidades: false, preferencia: "conversar" });
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
@@ -115,7 +115,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
           </svg>
         </span>
         <p className="text-sm text-ink-2">
-          Recebemos as suas informações. <strong className="text-ink">Um especialista da Place Brokers entrará em contato</strong> com você em breve.
+          Recebemos o seu contato. <strong className="text-ink">Um corretor da Place vai falar</strong> com você em breve.
         </p>
         {aoVoltar && (
           <button type="button" onClick={aoVoltar} className="h-12 w-full rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
@@ -174,7 +174,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
       <fieldset className="space-y-1.5">
         <legend className="mb-1.5 text-xs text-ink-2">Como prefere seguir?</legend>
         <div className="grid grid-cols-2 gap-2">
-          {[["conversar", "Conversar com um especialista"], ["online", "Receber os valores e resolver online"]].map(([valor, rotulo]) => (
+          {[["conversar", "Conversar com um corretor"], ["online", "Receber os valores e resolver online"]].map(([valor, rotulo]) => (
             <label key={valor} className={`flex min-h-12 cursor-pointer items-center rounded-xl border px-3 py-2 text-xs leading-snug transition-colors ${f.preferencia === valor ? "border-gold bg-gold/10 text-ink" : "border-line text-ink-2"}`}>
               <input type="radio" name="preferencia" value={valor} checked={f.preferencia === valor} onChange={() => setF((s) => ({ ...s, preferencia: valor }))} className="sr-only" />
               {rotulo}

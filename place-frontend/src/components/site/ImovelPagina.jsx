@@ -23,7 +23,7 @@ import FichaTecnica from "./FichaTecnica";
 
 function ConteudoExclusivo({ fotosOcultas, plantas, temAndamento, temFatos, onLiberar }) {
   const itens = [
-    fotosOcultas > 0 && `+${fotosOcultas} fotos exclusivas`,
+    fotosOcultas > 0 && `+${fotosOcultas} fotos`,
     plantas > 0 ? `${plantas} ${plantas === 1 ? "planta" : "plantas"} e implantação` : "Plantas e implantação",
     temAndamento && "Andamento da obra",
     temFatos && "Fatos da região com fonte",
@@ -31,8 +31,7 @@ function ConteudoExclusivo({ fotosOcultas, plantas, temAndamento, temFatos, onLi
   ].filter(Boolean);
   return (
     <div className="pb-d-bloqueio relative overflow-hidden rounded-2xl border border-[#e9ad5a]/50 p-5 sm:p-6">
-      <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-[#e9ad5a]/15 blur-2xl" aria-hidden="true" />
-      <h2 className="text-xl font-extrabold tracking-tight">Veja o empreendimento por completo</h2>
+      <h2 className="text-xl font-extrabold tracking-tight">Plantas e valores do mês</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {itens.map((texto) => (
           <li key={texto} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold">
@@ -41,9 +40,9 @@ function ConteudoExclusivo({ fotosOcultas, plantas, temAndamento, temFatos, onLi
         ))}
       </ul>
       <button type="button" onClick={onLiberar} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-extrabold text-[#1a1408] transition hover:brightness-110">
-        Liberar acesso gratuito <Icon name="arrowRight" className="size-4" />
+        Ver agora
       </button>
-      <p className="mt-2 text-xs text-ink-3">Cadastro rápido. Um especialista te apresenta os valores do mês do jeito que você preferir: numa conversa ou tudo online.</p>
+      <p className="mt-2 text-xs text-ink-3">É grátis: basta deixar o contato. Um corretor passa os valores numa conversa ou tudo online, como você preferir.</p>
     </div>
   );
 }
@@ -99,7 +98,7 @@ function ConfirmacaoPedido({ nome, compacta = false }) {
   return (
     <p role="status" className={`flex items-start gap-2 text-ink-2 ${compacta ? "text-xs" : "text-sm"}`}>
       <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-300" aria-hidden="true">✓</span>
-      <span>Pedido enviado{nome ? `, ${nome.split(" ")[0]}` : ""}. <strong className="text-ink">Um especialista vai te chamar</strong> com as condições deste imóvel.</span>
+      <span>Pedido enviado{nome ? `, ${nome.split(" ")[0]}` : ""}. <strong className="text-ink">Um corretor vai te chamar</strong> com as condições deste imóvel.</span>
     </p>
   );
 }
@@ -248,7 +247,7 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
             </header>
 
             {!item.disponivel && (
-              <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-ink-2">Unidades esgotadas neste lançamento. Fale com um especialista para conhecer opções parecidas.</p>
+              <p className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-ink-2">Unidades esgotadas neste lançamento. Fale com um corretor para conhecer opções parecidas.</p>
             )}
 
             {dados.length > 0 && (
@@ -297,7 +296,7 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
               </Secao>
             )}
 
-            <p className="max-w-[80ch] text-xs leading-relaxed text-ink-3">Imagens de apresentação do empreendimento. Acabamentos, tipologia, condições e disponibilidade variam conforme a unidade: confirme com um especialista.</p>
+            <p className="max-w-[80ch] text-xs leading-relaxed text-ink-3">Imagens de apresentação do empreendimento. Acabamentos, tipologia, condições e disponibilidade variam conforme a unidade: confirme com um corretor.</p>
           </div>
 
           <aside className="hidden lg:block">
@@ -326,7 +325,7 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
                 </div>
               ) : (
                 <div>
-                  <h2 className="mb-4 text-lg font-bold tracking-tight">Fale com um especialista</h2>
+                  <h2 className="mb-4 text-lg font-bold tracking-tight">Fale com um corretor</h2>
                   <FormularioContato empreendimento={sobre} canal="detalhe do empreendimento" />
                 </div>
               )}
@@ -366,7 +365,7 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
           </div>
         ) : (
           <button type="button" onClick={() => abrirContato(sobre, "detalhe do empreendimento")} className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-gold-gradient px-4 text-[0.9375rem] font-bold text-[#1a1408]">
-            <Icon name="messageCircle" className="size-5" /> {precoNaBarra ? "Falar agora" : "Falar com um especialista"}
+            <Icon name="messageCircle" className="size-5" /> {precoNaBarra ? "Falar agora" : "Falar com um corretor"}
           </button>
         )}
       </div>

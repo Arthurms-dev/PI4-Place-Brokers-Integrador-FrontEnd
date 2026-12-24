@@ -148,7 +148,7 @@ export function Premiacoes({ tema = "claro" }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-        <h3 className={`text-xl font-extrabold tracking-tight sm:text-2xl ${t.titulo}`}>Reconhecida pelas construtoras</h3>
+        <h3 className={`text-xl font-extrabold tracking-tight sm:text-2xl ${t.titulo}`}>Prêmios das construtoras</h3>
         <LinkMais href={DESTAQUES.premiacoes} tema={tema}>Ver as premiações</LinkMais>
       </div>
       <ul className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${CARROSSEL}`} aria-label="Prêmios da Place Brokers">
@@ -157,7 +157,7 @@ export function Premiacoes({ tema = "claro" }) {
             <Reveal atraso={i * 70} className={`group h-full overflow-hidden rounded-2xl border transition duration-300 hover:-translate-y-1 hover:shadow-xl ${t.caixa} ${t.hover}`}>
               <img src={IMAGENS[p.imagem]} alt={`Place Brokers premiada pela ${p.construtora}: ${p.titulo} (${p.quando})`} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
               <div className="p-3 sm:p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8f6129]">{p.construtora}</p>
+                <p className="text-sm font-semibold text-[#8f6129]">{p.construtora}</p>
                 <p className={`mt-1 text-sm font-bold leading-snug sm:text-[0.9375rem] ${t.titulo}`}>{p.titulo}</p>
                 <p className={`mt-0.5 text-xs ${t.rotulo}`}>{p.quando}</p>
               </div>
@@ -182,8 +182,8 @@ function PremiosEClientes() {
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
-          <h3 className="text-xl font-extrabold tracking-tight text-[#0b203b] sm:text-2xl">Premiada pelas construtoras, escolhida pelos clientes</h3>
-          <p className="mt-1 text-sm text-[#516783]">Prêmios recebidos e clientes no dia da compra, como a Place publicou no Instagram.</p>
+          <h3 className="text-xl font-extrabold tracking-tight text-[#0b203b] sm:text-2xl">Prêmios e clientes</h3>
+          <p className="mt-1 text-sm text-[#516783]">O que as construtoras premiaram e quem comprou com a gente. Fotos do Instagram da Place.</p>
         </div>
         <div className="flex flex-wrap gap-x-5">
           <LinkMais href={DESTAQUES.premiacoes}>Ver as premiações</LinkMais>
@@ -197,7 +197,7 @@ function PremiosEClientes() {
               <img src={IMAGENS[f.imagem]} alt={f.alt} width="400" height="400" loading="lazy" decoding="async" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
               {f.legenda && (
                 <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[#0b203b]/90 via-[#0b203b]/55 to-transparent px-3 pb-2.5 pt-10" aria-hidden="true">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#e9ad5a]">{f.legenda.construtora}</p>
+                  <p className="text-sm font-semibold text-[#e9ad5a]">{f.legenda.construtora}</p>
                   <p className="text-sm font-bold leading-snug text-white">{f.legenda.titulo}</p>
                 </div>
               )}
@@ -239,15 +239,14 @@ export function VideosDoTime() {
   );
 }
 
-/** Home: "Quem é a Place" com números, prêmios e clientes reais. */
+/** Home: a Place, com números, prêmios e clientes reais. */
 export default function ProvaSocial() {
   return (
     <section id="a-place" aria-labelledby="titulo-a-place" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-16 pt-20 sm:px-6 sm:pb-20">
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr] lg:items-end">
         <Reveal>
-          <p className="pb-site-eyebrow">Quem é a Place</p>
           <h2 id="titulo-a-place" className="text-2xl font-extrabold tracking-tight text-[#0b203b] sm:text-[29px]">
-            Gente de verdade do seu lado
+            Quem é a Place
           </h2>
           <p className="mt-2 max-w-lg text-[0.9375rem] leading-relaxed text-[#516783]">
             Imobiliária de Recife desde 2023, com time próprio de corretores em Recife, na Região Metropolitana, em Caruaru e no litoral.

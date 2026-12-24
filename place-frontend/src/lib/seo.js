@@ -4,7 +4,7 @@ import { precoDoEmpreendimento, prazoDoEmpreendimento } from "./precoCatalogo.js
 
 export const NOME_SITE = "Place Brokers";
 export const DESCRICAO_PADRAO =
-  "Place Brokers — lançamentos imobiliários em Recife e Região Metropolitana: Minha Casa Minha Vida, médio e alto padrão e litoral, com especialistas do primeiro contato às chaves.";
+  "Lançamentos e imóveis prontos em Recife, na Região Metropolitana, em Caruaru e no litoral: Minha Casa Minha Vida, médio e alto padrão.";
 export const IMAGEM_PADRAO = "/compartilhar.jpg";
 
 /** Páginas públicas que entram no sitemap (as áreas internas ficam de fora). */
@@ -26,7 +26,7 @@ export function metaDoEmpreendimento(emp, base) {
     local ? `${emp.nome} em ${local}.` : `${emp.nome}.`,
     preco.temValor ? `${preco.rotulo} ${preco.valor}${preco.sufixo}.` : null,
     prazo ? `${prazo}.` : null,
-    "Fotos, localização e atendimento com especialista da Place Brokers.",
+    "Fotos, localização e atendimento com um corretor da Place Brokers.",
   ].filter(Boolean);
   return {
     titulo: `${emp.nome}${emp.cidade ? ` — ${emp.cidade}` : ""} | ${NOME_SITE}`,
