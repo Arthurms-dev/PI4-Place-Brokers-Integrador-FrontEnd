@@ -45,6 +45,19 @@ describe("Como foi o contato", () => {
     window.removeEventListener(CONTATO_RESPONDIDO, respondeu);
   });
 
+  it("leva a etapa do cliente e avisa quando o prazo não recomeça", async () => {
+    registrarAtividade.mockResolvedValue({ id: "t1", renovou: false, precisaAvancar: true, etapas: ["interesse"] });
+    render(<ComoFoi />);
+    act(() => anotarContato({ ...ana, precisaAvancar: true, etapas: ["interesse"] }, "whatsapp"));
+    voltar();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Conversei" }));
+    expect(screen.getByText(/só recomeça se o cliente mandar documentos, marcar visita ou fazer a visita/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Quer visitar" }));
+    expect(registrarAtividade).toHaveBeenCalledWith("l1", expect.objectContaining({ etapa: "interesse" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("o prazo não recomeçou");
+  });
+
   it("não respondeu vira tentativa, e retorno leva a data", async () => {
     const { unmount } = render(<ComoFoi />);
     act(() => anotarContato(ana, "whatsapp"));

@@ -96,7 +96,7 @@ export default function GerenteInicioPage() {
           <PrecisaDeVoce>
             <LeadsParados membros={membros} atendimento={atendimento} />
             {saindo.length > 0 && (
-              <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead sem contato vai para o painel" : `${saindo.length} leads sem contato vão para o painel`} texto={`${saindo.length === 1 ? `Parado com ${deQuem}. Vai` : `Parados com ${deQuem}. O primeiro vai`} ${quandoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
+              <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead parado vai para o painel" : `${saindo.length} leads parados vão para o painel`} texto={`${saindo.length === 1 ? `Está com ${deQuem}. O prazo acaba` : `Estão com ${deQuem}. O primeiro prazo acaba`} ${quandoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
             )}
             {encerrados.length > 0 && (
               <AvisoComLink icone="check" titulo={encerrados.length === 1 ? "1 lead encerrado pelo corretor" : `${encerrados.length} leads encerrados pelos corretores`} texto="Nos últimos 3 dias. Confira o motivo e reabra se for o caso." to="/gerente/leads?status=perdido" acao="Conferir" />

@@ -136,7 +136,7 @@ function Compartilhar({ emp }) {
       <p className="text-xs text-ink-3">Mandar para o cliente: vai o link com fotos, valores e mapa (book e tabela ficam para a reunião).</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-4 text-sm font-semibold text-white transition hover:brightness-110">
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-[#06210f] transition hover:brightness-110">
           <Icon name="messageCircle" className="size-4" /> Enviar pelo WhatsApp
         </a>
         <button type="button" onClick={copiar} aria-live="polite"

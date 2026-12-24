@@ -8,7 +8,8 @@ import { FotoImovel } from "@/components/ui/FotoImovel";
 import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { SIMULADOR_LIBERADO } from "@/lib/areas";
-import { filaDeLeads, vaiSairDaLista } from "@/lib/filaLeads";
+import { passosQueFaltam } from "@/lib/etapasLead";
+import { filaDeLeads, quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
 import { CartaoLead } from "@/components/leads/CartaoLead";
@@ -193,14 +194,15 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
         <p className="flex items-start gap-2.5 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm leading-snug">
           <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
           <span>
-            <b className="font-semibold">Vai para o painel a partir de {new Date(lead.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
-            Está há mais de 48 horas sem conversa. Abrir o WhatsApp não basta: fale com o cliente e diga como foi para ficar com ele.
+            <b className="font-semibold">O prazo acaba {quandoFalado(lead.vaiAoPainelEm)}.</b>{" "}
+            Depois disso, ele vai para o painel. {lead.precisaAvancar ? `Já foram 2 conversas sem avançar: para ficar com ele, o cliente precisa ${passosQueFaltam(lead.etapas)}.` : "Abrir o WhatsApp não basta: fale com o cliente e diga como foi."}
           </span>
         </p>
       )}
       {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
       {lead.saidaMotivo && <p className="text-sm text-ink-2">{lead.encerradoPeloCorretor ? "Você encerrou" : "Encerrado pelo gerente"}: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}. Para reabrir, fale com o seu gerente.</p>}
 
+      {ativo && lead.precisaAvancar && !vaiSairDaLista(lead) && <p className="text-sm text-ink-2">2 conversas sem avançar. As 72 horas só recomeçam se o cliente {passosQueFaltam(lead.etapas)}.</p>}
       {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. O prazo continua correndo.</p>}
 
       {ativo ? (

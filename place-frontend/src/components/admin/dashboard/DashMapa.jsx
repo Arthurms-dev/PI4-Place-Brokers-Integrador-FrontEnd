@@ -3,9 +3,10 @@ import { CircleMarker, MapContainer, Tooltip } from "react-leaflet";
 import { FitBounds } from "@/components/map/FitBounds";
 import { MapTiles } from "@/components/map/MapTiles";
 
+// Sem animação de zoom: trocar o período no meio dela tirava o mapa da tela e dava erro.
 export default function DashMapa({ pontos }) {
   return (
-    <MapContainer center={[-8.05, -34.9]} zoom={9} scrollWheelZoom={false} className="size-full bg-card-2">
+    <MapContainer center={[-8.05, -34.9]} zoom={9} scrollWheelZoom={false} zoomAnimation={false} className="size-full bg-card-2">
       <MapTiles />
       <FitBounds pontos={pontos} />
       {pontos.map((p) => (

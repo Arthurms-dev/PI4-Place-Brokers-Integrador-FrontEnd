@@ -76,8 +76,8 @@ function Cartao({ p, indice, onMudar, onEditarPreco }) {
         {p.capaUrl ? <img src={p.capaUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-10" /></div>}
         {/* Fundo sólido: o selo precisa ser lido também sobre fotos claras. */}
         <div className="absolute right-3 top-3 flex gap-1.5">
-          {!p.disponivel && <span className="rounded-full bg-danger px-2.5 py-0.5 text-xs font-medium text-white shadow">Esgotado</span>}
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium shadow ${p.publicado ? "bg-emerald-600 text-white" : "bg-amber-400 text-[#1a1408]"}`}>{p.publicado ? "Publicado" : "Rascunho"}</span>
+          {!p.disponivel && <span className="rounded-full bg-[#c03434] px-2.5 py-0.5 text-xs font-medium text-white shadow">Esgotado</span>}
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium shadow ${p.publicado ? "bg-emerald-700 text-white" : "bg-amber-400 text-[#1a1408]"}`}>{p.publicado ? "Publicado" : "Rascunho"}</span>
         </div>
       </div>
       <div className="space-y-3 p-4">

@@ -13,6 +13,7 @@ import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
+import { passosQueFaltam } from "@/lib/etapasLead";
 import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
@@ -26,6 +27,7 @@ const STATUS = {
   convertido: ["ok", "Convertido"],
   perdido: ["neutro", "Perdido"],
 };
+const STATUS_ABERTOS = ["novo", "em_atendimento"];
 // Ano só quando não é o atual ("09 de out." / "15 de dez. de 2025").
 const dataCurta = (iso) => {
   const d = new Date(iso);
@@ -135,7 +137,7 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
             <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
             {lead.encerradoPeloCorretor
               ? <p className="text-sm font-semibold leading-snug text-gold">Encerrado pelo corretor: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}</p>
-              : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Sem contato, vai para o painel {quandoFalado(lead.vaiAoPainelEm)}</p>}
+              : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Prazo acaba {quandoFalado(lead.vaiAoPainelEm)}{lead.precisaAvancar && ", sem avanço"}</p>}
           </div>
           <p className="truncate text-sm text-ink-2">
             {lead.comGerente
@@ -259,6 +261,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
             <div className="space-y-3">
               <p className="text-sm text-ink-2">{aberto.comGerente ? "Com você para distribuir." : <>Com o corretor <b className="font-semibold text-ink">{aberto.corretor?.nome ?? "nenhum"}</b>.</>}</p>
               {aberto.tentativas > 0 && <p className="text-sm text-ink-2">{aberto.tentativas === 1 ? "1 tentativa" : `${aberto.tentativas} tentativas seguidas`} sem conseguir falar com o cliente.</p>}
+              {STATUS_ABERTOS.includes(aberto.status) && aberto.precisaAvancar && <p className="text-sm text-ink-2">2 conversas sem avançar de etapa. O prazo só recomeça se o cliente {passosQueFaltam(aberto.etapas)}.</p>}
               {aberto.saidaMotivo && <p className="text-sm text-ink-2">{aberto.encerradoPeloCorretor ? "Encerrado pelo corretor" : "Saída"}: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span>{aberto.encerradoPeloCorretor && ". Se não foi isso, reabra com ele ou com outro corretor."}</p>}
               {repasse(aberto)}
               {marcarSaida && <MarcarSaida lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} encerrado: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}

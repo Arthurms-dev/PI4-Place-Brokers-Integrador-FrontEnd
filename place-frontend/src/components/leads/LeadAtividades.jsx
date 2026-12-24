@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { respostaDaConversa } from '@/lib/etapasLead';
 import { listarAtividades, registrarAtividade } from '@/services/leadAtividades';
 
 const TIPOS = [
@@ -7,6 +8,7 @@ const TIPOS = [
 ];
 // Tipos em que faz diferença dizer se o corretor falou mesmo com o cliente (só a conversa recomeça as 72 horas).
 const DE_CONTATO = ['ligacao', 'whatsapp', 'visita'];
+const AVANCOS = [['','Não, só conversamos'],['interesse','Pediu simulação ou quer visitar'],['documentos','Vai mandar documentos']];
 const RESULTADOS = { conversou: 'Conversou', nao_atendeu: 'Sem resposta' };
 const exibir = (d) => d ? new Date(d).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }) : '';
 
@@ -17,8 +19,11 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
   const [erro,setErro] = useState('');
   const [tipo,setTipo] = useState('ligacao');
   const [resultado,setResultado] = useState('');
+  const [etapa,setEtapa] = useState('');
+  const [retorno,setRetorno] = useState(null);
   const [descricao,setDescricao] = useState('');
   const deContato = DE_CONTATO.includes(tipo);
+  const falou = deContato && resultado === 'conversou';
   const [proximoContatoEm,setProximoContatoEm] = useState('');
   const carregar = useCallback(async () => {
     setLoading(true); setErro('');
@@ -32,12 +37,13 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
     .sort((a,b)=>new Date(b.criadoEm)-new Date(a.criadoEm))[0]?.proximoContatoEm,
     [atividades]);
   async function salvar(e) {
-    e.preventDefault(); setErro(''); setSalvando(true);
+    e.preventDefault(); setErro(''); setRetorno(null); setSalvando(true);
     try {
       const item = await registrarAtividade(leadId, {
-        tipo, descricao, ...(deContato ? { resultado } : {}), proximoContatoEm: proximoContatoEm ? new Date(proximoContatoEm).toISOString() : null,
+        tipo, descricao, ...(deContato ? { resultado } : {}), ...(falou && etapa ? { etapa } : {}), proximoContatoEm: proximoContatoEm ? new Date(proximoContatoEm).toISOString() : null,
       });
-      setAtividades(old => [item, ...old]); setDescricao(''); setResultado(''); setProximoContatoEm('');
+      if (item.resultado === 'conversou') setRetorno(respostaDaConversa(item));
+      setAtividades(old => [item, ...old]); setDescricao(''); setEtapa(''); setResultado(''); setProximoContatoEm('');
     } catch(err) { setErro(err.message); }
     finally { setSalvando(false); }
   }
@@ -56,6 +62,11 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
         {[['conversou','Falei com o cliente'],['nao_atendeu','Não consegui falar']].map(([v,r]) => <button key={v} type="button" aria-pressed={resultado===v} onClick={()=>setResultado(v)}
           className={`min-h-11 rounded-lg border px-2 text-xs font-medium ${resultado===v ? 'border-gold bg-gold/15 text-gold' : 'border-line text-ink-2 hover:text-ink'}`}>{r}</button>)}
       </div>}
+      {falou && <label className="block space-y-1">O cliente avançou?
+        <select className={campo} value={etapa} onChange={e=>setEtapa(e.target.value)}>
+          {AVANCOS.map(([v,r]) => <option key={v} value={v}>{r}</option>)}
+        </select>
+      </label>}
       <label className="block space-y-1">Resumo do atendimento
         <textarea className={campo} value={descricao} onChange={e=>setDescricao(e.target.value)}
           maxLength={2000} required rows={3} placeholder="Ex.: Ligação realizada; cliente pediu condições de pagamento." />
@@ -67,6 +78,7 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
         {salvando ? 'Salvando…' : 'Registrar atendimento'}
       </button>
     </form>}
+    {retorno && <p role="status" className="rounded-lg border border-gold/30 bg-gold/10 p-3 leading-relaxed"><strong>{retorno.titulo}</strong> {retorno.detalhe}</p>}
     {erro && <p role="alert" className="text-danger">{erro}</p>}
     {loading ? <p className="text-ink-3">Carregando histórico…</p> : atividades.length ? (
       <ol className="space-y-2 border-l border-line pl-4">

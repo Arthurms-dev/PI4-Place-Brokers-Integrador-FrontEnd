@@ -25,7 +25,7 @@ const TONS = {
   ouro: "bg-gold/15 text-gold",
   ok: "bg-emerald-500/15 text-emerald-300",
   alerta: "bg-amber-500/15 text-amber-300",
-  perigo: "bg-danger/15 text-danger",
+  perigo: "bg-danger/15 text-[#ff8a80]",
   azul: "bg-sky-500/15 text-sky-300",
 };
 export const Selo = ({ tom = "neutro", children }) => (

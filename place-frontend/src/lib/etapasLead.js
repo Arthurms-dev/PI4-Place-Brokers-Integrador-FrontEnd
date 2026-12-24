@@ -1,0 +1,41 @@
+// Na mesma etapa, só duas conversas recomeçam as 72 horas. Depois disso o cliente precisa dar um passo novo.
+// Cada passo vale uma vez, em qualquer ordem. Quem conta é o banco (20261229_lead_precisa_avancar.sql).
+const PASSOS = [
+  ["interesse", "pedir simulação ou querer visitar"],
+  ["documentos", "mandar documentos"],
+  ["visita_marcada", "marcar visita"],
+  ["visita_realizada", "fazer a visita"],
+];
+
+/** "marcar visita ou fazer a visita": o que ainda recomeça o prazo deste lead. */
+export function passosQueFaltam(etapas = []) {
+  const faltam = PASSOS.filter(([id]) => !etapas.includes(id)).map(([, texto]) => texto);
+  if (!faltam.length) return "fechar a venda";
+  return faltam.length === 1 ? faltam[0] : `${faltam.slice(0, -1).join(", ")} ou ${faltam.at(-1)}`;
+}
+
+/** O que dizer ao corretor depois que ele registra uma conversa. */
+export function respostaDaConversa({ renovou, precisaAvancar, etapas } = {}) {
+  if (!precisaAvancar) return { titulo: "Anotado. As 72 horas recomeçaram." };
+  return renovou === false
+    ? { titulo: "Anotado, mas o prazo não recomeçou.", detalhe: `Já foram 2 conversas sem avançar. Para ficar com o lead, o cliente precisa ${passosQueFaltam(etapas)}.` }
+    : { titulo: "Anotado. As 72 horas recomeçaram.", detalhe: `Na próxima, só recomeça se o cliente avançar: ${passosQueFaltam(etapas)}.` };
+}
+
+// Do mais longe ao mais perto da venda: a etapa e o próximo passo do corretor.
+const CAMINHO = [
+  ["conversa", "Conversando"],
+  ["interesse", "Quer simular ou visitar", "marque a visita"],
+  ["documentos", "Vai mandar documentos", "cobre os documentos"],
+  ["visita_marcada", "Visita marcada", "confirme o horário"],
+  ["visita_realizada", "Já visitou", "faça a proposta"],
+];
+
+/** Leads em atendimento em cada etapa (cada um conta na mais adiantada) e o próximo passo para levar à seguinte. */
+export function caminhoDaVenda(leads = []) {
+  const ativos = leads.filter((l) => l.status === "em_atendimento").map((lead) => ({
+    lead,
+    posicao: Math.max(0, ...(lead.etapas ?? []).map((e) => CAMINHO.findIndex(([id]) => id === e))),
+  }));
+  return CAMINHO.map(([id, rotulo, passo], i) => ({ id, rotulo, passo, leads: ativos.filter((a) => a.posicao === i).map((a) => a.lead) }));
+}

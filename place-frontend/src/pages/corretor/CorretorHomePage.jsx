@@ -11,6 +11,7 @@ import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { listarEmpreendimentos, STATUS } from "@/services/empreendimentos";
 import { listarAgendamentos } from "@/services/agenda";
 import { compromissosDeHoje, localDoCompromisso } from "@/lib/agendaCalendario";
+import { caminhoDaVenda } from "@/lib/etapasLead";
 import { situacaoDoLead, vaiSairDaLista } from "@/lib/filaLeads";
 import { leadsEsperando, resumirInicio, ultimosAcessos } from "@/lib/inicioCorretor";
 import { atualizarStatusLead, listarMeusLeads } from "@/services/meusLeads";
@@ -30,7 +31,7 @@ const saudacao = (agora) => (agora.getHours() < 12 ? "Bom dia" : agora.getHours(
 const horario = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 const COR_ESPERA = { ok: "text-ok", atencao: "text-gold", atrasado: "text-[#ff8a80]" };
-const MOSTRAR = 5;
+const MOSTRAR = 6;
 
 /**
  * Tudo o que pede o corretor hoje, numa lista só e já na ordem: primeiro quem espera o primeiro
@@ -156,6 +157,34 @@ function RoletaDeHoje({ minha }) {
   );
 }
 
+/** Quantos clientes estão em cada etapa e o próximo passo do primeiro de cada uma. */
+function CaminhoDaVenda({ leads }) {
+  const etapas = useMemo(() => caminhoDaVenda(leads), [leads]);
+  if (!etapas.some((e) => e.leads.length)) return null;
+  return (
+    <section aria-labelledby="caminho-venda" className="rounded-2xl border border-line bg-card px-5 pb-2 pt-4 md:col-span-2 xl:col-span-1">
+      <h2 id="caminho-venda" className="mb-3 text-[0.9375rem] font-semibold">Caminho até a venda</h2>
+      <ol>
+        {etapas.map(({ id, rotulo, passo, leads: [primeiro, ...outros] }, i) => (
+          <li key={id} className="group relative flex gap-3 pb-3">
+            {i < etapas.length - 1 && <span aria-hidden="true" className="absolute bottom-1 left-[0.8125rem] top-8 w-0.5 rounded-full bg-line" />}
+            <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums",
+              primeiro ? "bg-gold-gradient text-[#1a1408]" : "border border-line text-ink-2")}>{primeiro ? outros.length + 1 : 0}</span>
+            <div className="min-w-0 flex-1 pt-1 text-sm leading-5">
+              <p className={primeiro ? "font-semibold" : "text-ink-2"}>{rotulo}</p>
+              {primeiro && passo && (
+                <Link to={`/corretor/leads?lead=${encodeURIComponent(primeiro.id)}`} className="block text-ink-2 after:absolute after:inset-0 group-hover:text-gold">
+                  {primeiro.nome}{outros.length > 0 && ` e mais ${outros.length}`}: {passo}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function CartaoImovel({ e }) {
   const fase = STATUS[e.status];
   return (
@@ -226,6 +255,7 @@ export default function CorretorHomePage() {
               { rotulo: "Visitas na semana", valor: numero(resumo.visitasSemana), to: "/corretor/agenda" },
             ]}
           />
+          <CaminhoDaVenda leads={leads.data ?? []} />
         </div>
       </div>
 

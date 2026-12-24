@@ -3,9 +3,11 @@ import { Icon } from "@/components/ui/Icon";
 import { EncerrarLead } from "@/components/leads/EncerrarLead";
 import { atalhosLembrete, paraCampoDataHora } from "@/lib/atendimento";
 import { ABRIU_CONTATO, avisarResposta, contatoPendente, limparContato } from "@/lib/contatoPendente";
+import { passosQueFaltam, respostaDaConversa } from "@/lib/etapasLead";
 import { registrarAtividade } from "@/services/leadAtividades";
 
-const COMBINADOS = ["Quer visitar", "Pediu simulação", "Vai mandar documentos", "Vai pensar"];
+// O segundo item é a etapa que o cliente alcança; "Vai pensar" é conversa, mas não é avanço.
+const COMBINADOS = [["Quer visitar", "interesse"], ["Pediu simulação", "interesse"], ["Vai mandar documentos", "documentos"], ["Vai pensar"]];
 // Tempo para o WhatsApp ou o telefone abrir antes de a pergunta aparecer por baixo.
 const ESPERA_MS = 1500;
 
@@ -18,6 +20,7 @@ const TITULOS = {
 /**
  * Pergunta ao corretor como foi o contato, quando ele volta do WhatsApp ou da ligação.
  * Fica na área do corretor inteira, para valer em qualquer tela que tenha os botões de contato.
+ * Abre por cima da ficha do lead (z-50), que no celular ocupa a tela toda.
  */
 export function ComoFoi() {
   const [contato, setContato] = useState(null);
@@ -26,7 +29,7 @@ export function ComoFoi() {
   const [quando, setQuando] = useState("");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
-  const [feito, setFeito] = useState("");
+  const [feito, setFeito] = useState(null);
 
   const fechar = useCallback(() => {
     limparContato();
@@ -44,7 +47,7 @@ export function ComoFoi() {
         setNota("");
         setQuando("");
         setErro("");
-        setFeito("");
+        setFeito(null);
         return pendente;
       });
     };
@@ -76,7 +79,7 @@ export function ComoFoi() {
 
   useEffect(() => {
     if (!feito) return undefined;
-    const t = setTimeout(fechar, 2200);
+    const t = setTimeout(fechar, feito.detalhe ? 7000 : 2200);
     return () => clearTimeout(t);
   }, [feito, fechar]);
 
@@ -86,17 +89,16 @@ export function ComoFoi() {
     setSalvando(true);
     setErro("");
     try {
-      await registrarAtividade(contato.id, { tipo: contato.tipo, ...dados });
+      const atividade = await registrarAtividade(contato.id, { tipo: contato.tipo, ...dados });
       avisarResposta(contato.id);
-      setFeito(mensagem);
+      setFeito(mensagem ? { titulo: mensagem } : respostaDaConversa(atividade));
     } catch (e) {
       setErro(e.message);
     } finally {
       setSalvando(false);
     }
   }
-  const conversou = (descricao, proximoContatoEm) =>
-    registrar({ resultado: "conversou", descricao, proximoContatoEm }, "Anotado. As 72 horas recomeçaram.");
+  const conversou = (descricao, { etapa, proximoContatoEm } = {}) => registrar({ resultado: "conversou", descricao, etapa, proximoContatoEm });
 
   const ligou = contato.tipo === "ligacao";
   const campo = "h-12 w-full rounded-xl border border-line bg-card-2 px-3.5 text-base text-ink outline-none focus:border-gold scheme-dark sm:text-sm";
@@ -104,14 +106,17 @@ export function ComoFoi() {
   const resposta = "flex h-[5.5rem] flex-col items-center justify-center gap-2 rounded-2xl text-base font-semibold transition disabled:opacity-60";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && fechar()}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/65 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && fechar()}>
       <div role="dialog" aria-modal="true" aria-labelledby="como-foi"
         className="animate-fade-up max-h-[94dvh] w-full space-y-4 overflow-y-auto rounded-t-3xl border border-line bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-3xl sm:p-7">
         {feito ? (
-          <p role="status" className="flex items-center gap-3 py-5 text-base font-semibold">
+          <div role="status" className="flex items-start gap-3 py-5">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-500/15 text-emerald-300"><Icon name="check" className="size-5" /></span>
-            {feito}
-          </p>
+            <div className="min-w-0 self-center">
+              <p className="text-base font-semibold">{feito.titulo}</p>
+              {feito.detalhe && <p className="mt-1 text-sm leading-relaxed text-ink-2">{feito.detalhe}</p>}
+            </div>
+          </div>
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
@@ -150,8 +155,13 @@ export function ComoFoi() {
 
             {passo === "conversei" && (
               <>
+                {contato.precisaAvancar && (
+                  <p className="rounded-xl border border-gold/35 bg-gold/10 px-3.5 py-3 text-sm leading-relaxed">
+                    Já foram 2 conversas sem avançar. Agora o prazo só recomeça se o cliente {passosQueFaltam(contato.etapas)}.
+                  </p>
+                )}
                 <div className="grid grid-cols-2 gap-2">
-                  {COMBINADOS.map((c) => <button key={c} type="button" disabled={salvando} onClick={() => conversou(`${c}.`)} className={opcao}>{c}</button>)}
+                  {COMBINADOS.map(([c, etapa]) => <button key={c} type="button" disabled={salvando} onClick={() => conversou(`${c}.`, { etapa })} className={opcao}>{c}</button>)}
                   <button type="button" disabled={salvando} onClick={() => setPasso("retorno")} className={`${opcao} col-span-2 inline-flex items-center justify-center gap-2`}>
                     <Icon name="bell" className="size-4" /> Pediu para retornar
                   </button>
@@ -164,7 +174,7 @@ export function ComoFoi() {
             )}
 
             {passo === "retorno" && (
-              <form onSubmit={(e) => { e.preventDefault(); conversou("Combinou retorno com o cliente.", new Date(quando).toISOString()); }} className="space-y-3">
+              <form onSubmit={(e) => { e.preventDefault(); conversou("Combinou retorno com o cliente.", { proximoContatoEm: new Date(quando).toISOString() }); }} className="space-y-3">
                 <div className="flex flex-wrap gap-2">
                   {atalhosLembrete().map((a) => {
                     const valor = paraCampoDataHora(a.data);
@@ -183,7 +193,7 @@ export function ComoFoi() {
               </form>
             )}
 
-            {passo === "saida" && <EncerrarLead leadId={contato.id} onFeito={() => setFeito("Lead encerrado. O seu gerente foi avisado.")} />}
+            {passo === "saida" && <EncerrarLead leadId={contato.id} onFeito={() => setFeito({ titulo: "Lead encerrado. O seu gerente foi avisado." })} />}
 
             {erro && <p role="alert" className="text-sm text-danger">{erro}</p>}
           </>

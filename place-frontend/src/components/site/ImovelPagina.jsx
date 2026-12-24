@@ -254,12 +254,12 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
             {dados.length > 0 && (
               <dl className={`grid grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-6 ${dados.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
                 {dados.map(([rotulo, valor]) => (
-                  <div key={rotulo} className="flex min-w-0 items-center gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#e9ad5a]/20 text-gold"><Icon name={ICONE_DO_DADO[rotulo]} className="size-5" /></span>
-                    <span className="min-w-0">
-                      <dt className="text-xs text-ink-2">{rotulo}</dt>
-                      <dd className="text-[0.9375rem] font-bold leading-snug">{valor}</dd>
-                    </span>
+                  <div key={rotulo} className="relative flex min-h-10 min-w-0 flex-col justify-center pl-[3.25rem]">
+                    <dt className="text-xs text-ink-2">
+                      <span className="absolute left-0 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-xl bg-[#e9ad5a]/20 text-gold"><Icon name={ICONE_DO_DADO[rotulo]} className="size-5" /></span>
+                      {rotulo}
+                    </dt>
+                    <dd className="text-[0.9375rem] font-bold leading-snug">{valor}</dd>
                   </div>
                 ))}
               </dl>

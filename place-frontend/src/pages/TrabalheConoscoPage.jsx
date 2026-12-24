@@ -146,14 +146,12 @@ export default function TrabalheConoscoPage() {
         <div className="min-w-0 space-y-8">
           <ul className="space-y-3">
             {MOTIVOS.map(([icone, titulo, texto], i) => (
-              <Reveal key={titulo} atraso={i * 80}>
-                <li className="flex items-start gap-4 rounded-2xl border border-line bg-card p-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.9375rem] font-medium">{titulo}</span>
-                    <span className="mt-0.5 block text-sm leading-snug text-ink-2">{texto}</span>
-                  </span>
-                </li>
+              <Reveal key={titulo} as="li" atraso={i * 80} className="flex items-start gap-4 rounded-2xl border border-line bg-card p-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] font-medium">{titulo}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-ink-2">{texto}</span>
+                </span>
               </Reveal>
             ))}
           </ul>

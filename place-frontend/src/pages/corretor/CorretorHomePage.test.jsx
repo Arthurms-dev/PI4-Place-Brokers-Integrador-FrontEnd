@@ -28,7 +28,7 @@ describe("Para fazer agora", () => {
     listarMeusLeads.mockResolvedValue([{ id: "l1", nome: "Beto Teste", telefone: "81900000001", status: "em_atendimento", criadoEm: horas(-60), vaiAoPainelEm: horas(20) }]);
     abrir();
     expect(await screen.findByRole("link", { name: "Beto Teste" })).toBeInTheDocument();
-    expect(screen.getByText(/Sem contato, vai para o painel/)).toBeInTheDocument();
+    expect(screen.getByText(/Prazo acaba/)).toBeInTheDocument();
     expect(screen.queryByText("Tudo em dia.")).toBeNull();
   });
 

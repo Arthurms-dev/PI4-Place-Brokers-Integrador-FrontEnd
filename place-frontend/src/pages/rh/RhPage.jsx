@@ -14,7 +14,7 @@ import {
 const STATUS = Object.fromEntries(STATUS_CANDIDATURA.map(([v, rotulo, tom]) => [v, { rotulo, tom }]));
 const fone = (t = "") => (t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t);
 
-const COR_DO_STATUS = { novo: "text-gold", em_analise: "text-sky-300", entrevista: "text-amber-300", aprovado: "text-emerald-300", recusado: "text-danger" };
+const COR_DO_STATUS = { novo: "text-gold", em_analise: "text-sky-300", entrevista: "text-amber-300", aprovado: "text-emerald-300", recusado: "text-[#ff8a80]" };
 
 /** Na lista: quem é, para qual vaga e em que situação está. Contato, anotações e o resto ficam na ficha. */
 function Candidatura({ c, onAtualizada, onApagada }) {

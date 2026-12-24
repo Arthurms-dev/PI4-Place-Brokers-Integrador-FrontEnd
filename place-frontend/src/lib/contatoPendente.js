@@ -8,12 +8,13 @@ let nomes = {};
 
 export function anotarContato(lead, tipo) {
   nomes = { [lead.id]: lead.nome };
+  const contato = { id: lead.id, tipo, precisaAvancar: Boolean(lead.precisaAvancar), etapas: lead.etapas ?? [] };
   try {
-    sessionStorage.setItem(CHAVE, JSON.stringify({ id: lead.id, tipo }));
+    sessionStorage.setItem(CHAVE, JSON.stringify(contato));
   } catch {
     /* sem armazenamento: a pergunta só não aparece depois de recarregar */
   }
-  window.dispatchEvent(new CustomEvent(ABRIU_CONTATO, { detail: { id: lead.id, tipo, nome: lead.nome } }));
+  window.dispatchEvent(new CustomEvent(ABRIU_CONTATO, { detail: { ...contato, nome: lead.nome } }));
 }
 
 export function contatoPendente() {

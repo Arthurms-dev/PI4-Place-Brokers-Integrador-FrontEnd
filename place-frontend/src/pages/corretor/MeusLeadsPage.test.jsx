@@ -47,7 +47,7 @@ describe("Meus leads", () => {
     expect(await screen.findByText(/Você encerrou: sem renda/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Encerrar lead" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Retomar atendimento" })).toBeNull();
-    expect(screen.queryByText(/Vai para o painel/)).toBeNull();
+    expect(screen.queryByText(/O prazo acaba/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Registrar atendimento" })).toBeNull();
   });
 
