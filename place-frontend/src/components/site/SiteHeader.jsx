@@ -100,10 +100,10 @@ export default function SiteHeader() {
         compacto ? "border-line-soft bg-page/92 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.55)] backdrop-blur-md" : "border-transparent bg-page/40 backdrop-blur-sm"
       }`}
     >
-      <div className={`mx-auto flex max-w-7xl items-center gap-3 px-4 transition-[height] duration-500 sm:px-6 ${compacto || esconderLogo ? "h-[72px]" : "h-[84px] lg:h-[104px]"}`}>
+      <div className={`mx-auto flex max-w-7xl items-center gap-3 px-4 max-[379px]:gap-1.5 transition-[height] duration-500 sm:px-6 ${compacto || esconderLogo ? "h-[72px]" : "h-[84px] lg:h-[104px]"}`}>
         {/* Logo grande à esquerda (pedido da diretoria); diminui um pouco ao rolar a página. */}
         <Link to="/" aria-label="Place Brokers - início" aria-hidden={esconderLogo || undefined} tabIndex={esconderLogo ? -1 : undefined}
-          className={`mr-2 shrink-0 transition-[opacity,transform] duration-500 lg:max-[1440px]:mr-6 min-[1440px]:mr-4 ${esconderLogo ? "pointer-events-none -translate-y-2 scale-90 opacity-0" : "opacity-100"}`}>
+          className={`mr-2 shrink-0 max-[379px]:mr-0 transition-[opacity,transform] duration-500 lg:max-[1440px]:mr-6 min-[1440px]:mr-4 ${esconderLogo ? "pointer-events-none -translate-y-2 scale-90 opacity-0" : "opacity-100"}`}>
           <Logo className={`transition-[height] duration-500 ${compacto ? "h-12 sm:h-[52px]" : "h-14 sm:h-16 lg:h-[76px]"}`} />
         </Link>
 
@@ -127,7 +127,7 @@ export default function SiteHeader() {
             onClick={() => abrirContato(null, "cabeçalho")}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-sm"
           >
-            <Icon name="messageCircle" className="size-4.5" />
+            <Icon name="messageCircle" className="size-4.5 max-[379px]:hidden" />
             {/* Texto curto no celular e de 1024 a 1439 px: com as abas e a barra de rolagem do Windows, o texto longo passava da tela. */}
             <span className="hidden whitespace-nowrap sm:inline lg:max-[1440px]:hidden">Fale com especialista</span>
             <span className="sm:hidden lg:max-[1440px]:inline">Especialista</span>

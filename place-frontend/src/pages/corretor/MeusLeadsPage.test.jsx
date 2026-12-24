@@ -35,7 +35,7 @@ describe("Meus leads", () => {
   });
 
   it("encerra o lead com motivo, e só o gerente reabre", async () => {
-    const encerrado = lead("b", "Beto Teste", "perdido", -900, { saidaMotivo: "sem_renda", encerradoPeloCorretor: true });
+    const encerrado = lead("b", "Beto Teste", "perdido", -900, { saidaMotivo: "sem_renda", encerradoPeloCorretor: true, vaiAoPainelEm: "2026-12-24T23:01:00Z" });
     encerrarLead.mockResolvedValue(encerrado);
     const user = abrir("/corretor/leads?lead=b");
     await user.click(await screen.findByRole("button", { name: "Encerrar lead" }));
@@ -47,6 +47,8 @@ describe("Meus leads", () => {
     expect(await screen.findByText(/Você encerrou: sem renda/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Encerrar lead" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Retomar atendimento" })).toBeNull();
+    expect(screen.queryByText(/Vai para o painel/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Registrar atendimento" })).toBeNull();
   });
 
   it("lead perdido antes da regra nova pode ser retomado", async () => {

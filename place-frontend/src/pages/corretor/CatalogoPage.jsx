@@ -261,9 +261,13 @@ function Cartao({ e, indice, onAbrir }) {
             <Fase status={e.status} className="mr-1 text-ink-2 sm:hidden" />
             <span className="sm:hidden">· </span>{[e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ")}
           </p>
-          <p className={cn("truncate text-sm", preco.temValor ? "font-semibold text-gold" : "text-ink-3")}>
-            {preco.temValor ? `${preco.rotulo} ${preco.valor}${preco.sufixo}` : "Valores sob consulta"}
-          </p>
+          {preco.temValor ? (
+            <p className="text-xs text-ink-2 sm:text-sm">
+              {preco.rotulo} <b className="whitespace-nowrap text-sm font-semibold text-gold">{preco.valor}{preco.sufixo}</b>
+            </p>
+          ) : (
+            <p className="text-sm text-ink-3">Valores sob consulta</p>
+          )}
           {detalhes.length > 0 && <p className="truncate text-xs text-ink-3 sm:whitespace-normal sm:text-sm">{detalhes.join(" · ")}</p>}
           {(e.tem_book || e.tem_tabela || !e.disponivel || !e.publicado) && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">

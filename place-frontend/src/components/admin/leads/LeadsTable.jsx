@@ -35,16 +35,17 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
               className={cn("flex w-full items-center gap-3.5 px-1 py-3 text-left hover:bg-white/4 sm:px-4", selectedId === lead.id && "bg-white/6")}>
               <FotoImovel src={fotoDe(lead.empreendimento)} className="size-14" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-ink-2">
-              <span className="flex w-full items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-bold text-ink">
-                  <span className="truncate">{lead.nome}</span>
-                  {needsAttention(lead) && <span title="Novo e sem corretor" className="size-1.5 shrink-0 rounded-full bg-gold" />}
-                </span>
-                <LeadStatusBadge status={lead.status} />
+              <span className="flex w-full items-center gap-2 text-[0.9375rem] font-bold text-ink">
+                <span className="truncate">{lead.nome}</span>
+                {needsAttention(lead) && <span title="Novo e sem corretor" className="size-1.5 shrink-0 rounded-full bg-gold" />}
               </span>
-              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Interesse geral"}</span>
-              <span className="truncate text-xs text-ink-2">
-                {formatDateTime(lead.criadoEm)}, {lead.corretor ? `com ${lead.corretor.nome}` : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
+              <span className="flex w-full items-center justify-between gap-3">
+                <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Interesse geral"}</span>
+                <span className="shrink-0 text-xs">{formatDateTime(lead.criadoEm).slice(0, 5)}</span>
+              </span>
+              <span className="flex w-full items-center gap-2 pt-0.5 text-xs">
+                <LeadStatusBadge status={lead.status} />
+                <span className="truncate">{lead.corretor ? `com ${lead.corretor.nome}` : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}</span>
               </span>
               </span>
             </button>
@@ -129,7 +130,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
           >
             <Icon name="chevronLeft" className="size-3.5" />
           </button>
-          <span className="px-1">
+          <span className="whitespace-nowrap px-1">
             {current} / {totalPages}
           </span>
           <button
@@ -145,4 +146,4 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
       </div>
     </>
   );
-}
+}

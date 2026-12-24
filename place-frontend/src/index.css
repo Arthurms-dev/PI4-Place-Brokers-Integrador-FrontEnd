@@ -493,6 +493,10 @@ select:-webkit-autofill {
 .pb-site input:focus-visible, .pb-site select:focus-visible, .pb-site textarea:focus-visible { border-color: var(--color-gold); outline-offset: 4px; }
 .pb-site footer { background: linear-gradient(180deg, #0a1a33, #08152b); }
 .pb-site :is(button, a) { -webkit-tap-highlight-color: transparent; }
+/* Abaixo de 16 px o iPhone dá zoom sozinho ao tocar no campo. */
+@media (max-width: 767px) {
+  .pb-site :is(input, select, textarea) { font-size: 1rem; }
+}
 
 .pb-auth {
   background: radial-gradient(ellipse at 30% 0%, rgb(233 173 90 / .07), transparent 52%), var(--color-page);

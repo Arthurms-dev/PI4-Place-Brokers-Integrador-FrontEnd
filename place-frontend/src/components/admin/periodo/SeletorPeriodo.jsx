@@ -26,11 +26,11 @@ export function SeletorPeriodo({ filtro, onMudar, comTudo = false }) {
     setErro(r.ok ? "" : r.erro);
     if (r.ok) onMudar(novo);
   }
-  const botao = (ativo) => `h-11 rounded-lg px-3.5 text-sm font-medium transition-colors sm:px-4 ${ativo ? "bg-gold/15 text-gold" : "text-ink-2 hover:text-ink"}`;
+  const botao = (ativo) => `h-11 rounded-lg px-1 text-sm font-medium transition-colors sm:px-4 ${ativo ? "bg-gold/15 text-gold" : "text-ink-2 hover:text-ink"}`;
 
   return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
-      <div className={`pb-period-selector flex flex-wrap rounded-xl border border-line bg-card-2 p-1 ${comTudo ? "max-sm:grid max-sm:w-full max-sm:grid-cols-3" : ""}`} role="group" aria-label="Período">
+    <div className="flex flex-col items-start gap-2 max-sm:w-full sm:items-end">
+      <div className={`pb-period-selector flex flex-wrap rounded-xl border border-line bg-card-2 p-1 max-sm:grid max-sm:w-full ${comTudo ? "max-sm:grid-cols-3" : "max-sm:grid-cols-5"}`} role="group" aria-label="Período">
         {PERIODOS.map(([d, r]) => (
           <button key={d} type="button" onClick={() => { setModo("dias"); aplicar({ tipo: "dias", dias: d }); }}
             aria-pressed={modo === "dias" && filtro.dias === d} className={botao(modo === "dias" && filtro.dias === d)}>

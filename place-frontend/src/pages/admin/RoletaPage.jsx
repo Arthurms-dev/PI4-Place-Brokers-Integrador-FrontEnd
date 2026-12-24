@@ -48,14 +48,14 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
   // Chegou depois das 10h: quem libera é o gerente ou o diretor (a API também barra).
   const semPermissao = c.depoisDas10 && !c.apto && !c.podeLiberar;
   return (
-    <li className={cn("flex items-center gap-3 rounded-xl border border-line-soft bg-card-2 px-3 py-2.5", semPermissao && "flex-wrap gap-y-1.5")}>
+    <li className={cn("flex items-center gap-3 rounded-xl border border-line-soft bg-card-2 px-3 py-2.5 max-[379px]:gap-2 max-[379px]:pr-1", semPermissao && "flex-wrap gap-y-1.5")}>
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold", c.apto ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-3")}>
         {c.ordem}
       </span>
       <span className="min-w-0 flex-1">
         <b className="block truncate text-sm font-medium">{c.nome}</b>
         <small className="block text-xs text-ink-3">
-          <span className={cn("mr-1.5 inline-block whitespace-nowrap rounded-full px-2 py-px text-xs font-medium", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
+          <span className={cn("mr-1.5 inline-block whitespace-nowrap rounded-full px-2 py-px text-xs font-medium max-[379px]:px-1.5", LISTA[listaDe(c)].cor)}>{LISTA[listaDe(c)].rotulo}</span>
           <span className="whitespace-nowrap"><span className="max-sm:sr-only">Chegou às </span>{horaRecife(c.chegouEm)}</span>
           {c.recebidos > 0 && ` · ${c.recebidos} lead${c.recebidos > 1 ? "s" : ""} hoje`}
         </small>
@@ -67,7 +67,7 @@ function LinhaChegada({ c, ocupado, onApto, onRemover }) {
         aria-pressed={c.apto}
         title={semPermissao ? `Quem libera: ${c.quemLibera}` : c.apto ? "Tirar da roleta de hoje" : "Colocar na roleta de hoje"}
         className={cn(
-          "h-11 shrink-0 rounded-full border px-3.5 text-sm font-medium disabled:opacity-50",
+          "h-11 shrink-0 rounded-full border px-3.5 text-sm font-medium disabled:opacity-50 max-[379px]:px-2.5",
           c.apto ? "border-ok/50 bg-ok/10 text-ok" : "border-line text-ink-3",
         )}
       >

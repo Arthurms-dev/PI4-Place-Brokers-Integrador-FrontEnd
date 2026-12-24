@@ -8,7 +8,7 @@ import { FotoImovel } from "@/components/ui/FotoImovel";
 import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { SIMULADOR_LIBERADO } from "@/lib/areas";
-import { filaDeLeads } from "@/lib/filaLeads";
+import { filaDeLeads, vaiSairDaLista } from "@/lib/filaLeads";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
 import { CartaoLead } from "@/components/leads/CartaoLead";
@@ -189,7 +189,7 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
   const acao = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
   return (
     <Ficha rotulo={`Ficha de ${lead.nome}`} foto={foto} titulo={lead.nome} detalhe={`${interesseDoLead(lead)}, desde ${dataCurta(lead.criadoEm)}`} selo={<Badge status={lead.status} />} onFechar={onFechar}>
-      {lead.vaiAoPainelEm && (
+      {vaiSairDaLista(lead) && (
         <p className="flex items-start gap-2.5 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm leading-snug">
           <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
           <span>
@@ -237,7 +237,7 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
       {lead.status === "perdido" && !lead.saidaMotivo && (
         <button type="button" disabled={salvando} onClick={() => onStatus(lead.id, "em_atendimento")} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Retomar atendimento</button>
       )}
-      <ParteDaFicha titulo="Histórico"><LeadAtividades leadId={lead.id} /></ParteDaFicha>
+      <ParteDaFicha titulo="Histórico"><LeadAtividades key={lead.saidaMotivo} leadId={lead.id} somenteLeitura={Boolean(lead.saidaMotivo)} /></ParteDaFicha>
     </Ficha>
   );
 }

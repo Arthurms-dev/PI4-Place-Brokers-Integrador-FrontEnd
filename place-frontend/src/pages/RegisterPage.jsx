@@ -7,6 +7,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { authService, AuthError } from "@/services/authService";
 import PasswordField from "@/components/auth/PasswordField";
 import { useFocoNoPrimeiroErro } from "@/components/auth/useFocoNoPrimeiroErro";
+import { mascarar } from "@/components/site/FormularioContato";
 
 const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
@@ -29,7 +30,7 @@ export default function RegisterPage() {
   useFocoNoPrimeiroErro(formRef, fieldErrors);
 
   const ehCorretor = form.role === "CORRETOR";
-  const handleChange = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const handleChange = (field) => (e) => setForm((f) => ({ ...f, [field]: field === "telefone" ? mascarar(e.target.value) : e.target.value }));
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -173,6 +174,10 @@ export default function RegisterPage() {
         <Button type="submit" disabled={submitting} className="mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60">
           {submitting ? "Enviando..." : "Criar conta"}
         </Button>
+        <p className="text-center text-xs text-ink-2">
+          Usamos seus dados para analisar o cadastro e no seu trabalho pela Place. Veja a{" "}
+          <Link to="/privacidade" target="_blank" className="-my-3.5 inline-block py-3.5 text-gold underline">política de privacidade</Link>.
+        </p>
       </form>
 
       <p className="mt-4 text-center text-xs text-ink-2">
