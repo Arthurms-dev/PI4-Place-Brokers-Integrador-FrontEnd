@@ -16,7 +16,7 @@ import { rotuladorDePessoas } from "@/lib/pessoas";
 import { passosQueFaltam } from "@/lib/etapasLead";
 import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { interesseDoLead } from "@/lib/precoCatalogo";
-import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
+import { EXPLICACAO_SAIDA, MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { MensagemLead } from "@/components/leads/MensagemLead";
 import { useDadosEquipe } from "./useDadosEquipe";
@@ -93,7 +93,7 @@ function MarcarSaida({ lead, marcar, onFeito, onErro }) {
   return motivo ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
       <p className="text-sm text-ink-2">
-        Encerrar o lead de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : ""}.
+        Encerrar o lead de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : motivo === "nao_quer_contato" ? ", e o telefone não aparece mais" : ""}.
       </p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setMotivo("")} className="h-11 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
@@ -103,7 +103,7 @@ function MarcarSaida({ lead, marcar, onFeito, onErro }) {
   ) : (
     <select value="" onChange={(e) => setMotivo(e.target.value)} aria-label={`Saída de ${lead.nome}`} className="h-11 w-full rounded-xl border border-line bg-card-2 px-3 text-sm text-ink-2 outline-none focus:border-gold">
       <option value="">Encerrar lead…</option>
-      {Object.entries(MOTIVOS_SAIDA).map(([k, r]) => <option key={k} value={k}>{r}</option>)}
+      {Object.entries(MOTIVOS_SAIDA).map(([k, r]) => <option key={k} value={k}>{r}{EXPLICACAO_SAIDA[k] && ` (${EXPLICACAO_SAIDA[k].toLowerCase()})`}</option>)}
     </select>
   );
 }
@@ -117,7 +117,7 @@ export default function GerenteLeadsPage() {
       titulo="Leads da equipe"
       historico={getAtividadesLead}
       marcarSaida={marcarSaidaLead}
-      descricao={(n) => `${n} ${n === 1 ? "lead" : "leads"} com os seus corretores. Você pode passar um lead de um corretor para outro da equipe; os que chegam do site são distribuídos pelo admin.`}
+      descricao={(n) => `${n} ${n === 1 ? "lead" : "leads"} com os seus corretores. Você pode passar um lead de um corretor para outro da equipe. Os que chegam do site são distribuídos pela roleta.`}
     />
   );
 }
@@ -186,7 +186,8 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
   const semParaQuemPassar = membros.filter((m) => m.ativo).length < 2;
   const aberto = ficha.aberto;
 
-  const repasse = (l) => (
+  // Lead encerrado: só o gerente reabre (o diretor usa esta mesma tela, sem encerrar nem reabrir).
+  const repasse = (l) => (l.status !== "perdido" || marcarSaida) && (
     <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} onErro={(m) => { setAviso(""); setFalha(m); }}
       onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(l.status === "perdido" ? `Lead de ${novo.nome} reaberto com ${nome}.` : `Lead de ${novo.nome} passou para ${nome}.`); ficha.fechar(); }} />
   );
@@ -254,7 +255,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
               <p className="select-all text-lg font-semibold tabular-nums">{formatarTelefone(aberto.telefone)}</p>
               <BotoesDeContato nome={aberto.nome} telefone={aberto.telefone} />
             </div>
-          ) : <p className="text-sm text-ink-2">Sem telefone</p>}
+          ) : <p className="text-sm text-ink-2">{aberto.saidaMotivo === "nao_quer_contato" ? "Pediu para não ser mais procurado. O contato fica guardado, sem aparecer aqui." : "Sem telefone"}</p>}
           {aberto.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{aberto.email}</span></p>}
           {aberto.mensagem && <MensagemLead texto={aberto.mensagem} />}
           <ParteDaFicha titulo="Atendimento">
@@ -262,7 +263,7 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
               <p className="text-sm text-ink-2">{aberto.comGerente ? "Com você para distribuir." : <>Com o corretor <b className="font-semibold text-ink">{aberto.corretor?.nome ?? "nenhum"}</b>.</>}</p>
               {aberto.tentativas > 0 && <p className="text-sm text-ink-2">{aberto.tentativas === 1 ? "1 tentativa" : `${aberto.tentativas} tentativas seguidas`} sem conseguir falar com o cliente.</p>}
               {STATUS_ABERTOS.includes(aberto.status) && aberto.precisaAvancar && <p className="text-sm text-ink-2">2 conversas sem avançar de etapa. O prazo só recomeça se o cliente {passosQueFaltam(aberto.etapas)}.</p>}
-              {aberto.saidaMotivo && <p className="text-sm text-ink-2">{aberto.encerradoPeloCorretor ? "Encerrado pelo corretor" : "Saída"}: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span>{aberto.encerradoPeloCorretor && ". Se não foi isso, reabra com ele ou com outro corretor."}</p>}
+              {aberto.saidaMotivo && <p className="text-sm text-ink-2">{aberto.encerradoPeloCorretor ? "Encerrado pelo corretor" : "Saída"}: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span>{aberto.encerradoPeloCorretor && marcarSaida && ". Se não foi isso, reabra com ele ou com outro corretor."}{!marcarSaida && ". Só o gerente da equipe reabre."}</p>}
               {repasse(aberto)}
               {marcarSaida && <MarcarSaida lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} encerrado: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
             </div>

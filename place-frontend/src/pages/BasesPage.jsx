@@ -62,7 +62,7 @@ export default function BasesPage() {
       <header className="animate-fade-up print:hidden">
         <h1 className="pb-page-title">Base para campanha</h1>
         <p className="mt-1 max-w-2xl text-sm text-ink-2">
-          Lista de leads com telefone para imprimir. Ficam de fora os vendidos e as saídas por &quot;já comprou&quot; e &quot;número errado&quot;. O lead continua com o corretor dele.
+          Lista de leads com telefone para imprimir. Ficam de fora os vendidos e quem já comprou, tinha número errado ou não quer contato. O lead continua com o corretor dele.
         </p>
       </header>
 

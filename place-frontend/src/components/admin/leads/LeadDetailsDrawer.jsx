@@ -10,6 +10,7 @@ import { LeadStatusBadge } from "./LeadStatusBadge";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { SEGMENTOS } from "@/lib/precoCatalogo";
+import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 
 const selectClass =
   "h-11 w-full rounded-lg border border-line bg-card-2 px-3 text-xs text-ink outline-none scheme-dark focus:border-gold";
@@ -139,6 +140,10 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
         </Section>
 
         <Section title="Gerenciar">
+          {/* Encerrado com motivo: só o gerente da equipe reabre, escolhendo o corretor. */}
+          {lead.saidaMotivo ? (
+            <p className="text-sm leading-relaxed text-ink-2">Encerrado: <span className="text-ink">{MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}</span>. Só o gerente da equipe reabre, escolhendo o corretor.</p>
+          ) : (
           <div className="space-y-3">
             <label className="block text-xs text-ink-2">
               Status
@@ -179,9 +184,10 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
               </p>
             )}
           </div>
+          )}
         </Section>
 
-        <footer className="mt-auto border-t border-line-soft px-5 py-4">
+        {!lead.saidaMotivo && <footer className="mt-auto border-t border-line-soft px-5 py-4">
           {confirmingConvert && lead.status !== "convertido" ? (
             <div role="group" aria-label="Confirmar conversão">
               <p className="text-xs leading-relaxed text-ink-2">
@@ -212,7 +218,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
               </Link>
             </div>
           )}
-        </footer>
+        </footer>}
       </aside>
     </>
   );

@@ -42,6 +42,19 @@ describe("saída do lead", () => {
     await waitFor(() => expect(screen.getByText("Lead de Davi Melo reaberto com Bruno.")).toBeInTheDocument());
   });
 
+  it("só o gerente reabre: o diretor vê o motivo, sem o botão", () => {
+    tela({ leads: [{ ...lead, status: "perdido", saidaMotivo: "desistiu" }] });
+    expect(screen.getByText(/Só o gerente da equipe reabre/)).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Reatribuir Davi Melo" })).not.toBeInTheDocument();
+  });
+
+  it("não quer contato: fica no histórico do gerente, sem telefone", () => {
+    tela({ marcarSaida: vi.fn(), leads: [{ ...lead, telefone: null, email: null, status: "perdido", saidaMotivo: "nao_quer_contato" }] });
+    expect(screen.getByText("Não quer contato")).toBeInTheDocument();
+    expect(screen.getByText(/O contato fica guardado, sem aparecer aqui/)).toBeInTheDocument();
+    expect(screen.queryByText(/99999/)).not.toBeInTheDocument();
+  });
+
   it("some depois de marcada, em lead vendido e para o diretor", () => {
     const { unmount } = tela({ marcarSaida: vi.fn(), leads: [{ ...lead, status: "perdido", saidaMotivo: "desistiu" }] });
     expect(screen.getByText("Desistiu")).toBeInTheDocument();

@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import MeusLeadsPage from "./MeusLeadsPage";
-import { atualizarStatusLead, listarMeusLeads, encerrarLead } from "@/services/meusLeads";
+import { encerrarLead, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 
 vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/leadAtividades", () => ({ listarRetornos: vi.fn().mockResolvedValue([]), registrarAtividade: vi.fn(), listarAtividades: vi.fn().mockResolvedValue([]) }));
@@ -34,29 +34,26 @@ describe("Meus leads", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("encerra o lead com motivo, e só o gerente reabre", async () => {
-    const encerrado = lead("b", "Beto Teste", "perdido", -900, { saidaMotivo: "sem_renda", encerradoPeloCorretor: true, vaiAoPainelEm: "2026-12-24T23:01:00Z" });
-    encerrarLead.mockResolvedValue(encerrado);
+  it("encerrado some para o corretor: sai da lista, da carteira e não há aba de perdidos", async () => {
+    encerrarLead.mockResolvedValue(lead("b", "Beto Teste", "perdido", -900, { saidaMotivo: "nao_quer_contato", telefone: null }));
+    listarClientes.mockResolvedValueOnce([{ id: "c1", nome: "Beto Teste", leadOrigem: { id: "b" } }, { id: "c2", nome: "Caio Teste", leadOrigem: null }]);
     const user = abrir("/corretor/leads?lead=b");
     await user.click(await screen.findByRole("button", { name: "Encerrar lead" }));
     expect(screen.getByRole("button", { name: "Encerrar lead" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Sem renda" }));
-    listarMeusLeads.mockResolvedValue([encerrado]);
+    expect(within(screen.getByRole("group", { name: "Motivo" })).getAllByRole("button").map((x) => x.textContent)).toEqual([
+      "DesistiuNão quer comprar agora", "Sem renda", "Já comprou", "Número errado", "Não quer contatoPediu para não ser mais procurado",
+    ]);
+    await user.click(screen.getByRole("button", { name: /Não quer contato/ }));
+    listarMeusLeads.mockResolvedValue([lead("a", "Ana Teste", "novo", -20)]);
     await user.click(screen.getByRole("button", { name: "Encerrar lead" }));
-    expect(encerrarLead).toHaveBeenCalledWith("b", "sem_renda");
-    expect(await screen.findByText(/Você encerrou: sem renda/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Encerrar lead" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Retomar atendimento" })).toBeNull();
-    expect(screen.queryByText(/O prazo acaba/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Registrar atendimento" })).toBeNull();
-  });
-
-  it("lead perdido antes da regra nova pode ser retomado", async () => {
-    listarMeusLeads.mockResolvedValue([lead("p", "Pia Teste", "perdido", -9000, { saidaMotivo: null })]);
-    atualizarStatusLead.mockResolvedValue(lead("p", "Pia Teste", "em_atendimento", -9000));
-    const user = abrir("/corretor/leads?lead=p");
-    await user.click(await screen.findByRole("button", { name: "Retomar atendimento" }));
-    expect(atualizarStatusLead).toHaveBeenCalledWith("p", "em_atendimento");
+    expect(encerrarLead).toHaveBeenCalledWith("b", "nao_quer_contato");
+    expect(await screen.findByText("Lead de Beto Teste encerrado. O seu gerente foi avisado.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Beto Teste" })).toBeNull();
+    expect(screen.queryByText("Perdidos")).toBeNull();
+    await user.click(screen.getByText("Carteira"));
+    expect(screen.getByText("Caio Teste")).toBeInTheDocument();
+    expect(screen.queryByText("Beto Teste")).toBeNull();
   });
 
   it("o endereço com ?lead= abre direto na ficha", async () => {

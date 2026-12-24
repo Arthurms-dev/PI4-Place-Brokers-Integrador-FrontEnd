@@ -22,7 +22,6 @@ import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarCliente
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
 import { interesseDoLead } from "@/lib/precoCatalogo";
-import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
 import { EncerrarLead } from "@/components/leads/EncerrarLead";
 
@@ -30,7 +29,6 @@ const STATUS = {
   novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
   em_atendimento: { label: "Em atendimento", cls: "bg-sky-500/15 text-sky-300" },
   convertido: { label: "Convertido", cls: "bg-emerald-500/15 text-emerald-300" },
-  perdido: { label: "Perdido", cls: "bg-white/10 text-ink-3" },
 };
 const ATIVOS = ["novo", "em_atendimento"];
 
@@ -168,7 +166,6 @@ function VendasDoCliente({ vendas = [] }) {
 const VAZIO = {
   abertos: "Nenhum lead em aberto agora.",
   convertido: "Nenhum lead convertido ainda.",
-  perdido: "Nenhum lead perdido.",
   inicio: "Você ainda não tem leads. Quando a roleta ou o gerente te passar um contato, ele aparece aqui.",
 };
 
@@ -184,7 +181,7 @@ function LeadNaLista({ lead, situacao, grupo, foto, onAbrir, onIniciarAtendiment
   );
 }
 
-function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAgendar, onStatus, onRetorno, onLead }) {
+function FichaDoLead({ lead, foto, retorno, agendando, onFechar, onAgendar, onStatus, onRetorno, onEncerrado }) {
   const [encerrando, setEncerrando] = useState(false);
   const ativo = ATIVOS.includes(lead.status);
   const acao = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
@@ -200,7 +197,6 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
         </p>
       )}
       {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
-      {lead.saidaMotivo && <p className="text-sm text-ink-2">{lead.encerradoPeloCorretor ? "Você encerrou" : "Encerrado pelo gerente"}: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}. Para reabrir, fale com o seu gerente.</p>}
 
       {ativo && lead.precisaAvancar && !vaiSairDaLista(lead) && <p className="text-sm text-ink-2">2 conversas sem avançar. As 72 horas só recomeçam se o cliente {passosQueFaltam(lead.etapas)}.</p>}
       {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. O prazo continua correndo.</p>}
@@ -231,15 +227,12 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
             <h3 className="font-semibold">Por que encerrar?</h3>
             <button type="button" onClick={() => setEncerrando(false)} className="min-h-11 text-sm text-ink-2 hover:text-ink">Voltar</button>
           </div>
-          <EncerrarLead leadId={lead.id} onFeito={(novo) => { setEncerrando(false); onLead(novo); }} />
+          <EncerrarLead leadId={lead.id} onFeito={onEncerrado} />
         </section>
       ) : (
         <button type="button" onClick={() => setEncerrando(true)} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Encerrar lead</button>
       ))}
-      {lead.status === "perdido" && !lead.saidaMotivo && (
-        <button type="button" disabled={salvando} onClick={() => onStatus(lead.id, "em_atendimento")} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Retomar atendimento</button>
-      )}
-      <ParteDaFicha titulo="Histórico"><LeadAtividades key={lead.saidaMotivo} leadId={lead.id} somenteLeitura={Boolean(lead.saidaMotivo)} /></ParteDaFicha>
+      <ParteDaFicha titulo="Histórico"><LeadAtividades leadId={lead.id} /></ParteDaFicha>
     </Ficha>
   );
 }
@@ -270,7 +263,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     if (abrirCadastro) navigate("/corretor/leads", { replace: true });
   }, [abrirCadastro, navigate]);
   const ficha = useFichaNoEndereco(leads);
-  const [salvando, setSalvando] = useState(null);
+  const [aviso, setAviso] = useState("");
   const [agendando, setAgendando] = useState(null);
 
   // Lead → visita: garante o cliente na carteira e abre a Agenda já preenchida.
@@ -322,14 +315,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
 
   const mudarStatus = useCallback(async (id, status) => {
     setErro("");
-    setSalvando(id);
     try {
       const atualizado = await atualizarStatusLead(id, status);
       setLeads((lista) => lista.map((l) => (l.id === id ? atualizado : l)));
     } catch (e) {
       setErro(e.message);
-    } finally {
-      setSalvando(null);
     }
   }, []);
 
@@ -344,6 +334,15 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     setErro(mensagem);
   }, []);
 
+  // Encerrado some para o corretor, com o cliente que veio dele. O histórico fica com o gerente.
+  const fecharFicha = ficha.fechar;
+  const encerrou = useCallback((lead) => {
+    fecharFicha();
+    setLeads((lista) => lista.filter((l) => l.id !== lead.id));
+    setClientes((lista) => lista.filter((c) => c.leadOrigem?.id !== lead.id));
+    setAviso(`Lead de ${lead.nome} encerrado. O seu gerente foi avisado.`);
+  }, [fecharFicha]);
+
   const vendasPorCliente = useMemo(() => {
     const mapa = new Map();
     for (const v of vendas) if (v.cliente_id) mapa.set(v.cliente_id, [...(mapa.get(v.cliente_id) ?? []), v]);
@@ -356,13 +355,12 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     ["abertos", "Em aberto", abertos.length],
     ["clientes", "Carteira", clientes.length],
     ["convertido", "Convertidos", leads.filter((l) => l.status === "convertido").length],
-    ["perdido", "Perdidos", leads.filter((l) => l.status === "perdido").length],
     ...(perdidas.length ? [["perdidas", "Vendidos por outro", perdidas.length]] : []),
   ];
-  // Em aberto vem na ordem do que fazer; os encerrados, do jeito que a API manda (mais recentes primeiro).
+  // Em aberto vem na ordem do que fazer; os convertidos, do jeito que a API manda (mais recentes primeiro).
   const grupos = aba === "abertos"
     ? filaDeLeads(abertos.filter((l) => !esperandoAceite(l)), retornos, agora)
-    : [{ id: aba, itens: leads.filter((l) => l.status === aba).map((lead) => ({ lead, situacao: { texto: lead.saidaMotivo ? MOTIVOS_SAIDA[lead.saidaMotivo] : `Chegou em ${dataCurta(lead.criadoEm)}` } })) }];
+    : [{ id: aba, itens: leads.filter((l) => l.status === aba).map((lead) => ({ lead, situacao: { texto: `Chegou em ${dataCurta(lead.criadoEm)}` } })) }];
   const temLeads = grupos.some((g) => g.itens.length);
 
   return (
@@ -377,6 +375,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
       <Abas itens={abas} ativa={aba} onEscolher={setAba} rotulo="Meus leads" />
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
+      {aviso && <p role="status" className="animate-fade-in rounded-xl border border-ok/40 bg-ok/10 px-4 py-3 text-sm">{aviso}</p>}
       {carregando && (
         <div className="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Carregando">
           {[0, 1, 2, 3].map((i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-card" />)}
@@ -415,11 +414,10 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
           foto={fotoDe(ficha.aberto.empreendimento)}
           retorno={retornos[ficha.aberto.id]}
           agendando={agendando === ficha.aberto.id}
-          salvando={salvando === ficha.aberto.id}
           onFechar={ficha.fechar}
           onAgendar={agendarVisita}
           onStatus={mudarStatus}
-          onLead={(novo) => setLeads((lista) => lista.map((l) => (l.id === novo.id ? novo : l)))}
+          onEncerrado={encerrou}
           onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
         />
       )}
