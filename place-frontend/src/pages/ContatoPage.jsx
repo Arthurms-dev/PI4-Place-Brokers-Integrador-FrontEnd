@@ -46,7 +46,7 @@ export default function ContatoPage() {
         <Reveal atraso={200} className="min-w-0 lg:col-span-2">
           <div className="isolate h-72 overflow-hidden rounded-3xl border border-line sm:h-96">
             <Suspense fallback={<div className="grid size-full place-items-center text-sm text-ink-2">Carregando mapa…</div>}>
-              <MiniMapa {...CONTATO.ponto} titulo="Escritório da Place Brokers" />
+              <MiniMapa {...CONTATO.ponto} titulo="Escritório da Place Brokers" zoom={17} />
             </Suspense>
           </div>
         </Reveal>

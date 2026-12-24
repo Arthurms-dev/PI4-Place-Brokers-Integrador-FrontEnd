@@ -126,9 +126,12 @@ body::after {
   outline-offset: 2px;
 }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line) transparent;
+/* Na camada base, para o [scrollbar-width:none] das galerias e abas valer (no Windows a barra aparecia embaixo da foto). */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
 }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
@@ -142,7 +145,8 @@ select:-webkit-autofill {
   caret-color: #fff;
 }
 
-.leaflet-container { font-family: var(--font-sans); background: var(--color-card-2); }
+/* isolation: sem isso, o mapa passa por cima do menu do topo quando a página rola. */
+.leaflet-container { isolation: isolate; font-family: var(--font-sans); background: var(--color-card-2); }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip { background: var(--color-card); color: var(--color-ink); }
 .leaflet-popup-content a { color: var(--color-gold); font-weight: 500; }

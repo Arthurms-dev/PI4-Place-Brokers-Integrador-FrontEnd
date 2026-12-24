@@ -10,11 +10,11 @@ const pino = L.divIcon({
   iconAnchor: [13, 26],
 });
 
-export default function MiniMapa({ lat, lng, titulo = "Localização do empreendimento" }) {
+export default function MiniMapa({ lat, lng, titulo = "Localização do empreendimento", zoom = 15 }) {
   return (
     <MapContainer
       center={[lat, lng]}
-      zoom={15}
+      zoom={zoom}
       scrollWheelZoom={false}
       dragging={!L.Browser.mobile}
       className="size-full bg-card-2"

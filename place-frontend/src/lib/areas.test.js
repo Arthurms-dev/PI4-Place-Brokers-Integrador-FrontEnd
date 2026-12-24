@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AREAS, ROLE_HOME } from "./areas";
 import { robots } from "./seo";
 
@@ -12,5 +12,17 @@ describe("divisão de cargos", () => {
 
   it("recepção só tem a roleta e as configurações", () => {
     expect(AREAS.recepcao.items.map((i) => i.label)).toEqual(["Roleta do dia", "Configurações"]);
+  });
+});
+
+describe("simulador (fase 2)", () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+
+  it.each([[true, 1], [false, 0]])("com npm run dev = %s, aparece %s vez no menu e nos atalhos", async (dev, vezes) => {
+    vi.resetModules();
+    vi.stubEnv("DEV", dev);
+    const { AREAS: areas } = await import("./areas");
+    const conta = (lista) => lista.filter((i) => i.href === "/corretor/simulador").length;
+    expect([conta(areas.corretor.items), conta(areas.corretor.atalhos), areas.corretor.atalhos.length]).toEqual([vezes, vezes, 4]);
   });
 });

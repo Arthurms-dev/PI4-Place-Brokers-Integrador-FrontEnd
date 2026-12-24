@@ -7,6 +7,8 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import ErroDeTela from "@/components/ui/ErroDeTela";
 
 
+import { SIMULADOR_LIBERADO } from "@/lib/areas";
+
 const SobrePage = lazy(() => import("@/pages/SobrePage"));
 const ProntosPage = lazy(() => import("@/pages/ProntosPage"));
 const PrivacidadePage = lazy(() => import("@/pages/PrivacidadePage"));
@@ -92,7 +94,7 @@ export default function App() {
         <Route path="leads" element={<MeusLeadsPage />} />
         <Route path="painel" element={<PainelLeadsPage />} />
         <Route path="agenda" element={<AgendaPage />} />
-        <Route path="simulador" element={<SimuladorPage />} />
+        {SIMULADOR_LIBERADO && <Route path="simulador" element={<SimuladorPage />} />}
         <Route path="treinamento" element={<TreinamentoPage />} />
         <Route path="vendas" element={<VendasPage />} />
         <Route path="desempenho" element={<DesempenhoPage cargo="corretor" />} />

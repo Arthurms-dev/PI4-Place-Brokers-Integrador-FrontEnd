@@ -9,6 +9,9 @@ export const ROLE_HOME = {
   cadastro: "/cadastro",
 };
 
+/** Fase 2: só aparece no `npm run dev`. Para liberar no site publicado, trocar por `true`. */
+export const SIMULADOR_LIBERADO = import.meta.env.DEV;
+
 export const AREAS = {
   corretor: {
     home: "/corretor",
@@ -18,7 +21,7 @@ export const AREAS = {
       { grupo: "Atendimento", label: "Painel de leads", href: "/corretor/painel", icon: "clock" },
       { grupo: "Atendimento", label: "Agenda", href: "/corretor/agenda", icon: "calendar" },
       { grupo: "Imóveis e vendas", label: "Empreendimentos", href: "/corretor/empreendimentos", icon: "building", match: ["/corretor/mapa", "/corretor/books"] },
-      { grupo: "Imóveis e vendas", label: "Simulador", href: "/corretor/simulador", icon: "calculator" },
+      ...(SIMULADOR_LIBERADO ? [{ grupo: "Imóveis e vendas", label: "Simulador", href: "/corretor/simulador", icon: "calculator" }] : []),
       { grupo: "Imóveis e vendas", label: "Vendas", href: "/corretor/vendas", icon: "chart" },
       { grupo: "Você", label: "Meu desempenho", href: "/corretor/desempenho", icon: "trendingUp" },
       { grupo: "Você", label: "Treinamento", href: "/corretor/treinamento", icon: "star" },
@@ -29,7 +32,9 @@ export const AREAS = {
       { label: "Início", href: "/corretor", icon: "home", end: true },
       { label: "Leads", href: "/corretor/leads", icon: "users" },
       { label: "Agenda", href: "/corretor/agenda", icon: "calendar" },
-      { label: "Simular", href: "/corretor/simulador", icon: "calculator" },
+      SIMULADOR_LIBERADO
+        ? { label: "Simular", href: "/corretor/simulador", icon: "calculator" }
+        : { label: "Vendas", href: "/corretor/vendas", icon: "chart" },
     ],
   },
 

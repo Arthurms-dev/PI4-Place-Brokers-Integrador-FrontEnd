@@ -7,6 +7,7 @@ import { Ficha, ParteDaFicha } from "@/components/ui/Ficha";
 import { FotoImovel } from "@/components/ui/FotoImovel";
 import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
+import { SIMULADOR_LIBERADO } from "@/lib/areas";
 import { filaDeLeads } from "@/lib/filaLeads";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
@@ -206,13 +207,15 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
       {lead.mensagem && <MensagemLead texto={lead.mensagem} />}
 
       {ativo && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${SIMULADOR_LIBERADO ? "grid-cols-2" : ""}`}>
           <button type="button" onClick={() => onAgendar(lead)} disabled={agendando} className={`${acao} border-gold/40 text-gold hover:bg-gold/10`}>
             <Icon name="calendar" className="size-4.5" /> {agendando ? "Abrindo agenda..." : "Agendar visita"}
           </button>
-          <Link to={`/corretor/simulador${lead.empreendimento?.id ? `?empreendimento=${lead.empreendimento.id}` : ""}`} className={`${acao} border-line text-ink-2 hover:border-gold hover:text-ink`}>
-            <Icon name="calculator" className="size-4.5" /> Simular
-          </Link>
+          {SIMULADOR_LIBERADO && (
+            <Link to={`/corretor/simulador${lead.empreendimento?.id ? `?empreendimento=${lead.empreendimento.id}` : ""}`} className={`${acao} border-line text-ink-2 hover:border-gold hover:text-ink`}>
+              <Icon name="calculator" className="size-4.5" /> Simular
+            </Link>
+          )}
         </div>
       )}
       {(lead.email || (lead.status !== "convertido" && !lead.saidaMotivo)) && (
@@ -431,9 +434,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
                 <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
                 <div className="flex flex-wrap gap-2">
                   {c.telefone && <BotaoZap telefone={c.telefone} />}
-                  <Link to="/corretor/simulador" className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                    Simular
-                  </Link>
+                  {SIMULADOR_LIBERADO && (
+                    <Link to="/corretor/simulador" className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
+                      Simular
+                    </Link>
+                  )}
                   {!c.aguardaAprovacao && (
                     <Link to={`/corretor/vendas?cliente=${c.id}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
                       Lançar venda
