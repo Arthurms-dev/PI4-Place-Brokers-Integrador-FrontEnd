@@ -136,17 +136,25 @@ function taxaAnual(recebido, valores) {
   return ((1 + min) ** 12 - 1) * 100;
 }
 
+const seguroNaAssinatura = (seguro, { financiamento, valorImovel, nascimento, data }) =>
+  centavos(financiamento * taxaMip(seguro, idadeEm(nascimento, data)) + (valorImovel * seguro.dfi) / 100);
+
+const primeiraParcela = (seguro, contrato) => centavos(
+  contrato.financiamento * fatorPrimeiraPrestacao(contrato.sistema, contrato.juros / 1200, contrato.prazo)
+  + contrato.taxaAdministracao + seguroNaAssinatura(seguro, contrato),
+);
+
 /** Parcelas, total, CET e CESH de um contrato com o seguro dado. */
 export function detalharSeguro(seguro, contrato, regras) {
-  const { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio } = contrato;
-  const seguroAVista = centavos(financiamento * taxaMip(seguro, idadeEm(nascimento, data)) + (valorImovel * seguro.dfi) / 100);
+  const { financiamento, subsidio } = contrato;
+  const seguroAVista = seguroNaAssinatura(seguro, contrato);
   const parcelas = montarParcelas({ ...contrato, seguro });
   const recebido = financiamento + subsidio - seguroAVista - financiamento * regras.tarifaAvaliacao;
   const segurosPresente = parcelas.reduce((soma, p) => soma + (p.mip + p.dfi) / (1 + regras.descontoCeshMensal) ** p.numero, 0);
   return {
     id: seguro.id,
     rotulo: seguro.rotulo,
-    primeiraParcela: centavos(financiamento * fatorPrimeiraPrestacao(sistema, juros / 1200, prazo) + taxaAdministracao + seguroAVista),
+    primeiraParcela: primeiraParcela(seguro, contrato),
     parcelas,
     ultimaParcela: parcelas.at(-1).total,
     total: centavos(parcelas.reduce((soma, p) => soma + p.total, 0)),
@@ -161,7 +169,7 @@ const naoAtende = (motivo) => ({ ok: false, motivo });
  * Simula a compra de imóvel residencial novo pelo Minha Casa, Minha Vida, em empreendimento financiado, em Pernambuco.
  * @param {{ valorImovel: number, cidade: string, renda: number, nascimento: string, cotista: boolean, unipessoal: boolean,
  *   jaTeveSubsidio?: boolean, temOutroImovel?: boolean, temFinanciamento?: boolean, entrada?: number, parcelaMaxima?: number,
- *   prazo?: number, sistema?: "SAC"|"PRICE", data?: string }} dados nascimento e data em AAAA-MM-DD; use o participante mais velho
+ *   prazo?: number, sistema?: "SAC"|"PRICE", data?: string, resumo?: boolean }} dados nascimento e data em AAAA-MM-DD; use o participante mais velho
  */
 export function simular(dados) {
   const { valorImovel, renda, nascimento, cotista, unipessoal, entrada = 0, parcelaMaxima, sistema = "SAC", data = hojeISO() } = dados;
@@ -198,6 +206,10 @@ export function simular(dados) {
   if (financiamento <= 0) return naoAtende("sem_financiamento");
 
   const contrato = { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio };
+  // `resumo`: só entrada e primeira parcela, para comparar muitos imóveis sem montar as parcelas de cada um.
+  if (dados.resumo) {
+    return { ok: true, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...regras.seguros.map((s) => primeiraParcela(s, contrato))) };
+  }
   const seguros = regras.seguros.map((seguro) => detalharSeguro(seguro, contrato, regras));
 
   return {
@@ -215,4 +227,13 @@ export function simular(dados) {
     seguros,
     regrasConferidas: data <= regras.conferidoAte,
   };
+}
+
+/** Os empreendimentos Minha Casa, Minha Vida que este cliente consegue comprar, da menor entrada para a maior. */
+export function imoveisQueCabem(dados, empreendimentos, sistema) {
+  return empreendimentos
+    .filter((e) => e.segmento === "mcmv" && e.disponivel !== false && Number(e.preco_min) > 0 && String(e.id) !== dados.empreendimentoId)
+    .map((e) => ({ empreendimento: e, ...simular({ ...dados, valorImovel: Number(e.preco_min), cidade: e.cidade, sistema, resumo: true }) }))
+    .filter((x) => x.ok)
+    .sort((a, b) => a.entrada - b.entrada);
 }

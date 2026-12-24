@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularSubsidio, detalharSeguro, simular, somarMeses } from "./calculo";
+import { calcularSubsidio, detalharSeguro, imoveisQueCabem, simular, somarMeses } from "./calculo";
 import { CAIXA } from "./caixa.gabarito";
 import { buscarMunicipio, MUNICIPIOS_PE } from "./municipiosPE";
 import { regrasEm } from "./regras";
@@ -102,4 +102,27 @@ it("somarMeses usa o último dia nos meses curtos", () => {
 
 it("tem os 185 municípios de Pernambuco, sem repetir", () => {
   expect(new Set(MUNICIPIOS_PE.map((m) => m.nome)).size).toBe(185);
+});
+
+describe("outros imóveis para o mesmo cliente", () => {
+  const imovel = (id, preco_min, mais) => ({ id, nome: `Imóvel ${id}`, segmento: "mcmv", cidade: "Recife", preco_min, disponivel: true, ...mais });
+  const lista = [
+    imovel(1, "240000.00"), imovel(2, "200000.00"), imovel(3, "900000.00"), imovel(4, null), imovel(5, "200000.00", { disponivel: false }),
+    imovel(6, "200000.00", { segmento: "alto_padrao" }), imovel(7, "210000.00"), imovel(8, "210000.00", { cidade: "Natal" }),
+  ];
+
+  it("mostra só o que cabe, da menor entrada para a maior, sem o imóvel já escolhido", () => {
+    expect(imoveisQueCabem({ ...CASO, empreendimentoId: "7" }, lista, "SAC").map((x) => x.empreendimento.id)).toEqual([2, 1]);
+  });
+
+  it("dá a mesma entrada e a mesma parcela da simulação completa", () => {
+    const [x] = imoveisQueCabem(CASO, [imovel(1, "240000.00")], "PRICE");
+    const r = simular({ ...CASO, valorImovel: 240000, sistema: "PRICE" });
+    expect(x.entrada).toBe(r.entrada);
+    expect(x.parcela).toBe(Math.min(...r.seguros.map((s) => s.primeiraParcela)));
+  });
+
+  it("não sugere nada para quem não entra no programa", () => {
+    expect(imoveisQueCabem({ ...CASO, temFinanciamento: true }, lista, "SAC")).toEqual([]);
+  });
 });

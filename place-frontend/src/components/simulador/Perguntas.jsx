@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CAMPO } from "@/components/admin/equipe/ui";
 import { CampoMoeda } from "@/components/simulador/CampoMoeda";
 import { CampoData } from "@/components/simulador/CampoData";
+import { Escolha } from "@/components/simulador/Escolha";
+import { NumeroVivo } from "@/components/simulador/NumeroVivo";
 import { CenaRecife } from "@/components/simulador/CenaRecife";
 import { Predio } from "@/components/simulador/PredioDoValor";
 import { FotoImovel } from "@/components/ui/FotoImovel";
@@ -53,11 +55,11 @@ function Painel({ dados, empreendimento, passo }) {
   const p = previa(dados);
   const passou = p.teto != null && dados.valorImovel > p.teto;
   const fatos = [
-    ["Teto do imóvel", p.teto == null ? null : reais(p.teto), passou && "O imóvel passa do teto."],
-    ["Juros", p.juros == null ? null : `${porcento(p.juros)} ao ano`],
-    ["Prazo máximo", p.prazo == null ? null : prazoEmAnos(p.prazo)],
-    ["Subsídio do FGTS", p.subsidio == null ? null : reais(p.subsidio)],
-  ].filter(([, valor]) => valor);
+    ["Teto do imóvel", p.teto, reais, passou && "O imóvel passa do teto."],
+    ["Juros", p.juros, (n) => `${porcento(n)} ao ano`],
+    ["Prazo máximo", p.prazo, (n) => prazoEmAnos(Math.round(n)) || "Não dá para financiar"],
+    ["Subsídio do FGTS", p.subsidio, reais],
+  ].filter(([, valor]) => valor != null);
 
   return (
     <aside className="relative overflow-hidden rounded-3xl border border-line lg:sticky lg:top-24 lg:self-start">
@@ -80,11 +82,11 @@ function Painel({ dados, empreendimento, passo }) {
       <div className="relative hidden border-t border-line bg-card px-6 py-4 lg:block">
         {fatos.length ? (
           <dl>
-            {fatos.map(([rotulo, valor, alerta]) => (
+            {fatos.map(([rotulo, valor, formato, alerta]) => (
               <div key={rotulo} className="animate-fade-in flex items-baseline justify-between gap-4 py-2">
                 <dt className="text-sm text-ink-2">{rotulo}</dt>
                 <dd className="text-right">
-                  <span className="text-[0.9375rem] font-bold tabular-nums">{valor}</span>
+                  <span className="text-[0.9375rem] font-bold tabular-nums"><NumeroVivo valor={valor} formato={formato} /></span>
                   {alerta && <span className="block text-xs text-danger">{alerta}</span>}
                 </dd>
               </div>
@@ -101,6 +103,7 @@ function Painel({ dados, empreendimento, passo }) {
 /** No celular, uma pergunta por vez; no computador, todas juntas. Nada do que é digitado aqui é salvo. */
 export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
   const [passo, setPasso] = useState(0);
+  const [lado, setLado] = useState(1); // para onde a pergunta desliza no celular
   const [erros, setErros] = useState({});
   const titulos = useRef([]);
   const andou = useRef(false);
@@ -110,6 +113,11 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
     if (andou.current && noCelular()) titulos.current[passo]?.focus();
     andou.current = true;
   }, [passo]);
+
+  function irPara(proximo) {
+    setLado(proximo < passo ? -1 : 1);
+    setPasso(proximo);
+  }
 
   function mudar(id, mudanca) {
     onMudar(mudanca);
@@ -131,7 +139,7 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
     const p = PERGUNTAS[passo];
     const erro = oQueFalta(p, dados);
     if (erro) setErros((e) => ({ ...e, [p.id]: erro }));
-    else setPasso(passo + 1);
+    else irPara(passo + 1);
   }
 
   function enviar(e) {
@@ -141,14 +149,17 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
     setErros(novos);
     const primeira = PERGUNTAS.findIndex((p) => novos[p.id]);
     if (primeira === -1) return onSimular();
-    setPasso(primeira);
+    irPara(primeira);
     if (!noCelular()) titulos.current[primeira]?.focus();
   }
 
   // No celular, tocar em Sim ou Não já leva para a próxima pergunta.
   function escolher(p, valor) {
     mudar(p.id, { [p.id]: valor });
-    if (noCelular() && !ultima) window.setTimeout(() => setPasso((atual) => (atual === passo ? passo + 1 : atual)), 260);
+    if (noCelular() && !ultima) {
+      setLado(1);
+      window.setTimeout(() => setPasso((atual) => (atual === passo ? passo + 1 : atual)), 320);
+    }
   }
 
   const imovel = empreendimentos.find((e) => String(e.id) === dados.empreendimentoId);
@@ -172,7 +183,7 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
             const p = PERGUNTAS[i];
             const emLinha = p.opcoes || p.id !== "valorImovel";
             return (
-              <fieldset key={p.id} aria-labelledby={`sim-${p.id}`} className={`min-w-0 lg:py-5 lg:last:pb-0 ${i === passo ? "" : "max-lg:hidden"}`}>
+              <fieldset key={p.id} aria-labelledby={`sim-${p.id}`} style={{ "--lado": lado }} className={`min-w-0 lg:py-5 lg:last:pb-0 ${i === passo ? "sim-entra" : "max-lg:hidden"}`}>
                 <div className={emLinha ? "lg:grid lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-center lg:gap-8" : ""}>
                   <div>
                     <h3 id={`sim-${p.id}`} ref={(el) => { titulos.current[i] = el; }} tabIndex={-1} className={`text-[1.375rem] font-bold leading-tight tracking-tight outline-none! lg:text-[0.9375rem] lg:font-semibold lg:leading-snug ${p.id === "valorImovel" ? "lg:sr-only" : ""}`}>{p.titulo}</h3>
@@ -212,14 +223,14 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
                       <CampoData valor={dados.nascimento} onChange={(v) => mudar(p.id, { nascimento: v })} aria-label="Data de nascimento" aria-invalid={Boolean(erros[p.id])} className={`h-13 ${borda(p.id)}`} />
                     )}
                     {p.opcoes && (
-                      <div className={`grid grid-cols-2 gap-1 rounded-2xl border bg-side p-1 ${erros[p.id] ? "border-danger" : "border-line"}`}>
+                      <Escolha total={p.opcoes.length} escolhida={p.opcoes.findIndex(([valor]) => valor === dados[p.id])} className={`border bg-side ${erros[p.id] ? "border-danger" : "border-line"}`}>
                         {p.opcoes.map(([valor, rotulo]) => (
-                          <label key={rotulo} className="flex min-h-14 cursor-pointer items-center justify-center rounded-xl px-3 text-center text-[0.9375rem] font-semibold text-ink-2 transition-colors hover:text-ink has-checked:bg-gold has-checked:text-[#1a1408] has-focus-visible:outline-2 has-focus-visible:outline-gold lg:min-h-11 lg:text-sm">
+                          <label key={rotulo} className="relative flex min-h-14 cursor-pointer items-center justify-center rounded-xl px-3 text-center text-[0.9375rem] font-semibold text-ink-2 transition-colors duration-300 hover:text-ink has-checked:text-[#1a1408] has-focus-visible:outline-2 has-focus-visible:outline-gold lg:min-h-11 lg:text-sm">
                             <input type="radio" name={p.id} checked={dados[p.id] === valor} onChange={() => escolher(p, valor)} className="sr-only" />
                             {rotulo}
                           </label>
                         ))}
-                      </div>
+                      </Escolha>
                     )}
                     {erros[p.id] && <p role="alert" className="mt-2 text-sm text-danger">{erros[p.id]}</p>}
                   </div>
@@ -235,7 +246,7 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
         {/* No celular o botão fica sempre à vista, logo acima da barra de atalhos. */}
         <div className="mt-5 flex gap-3 max-lg:sticky max-lg:bottom-[calc(4.875rem+env(safe-area-inset-bottom))] max-lg:z-10">
           {passo > 0 && (
-            <button type="button" onClick={() => setPasso(passo - 1)} aria-label="Voltar uma pergunta" className="grid size-14 shrink-0 place-items-center rounded-2xl border border-line text-ink-2 hover:text-ink lg:hidden">
+            <button type="button" onClick={() => irPara(passo - 1)} aria-label="Voltar uma pergunta" className="grid size-14 shrink-0 place-items-center rounded-2xl border border-line text-ink-2 hover:text-ink lg:hidden">
               <Icon name="chevronLeft" className="size-5" />
             </button>
           )}

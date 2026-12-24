@@ -32,12 +32,17 @@ export function explicar({ motivo, teto }) {
   }[motivo];
 }
 
-/** Quem paga cada parte do imóvel, de baixo para cima no prédio. */
-export function composicao(r, morarBem = 0) {
+/** R$ 1.235 */
+export const reaisInteiros = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+/** Quem paga cada parte do imóvel, de baixo para cima no prédio. O Morar Bem e o FGTS do cliente saem da entrada. */
+export function composicao(r, morarBem = 0, fgts = 0) {
   const doEstado = Math.min(morarBem, r.entrada);
+  const doFgts = Math.min(fgts, r.entrada - doEstado);
   return [
     { id: "financiamento", rotulo: "Financiamento", valor: r.financiamento, cor: "#e9ad5a" },
-    { id: "entrada", rotulo: doEstado ? "Entrada a negociar" : "Entrada", valor: r.entrada - doEstado, cor: "#3f8fe0" },
+    { id: "entrada", rotulo: doEstado || doFgts ? "Entrada a negociar" : "Entrada", valor: r.entrada - doEstado - doFgts, cor: "#3f8fe0" },
+    { id: "fgts", rotulo: "FGTS do cliente", valor: doFgts, cor: "#8b7ff0" },
     { id: "morar_bem", rotulo: "Morar Bem", valor: doEstado, cor: "#e6ecf7" },
     { id: "subsidio", rotulo: "Subsídio do FGTS", valor: r.subsidio, cor: "#25b37c" },
   ].filter((p) => p.valor > 0);

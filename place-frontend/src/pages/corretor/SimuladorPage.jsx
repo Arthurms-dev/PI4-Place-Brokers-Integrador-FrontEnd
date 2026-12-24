@@ -48,6 +48,11 @@ export default function SimuladorPage() {
     window.scrollTo({ top: 0 });
   }
 
+  function trocarImovel(emp) {
+    mudar({ empreendimentoId: String(emp.id), valorImovel: Number(emp.preco_min), cidade: emp.cidade });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <div className="space-y-5">
       <div>
@@ -58,6 +63,8 @@ export default function SimuladorPage() {
         <Resultado
           dados={dados}
           empreendimento={empreendimentos.find((e) => String(e.id) === dados.empreendimentoId)?.nome}
+          empreendimentos={empreendimentos}
+          onTrocarImovel={trocarImovel}
           onEditar={() => trocarTela(false)}
           onNova={() => { setDados(VAZIO); trocarTela(false); }}
         />

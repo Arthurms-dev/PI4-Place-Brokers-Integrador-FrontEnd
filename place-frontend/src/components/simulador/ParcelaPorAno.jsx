@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Faixa } from "@/components/simulador/Faixa";
+import { NumeroVivo } from "@/components/simulador/NumeroVivo";
 import { reais } from "@/lib/simulador/texto";
 
 const SERIES = [
@@ -21,7 +22,7 @@ export function ParcelaPorAno({ parcelas }) {
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
           <p className="text-sm text-ink-2">Ano {indice + 1}, em {p.vencimento.slice(0, 4)}</p>
-          <p className="text-3xl font-bold tabular-nums tracking-tight">{reais(p.total)}</p>
+          <p className="text-3xl font-bold tabular-nums tracking-tight"><NumeroVivo valor={p.total} duracao={220} /></p>
         </div>
         <dl className="flex flex-wrap gap-x-6 gap-y-2">
           {SERIES.map((s) => (
@@ -36,7 +37,7 @@ export function ParcelaPorAno({ parcelas }) {
       <div className="mt-6 flex h-44 items-end sm:h-52" aria-hidden="true">
         {anos.map((a, i) => (
           <div key={a.numero} onMouseEnter={() => setEscolhido(i)} onClick={() => setEscolhido(i)} className="flex h-full flex-1 items-end px-px">
-            <div className={`flex w-full flex-col-reverse gap-px overflow-hidden rounded-t-[3px] transition-opacity ${i === indice ? "" : "opacity-75"}`} style={{ height: `${(a.total / maximo) * 100}%` }}>
+            <div className={`flex w-full flex-col-reverse gap-px overflow-hidden rounded-t-[3px] transition-[height,opacity] duration-500 ${i === indice ? "" : "opacity-75"}`} style={{ height: `${(a.total / maximo) * 100}%`, transitionDelay: `${i * 8}ms` }}>
               {SERIES.map((s) => <span key={s.id} style={{ background: s.cor, height: `${(s.valor(a) / a.total) * 100}%` }} />)}
             </div>
           </div>

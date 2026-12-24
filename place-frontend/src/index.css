@@ -342,6 +342,21 @@ select:-webkit-autofill {
 .pb-faixa:active::-webkit-slider-thumb { transform: scale(1.14); }
 .pb-workspace .pb-faixa:focus-visible { box-shadow: none; outline: 2px solid var(--color-gold); outline-offset: 0; border-radius: 12px; }
 
+/* Simulador: a marca que desliza, a pergunta que entra, o prédio que acende e a cidade ao fundo. */
+.sim-marca { transition: translate .32s cubic-bezier(.3, 1.25, .5, 1), scale .2s ease, opacity .2s ease; }
+.sim-acende { animation: sim-acende .35s ease-out backwards; }
+@keyframes sim-acende { from { fill: #142a4b; } }
+@media (max-width: 1023px) {
+  .sim-entra { animation: sim-entra .28s cubic-bezier(.2, .8, .3, 1); }
+}
+@keyframes sim-entra { from { opacity: 0; translate: calc(var(--lado, 1) * 28px) 0; } }
+.sim-vento { animation: sim-vento 5s ease-in-out infinite alternate; }
+@keyframes sim-vento { from { transform: rotate(-1.2deg); } to { transform: rotate(1.8deg); } }
+.sim-rio { animation: sim-rio 6s ease-in-out infinite alternate; }
+@keyframes sim-rio { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+.sim-pisca { animation: sim-pisca 9s steps(1) infinite; }
+@keyframes sim-pisca { 0%, 70% { opacity: .55; } 71%, 100% { opacity: .12; } }
+
 /* Mapa escuro nos painéis (as mesmas imagens do OpenStreetMap, com as cores invertidas). */
 .pb-workspace .leaflet-container { background: #0b1b36; }
 .pb-workspace .leaflet-bar a { background: var(--color-card-2); border-color: var(--color-line); color: var(--color-ink); }

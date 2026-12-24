@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { CampoMoeda } from "@/components/simulador/CampoMoeda";
 import { CenaRecife } from "@/components/simulador/CenaRecife";
+import { Escolha } from "@/components/simulador/Escolha";
 import { Faixa } from "@/components/simulador/Faixa";
+import { NumeroVivo } from "@/components/simulador/NumeroVivo";
+import { OutrosImoveis } from "@/components/simulador/OutrosImoveis";
 import { ParcelaPorAno } from "@/components/simulador/ParcelaPorAno";
 import { PredioDoValor } from "@/components/simulador/PredioDoValor";
 import { Icon } from "@/components/ui/Icon";
@@ -11,6 +14,7 @@ import { AVISO, AVISO_MORAR_BEM, composicao, dataBR, explicar, porcento, prazoEm
 
 const CARTAO = "rounded-2xl border border-line bg-card p-5 sm:p-7";
 const BOTAO = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line px-5 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink";
+const BOTAO_OURO = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gold-gradient px-6 text-sm font-bold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60 max-sm:w-full";
 
 function Linha({ rotulo, children }) {
   return (
@@ -80,13 +84,72 @@ function Ajuste({ rotulo, htmlFor, valor, children }) {
   );
 }
 
-const SEGMENTO = "grid gap-1 rounded-2xl p-1";
-const opcao = (ativa) => `min-h-12 rounded-xl px-3 py-1.5 text-sm leading-tight transition-colors ${ativa ? "bg-gold text-[#1a1408]" : "text-[#dfe7f4] hover:text-white"}`;
+const SISTEMAS = [["SAC", "Parcela diminui", "SAC"], ["PRICE", "Prestação fixa", "Price"]];
+const opcao = (ativa) => `relative min-h-12 rounded-xl px-3 py-1.5 text-sm leading-tight transition-colors duration-300 ${ativa ? "text-[#1a1408]" : "text-[#dfe7f4] hover:text-white"}`;
+// Só no celular: lá a janela de compartilhar leva o PDF direto para o WhatsApp.
+const podeEnviar = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches
+  && navigator.canShare?.({ files: [new File([""], "a.pdf", { type: "application/pdf" })] }));
 
-export function Resultado({ dados, empreendimento, onEditar, onNova }) {
+/** De onde sai a entrada: programa do Estado, FGTS do cliente e o que sobra para combinar com a construtora. */
+function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, cotista, fgts, onFgts, vezes, onVezes }) {
+  const daEntrada = partes.filter((p) => ["entrada", "fgts", "morar_bem"].includes(p.id));
+  const cor = (id) => <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[2px] transition-colors duration-300" style={{ background: daEntrada.find((p) => p.id === id)?.cor ?? "#33517d" }} />;
+
+  return (
+    <section className={CARTAO}>
+      <h2 className="text-xl font-bold tracking-tight">Como fechar a entrada</h2>
+      <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="divide-y divide-line-soft">
+          {morarBem.atende && (
+            <label className="flex cursor-pointer items-center justify-between gap-5 pb-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-gold">
+              <span>
+                <span className="block text-[0.9375rem] font-bold">{cor("morar_bem")}Morar Bem: {reais(morarBem.valor)}</span>
+                <span className="mt-0.5 block text-sm text-ink-2">{AVISO_MORAR_BEM}</span>
+              </span>
+              <input type="checkbox" checked={comMorarBem} onChange={(e) => onMorarBem(e.target.checked)} className="peer sr-only" />
+              <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#25b37c] peer-checked:after:translate-x-5" />
+            </label>
+          )}
+          {cotista && (
+            <div className="flex items-center justify-between gap-5 py-4 first:pt-0">
+              <label htmlFor="sim-fgts">
+                <span className="block text-[0.9375rem] font-bold">{cor("fgts")}FGTS do cliente</span>
+                <span className="mt-0.5 block text-sm text-ink-2">Veja no aplicativo FGTS. A Caixa confere na análise.</span>
+              </label>
+              <CampoMoeda id="sim-fgts" valor={fgts} onChange={onFgts} className="max-w-36 border-line text-right font-bold focus:border-gold sm:max-w-48" />
+            </div>
+          )}
+          <div className="pt-4 first:pt-0">
+            <div className="flex items-center justify-between gap-5">
+              <label htmlFor="sim-vezes" className="text-[0.9375rem] font-bold">Dividir com a construtora</label>
+              <output htmlFor="sim-vezes" className="text-base font-bold tabular-nums">{vezes === 1 ? "À vista" : `${vezes} vezes`}</output>
+            </div>
+            <Faixa id="sim-vezes" min={1} max={60} value={vezes} onChange={(e) => onVezes(Number(e.target.value))} />
+            <p className="text-sm text-ink-2">Só a conta da divisão, sem correção. O número de vezes depende da construtora.</p>
+          </div>
+        </div>
+        <div className="flex flex-col justify-center rounded-2xl bg-side px-6 py-5" aria-live="polite">
+          <div aria-hidden="true" className="mb-5 flex h-3 overflow-hidden rounded-full bg-white/5">
+            {["entrada", "fgts", "morar_bem"].map((id) => {
+              const parte = daEntrada.find((p) => p.id === id);
+              return <span key={id} className="h-full transition-[width] duration-500 ease-out" style={{ width: `${((parte?.valor ?? 0) / entrada) * 100}%`, background: parte?.cor }} />;
+            })}
+          </div>
+          <p className="text-sm text-ink-2">{cor("entrada")}{resto < entrada ? "Falta para a entrada" : "Entrada"}</p>
+          <p className="text-3xl font-bold tabular-nums tracking-tight"><NumeroVivo valor={resto} /></p>
+          {vezes > 1 && resto > 0 && <p className="mt-1 text-[0.9375rem] text-ink-2">{vezes} vezes de <b className="font-bold tabular-nums text-gold"><NumeroVivo valor={resto / vezes} /></b></p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Resultado({ dados, empreendimento, empreendimentos, onEditar, onNova, onTrocarImovel }) {
   const [ajuste, setAjuste] = useState({ sistema: "SAC", prazo: null, entrada: null, parcelaMaxima: null });
   const [seguroId, setSeguroId] = useState(null);
   const [comMorarBem, setComMorarBem] = useState(false);
+  const [fgts, setFgts] = useState(null);
+  const [vezes, setVezes] = useState(1);
   const [baixando, setBaixando] = useState(false);
   const [erroPdf, setErroPdf] = useState("");
   const ajustar = (mudanca) => setAjuste((a) => ({ ...a, ...mudanca }));
@@ -96,10 +159,22 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
   const minimo = useMemo(() => simular({ ...dados, ...ajuste, entrada: 0 }), [dados, ajuste]);
   const r = useMemo(() => (ajuste.entrada > minimo.entrada ? simular({ ...dados, ...ajuste }) : minimo), [dados, ajuste, minimo]);
 
+  const enviar = podeEnviar();
   const botaoPdf = r.ok && (
-    <button type="button" onClick={baixar} disabled={baixando} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gold-gradient px-6 text-sm font-bold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60 max-sm:w-full">
-      <Icon name="download" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Baixar resultado"}
-    </button>
+    <>
+      {enviar && (
+        <button type="button" onClick={() => gerarPdf("enviarPdf")} disabled={baixando} className={BOTAO_OURO}>
+          <Icon name="share" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Enviar para o cliente"}
+        </button>
+      )}
+      <button type="button" onClick={() => gerarPdf("baixarPdf")} disabled={baixando} className={enviar ? BOTAO : BOTAO_OURO}>
+        <Icon name="download" className="size-4.5" /> {baixando && !enviar ? "Gerando PDF..." : "Baixar resultado"}
+      </button>
+    </>
+  );
+  const outros = (
+    <OutrosImoveis dados={dados} empreendimentos={empreendimentos} sistema={ajuste.sistema} parcelaMaxima={ajuste.parcelaMaxima}
+      onEscolher={(e) => { ajustar({ entrada: null }); onTrocarImovel(e); }} />
   );
   const acoes = (
     <div className="flex flex-wrap gap-3">
@@ -110,12 +185,15 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
 
   if (!inicial.ok) {
     return (
-      <div className={`${CARTAO} space-y-5`}>
-        <div>
-          <h2 className="text-lg font-semibold">Não dá para simular este caso</h2>
-          <p className="mt-2 max-w-prose text-sm text-ink-2">{explicar(inicial)}</p>
+      <div className="space-y-5">
+        <div className={`${CARTAO} space-y-5`}>
+          <div>
+            <h2 className="text-lg font-semibold">Não dá para simular este caso</h2>
+            <p className="mt-2 max-w-prose text-sm text-ink-2">{explicar(inicial)}</p>
+          </div>
+          {acoes}
         </div>
-        {acoes}
+        {outros}
       </div>
     );
   }
@@ -125,15 +203,17 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
   const seguro = seguros.find((s) => s.id === seguroId) ?? [...seguros].sort((a, b) => a.primeiraParcela - b.primeiraParcela)[0];
   const morarBem = avaliarMorarBem(dados);
   const valorMorarBem = comMorarBem ? morarBem.valor : 0;
-  const prazo = ajuste.prazo ?? inicial.prazoMaximo;
+  const valorFgts = dados.cotista ? fgts ?? 0 : 0;
+  const prazo = Math.min(ajuste.prazo ?? inicial.prazoMaximo, inicial.prazoMaximo);
+  const partes = r.ok ? composicao(r, valorMorarBem, valorFgts) : [];
   const entradaMaxima = dados.valorImovel - inicial.subsidio;
 
-  async function baixar() {
+  async function gerarPdf(acao) {
     setErroPdf("");
     setBaixando(true);
     try {
-      const { baixarPdf } = await import("@/lib/simulador/pdf");
-      await baixarPdf({ resultado: r, seguro, morarBem: valorMorarBem, cidade: dados.cidade, empreendimento });
+      const pdf = await import("@/lib/simulador/pdf");
+      await pdf[acao]({ resultado: r, seguro, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento });
     } catch {
       setErroPdf("Não deu para gerar o PDF. Tente de novo.");
     } finally {
@@ -158,7 +238,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
             {r.ok ? (
               <>
                 <p className="mt-6 text-[0.9375rem] font-semibold text-white">Primeira parcela</p>
-                <p aria-live="polite" className="text-[clamp(2.75rem,12.5vw,3.4rem)] font-extrabold leading-[1.1] tracking-[-0.045em] tabular-nums text-white lg:text-[4.75rem]">{reais(seguro.primeiraParcela)}</p>
+                <p aria-live="polite" className="text-[clamp(2.75rem,12.5vw,3.4rem)] font-extrabold leading-[1.1] tracking-[-0.045em] tabular-nums text-white lg:text-[4.75rem]"><NumeroVivo valor={seguro.primeiraParcela} doZero /></p>
                 <p className="mt-2 text-[0.9375rem] text-[#dfe7f4]">
                   A última é de <b className="font-bold text-white">{reais(seguro.ultimaParcela)}</b>, em {prazoEmAnos(r.prazo)}
                 </p>
@@ -166,18 +246,18 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
             ) : (
               <p role="alert" className="mt-6 max-w-sm text-lg font-semibold text-white">{explicar(r)}</p>
             )}
-            <div className={`${SEGMENTO} mt-6 max-w-sm grid-cols-2 bg-[#081730]/75`} role="group" aria-label="Tipo de parcela">
-              {[["SAC", "Parcela diminui", "SAC"], ["PRICE", "Prestação fixa", "Price"]].map(([id, rotulo, nome]) => (
+            <Escolha total={2} escolhida={SISTEMAS.findIndex(([id]) => id === ajuste.sistema)} className="mt-6 max-w-sm bg-[#081730]/75" role="group" aria-label="Tipo de parcela">
+              {SISTEMAS.map(([id, rotulo, nome]) => (
                 <button key={id} type="button" onClick={() => ajustar({ sistema: id })} aria-pressed={ajuste.sistema === id} className={opcao(ajuste.sistema === id)}>
                   <span className="block font-bold">{rotulo}</span>
                   <span className="block text-xs font-normal">Tabela {nome}</span>
                 </button>
               ))}
-            </div>
+            </Escolha>
           </div>
           {r.ok && (
             <div className="mx-auto pb-[1.1rem] lg:mx-0">
-              <PredioDoValor partes={composicao(r, valorMorarBem)} total={r.valorImovel} />
+              <PredioDoValor partes={partes} total={r.valorImovel} />
             </div>
           )}
         </div>
@@ -187,7 +267,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
         {/* Fica presa no topo enquanto o corretor mexe: dá para ver a parcela mudar sem rolar a tela. */}
         <div className="sticky top-[68px] z-[5] -mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-t-2xl border-b border-line bg-[#10264a] px-5 py-3.5 sm:-mx-7 sm:-mt-7 sm:px-7 lg:top-[76px]">
           <h2 className="text-lg font-bold tracking-tight sm:text-xl">Ajuste com o cliente</h2>
-          {r.ok && <p className="text-sm text-ink-2">1ª parcela <b className="ml-1 text-lg font-bold tabular-nums tracking-tight text-gold sm:text-xl">{reais(seguro.primeiraParcela)}</b></p>}
+          {r.ok && <p className="text-sm text-ink-2">1ª parcela <b className="ml-1 text-lg font-bold tabular-nums tracking-tight text-gold sm:text-xl"><NumeroVivo valor={seguro.primeiraParcela} /></b></p>}
         </div>
         <div className="mt-4 grid gap-x-10 gap-y-6 lg:grid-cols-2">
           <Ajuste rotulo="Entrada" htmlFor="sim-entrada"
@@ -217,29 +297,33 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
           {r.ok && (
             <fieldset>
               <legend className="mb-2 text-sm text-ink-2">Seguro obrigatório, com a primeira parcela de cada um</legend>
-              <div className={`${SEGMENTO} grid-cols-3 border border-line bg-side`}>
+              <Escolha total={seguros.length} escolhida={seguros.indexOf(seguro)} className="border border-line bg-side">
                 {seguros.map((s) => (
                   <button key={s.id} type="button" onClick={() => setSeguroId(s.id)} aria-pressed={s.id === seguro.id} className={opcao(s.id === seguro.id)}>
                     <span className="block text-xs font-normal">{s.rotulo}</span>
                     <span className="block font-bold tabular-nums">{reais(s.primeiraParcela)}</span>
                   </button>
                 ))}
-              </div>
+              </Escolha>
             </fieldset>
           )}
         </div>
-
-        {r.ok && morarBem.atende && (
-          <label className="mt-7 flex cursor-pointer items-center justify-between gap-5 rounded-2xl bg-side px-5 py-4 has-focus-visible:outline-2 has-focus-visible:outline-gold">
-            <span>
-              <span className="block text-[0.9375rem] font-bold">Aplicar Morar Bem: {reais(morarBem.valor)} na entrada</span>
-              <span className="mt-0.5 block text-sm text-ink-2">{AVISO_MORAR_BEM}</span>
-            </span>
-            <input type="checkbox" checked={comMorarBem} onChange={(e) => setComMorarBem(e.target.checked)} className="peer sr-only" />
-            <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#25b37c] peer-checked:after:translate-x-5" />
-          </label>
-        )}
       </section>
+
+      {r.ok && r.entrada > 0 && (
+        <Entrada partes={partes} entrada={r.entrada} resto={r.entrada - Math.min(r.entrada, valorMorarBem + valorFgts)}
+          morarBem={morarBem} comMorarBem={comMorarBem} onMorarBem={setComMorarBem}
+          cotista={dados.cotista} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} />
+      )}
+
+      <p className="text-sm font-medium text-ink">{AVISO}</p>
+      {erroPdf && <p role="alert" className="text-sm text-danger">{erroPdf}</p>}
+      <div className="flex flex-wrap gap-3 pb-1">
+        {botaoPdf}
+        {acoes}
+      </div>
+
+      {outros}
 
       {r.ok && <Parcelas parcelas={seguro.parcelas} />}
 
@@ -258,13 +342,6 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
           </dl>
         </section>
       )}
-
-      <p className="text-sm font-medium text-ink">{AVISO}</p>
-      {erroPdf && <p role="alert" className="text-sm text-danger">{erroPdf}</p>}
-      <div className="flex flex-wrap gap-3">
-        {botaoPdf}
-        {acoes}
-      </div>
     </div>
   );
 }

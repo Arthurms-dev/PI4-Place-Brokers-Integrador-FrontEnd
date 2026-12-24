@@ -24,7 +24,7 @@ async function logoEmPng() {
   return tela.toDataURL("image/png");
 }
 
-export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimento }, imagemLogo) {
+export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empreendimento }, imagemLogo) {
   const doc = new jsPDF({ compress: true });
   const hoje = dataBR(hojeISO());
   const texto = (t, x, y, { tamanho = 10, cor = AZUL, forte = false, alinhar = "left", largura } = {}) => {
@@ -47,7 +47,7 @@ export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimen
   texto(`Última parcela de ${reais(seguro.ultimaParcela)}, em ${prazoEmAnos(r.prazo)} (${r.prazo} meses). ${r.sistema === "SAC" ? "Tabela SAC, a parcela diminui." : "Tabela Price: só o seguro varia."}`, MARGEM, 88.5, { cor: CINZA });
 
   // Faixa com quem paga cada parte do imóvel.
-  const partes = composicao(r, morarBem);
+  const partes = composicao(r, morarBem, fgts);
   let x = MARGEM;
   for (const p of partes) {
     const largura = ((DIREITA - MARGEM) * p.valor) / r.valorImovel;
@@ -113,6 +113,19 @@ export function montarPdf({ resultado: r, seguro, morarBem, cidade, empreendimen
   return doc;
 }
 
+const nomeDoArquivo = () => `Simulacao Place ${dataBR(hojeISO()).replaceAll("/", "-")}.pdf`;
+
 export async function baixarPdf(dados) {
-  montarPdf(dados, await logoEmPng()).save(`Simulacao Place ${dataBR(hojeISO()).replaceAll("/", "-")}.pdf`);
+  montarPdf(dados, await logoEmPng()).save(nomeDoArquivo());
+}
+
+/** Abre a janela de compartilhar do celular (WhatsApp, e-mail) com o PDF. Se o aparelho não deixar, baixa. */
+export async function enviarPdf(dados) {
+  const doc = montarPdf(dados, await logoEmPng());
+  const arquivo = new File([doc.output("blob")], nomeDoArquivo(), { type: "application/pdf" });
+  try {
+    await navigator.share({ files: [arquivo] });
+  } catch (erro) {
+    if (erro.name !== "AbortError") doc.save(nomeDoArquivo());
+  }
 }

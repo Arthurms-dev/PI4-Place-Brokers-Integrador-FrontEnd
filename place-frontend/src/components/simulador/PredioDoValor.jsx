@@ -1,4 +1,5 @@
-import { porcento, reais } from "@/lib/simulador/texto";
+import { NumeroVivo } from "@/components/simulador/NumeroVivo";
+import { porcento } from "@/lib/simulador/texto";
 
 const APAGADA = "#142a4b";
 const ALTURA = 360;
@@ -17,7 +18,7 @@ export function Predio({ corDa, descricao, className = "" }) {
         const cor = corDa(n);
         return (
           <rect key={n} x={7 + (n % 10) * 14.8} y={TOPO + (9 - Math.floor(n / 10)) * ANDAR} width="11" height="18" rx="1"
-            fill={cor ?? APAGADA} style={{ transitionDelay: `${(n % 10) * 18}ms` }} className="transition-[fill] duration-300" />
+            fill={cor ?? APAGADA} style={{ transitionDelay: `${(n % 10) * 18}ms`, animationDelay: `${Math.floor(n / 10) * 80 + (n % 10) * 14}ms` }} className="sim-acende transition-[fill] duration-300" />
         );
       })}
       {Array.from({ length: 10 }, (_, a) => <rect key={a} y={TOPO + a * ANDAR + 21} width={LARGURA} height="2" fill="#1c3459" />)}
@@ -38,10 +39,12 @@ export function PredioDoValor({ partes, total }) {
   const corDa = (n) => (fatias.find((f) => n < Math.round(f.ate)) ?? fatias.at(-1)).cor;
 
   // Cada legenda fica na altura da sua fatia; as fatias finas empurram a de baixo para não encostar.
+  // Com cinco fatias a porcentagem sai, para as legendas não ficarem coladas.
+  const comPorcento = fatias.length < 5;
   let anterior = -Infinity;
   const legendas = [...fatias].reverse().map((f) => {
     const meio = TOPO + 10 * ANDAR * (1 - (f.de + f.ate) / 200);
-    anterior = Math.max(meio, anterior + 72, 30);
+    anterior = Math.max(meio, anterior + (comPorcento ? 72 : 58), 30);
     return { ...f, meio, y: anterior };
   });
 
@@ -55,8 +58,8 @@ export function PredioDoValor({ partes, total }) {
         {legendas.map((l) => (
           <li key={l.id} className="absolute w-32 -translate-y-1/2 transition-[top] duration-300" style={{ top: l.y, left: LARGURA + 34 }}>
             <p className="text-sm leading-tight text-[#dfe7f4]">{l.rotulo}</p>
-            <p className="text-[0.9375rem] font-bold leading-tight tabular-nums text-white">{reais(l.valor)}</p>
-            <p className="text-xs tabular-nums text-[#c3cee0]">{porcento((l.valor / total) * 100)}</p>
+            <p className="text-[0.9375rem] font-bold leading-tight tabular-nums text-white"><NumeroVivo valor={l.valor} /></p>
+            {comPorcento && <p className="text-xs tabular-nums text-[#c3cee0]">{porcento((l.valor / total) * 100)}</p>}
           </li>
         ))}
       </ul>

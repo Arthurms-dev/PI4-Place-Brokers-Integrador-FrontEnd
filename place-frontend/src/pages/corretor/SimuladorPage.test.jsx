@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import SimuladorPage from "./SimuladorPage";
 
 vi.mock("@/services/empreendimentos", () => ({
-  listarEmpreendimentos: vi.fn().mockResolvedValue([{ id: 7, nome: "Residencial Teste", cidade: "Recife", preco_min: "220000.00" }]),
+  listarEmpreendimentos: vi.fn().mockResolvedValue([
+    { id: 7, nome: "Residencial Teste", cidade: "Recife", segmento: "mcmv", preco_min: "220000.00" },
+    { id: 8, nome: "Residencial Vizinho", cidade: "Recife", segmento: "mcmv", preco_min: "210000.00" },
+  ]),
 }));
 
 const abrir = (endereco = "/corretor/simulador") => render(<MemoryRouter initialEntries={[endereco]}><SimuladorPage /></MemoryRouter>);
@@ -47,6 +50,28 @@ describe("simulador do corretor", () => {
 
     await u.click(screen.getByRole("checkbox", { name: /Morar Bem/ }));
     temTexto("Entrada a negociarR$ 17.127,00");
+  });
+
+  it("o FGTS do cliente sai da entrada e o que falta pode ser dividido", async () => {
+    const u = userEvent.setup();
+    abrir("/corretor/simulador?empreendimento=7");
+    await screen.findByDisplayValue("Residencial Teste");
+    await responder(u);
+    await u.click(screen.getByRole("button", { name: /Prestação fixa/ }));
+    await u.type(screen.getByLabelText(/FGTS do cliente/), "712700");
+    fireEvent.change(screen.getByLabelText("Dividir com a construtora"), { target: { value: "30" } });
+    temTexto("Falta para a entradaR$ 30.000,00");
+    temTexto("30 vezes de R$ 1.000,00");
+  });
+
+  it("troca para outro imóvel que cabe sem perder as respostas", async () => {
+    const u = userEvent.setup();
+    abrir("/corretor/simulador?empreendimento=7");
+    await screen.findByDisplayValue("Residencial Teste");
+    await responder(u);
+    await u.click(screen.getByRole("button", { name: /Residencial Vizinho/ }));
+    temTexto("Residencial Vizinho, Recife");
+    expect(screen.getByRole("button", { name: /Residencial Teste/ })).toBeInTheDocument();
   });
 
   it("avisa o que falta responder", async () => {
