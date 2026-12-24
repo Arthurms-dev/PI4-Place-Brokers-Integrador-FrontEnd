@@ -5,7 +5,7 @@ import { precoDoEmpreendimento, prazoDoEmpreendimento } from "./precoCatalogo.js
 export const NOME_SITE = "Place Brokers";
 export const DESCRICAO_PADRAO =
   "Place Brokers — lançamentos imobiliários em Recife e Região Metropolitana: Minha Casa Minha Vida, médio e alto padrão e litoral, com especialistas do primeiro contato às chaves.";
-export const IMAGEM_PADRAO = "/icone-512.png";
+export const IMAGEM_PADRAO = "/compartilhar.jpg";
 
 /** Páginas públicas que entram no sitemap (as áreas internas ficam de fora). */
 export const PAGINAS_PUBLICAS = ["/", "/prontos", "/sobre", "/contato", "/trabalhe-conosco", "/privacidade"];

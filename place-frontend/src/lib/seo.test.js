@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ehDominioOficial, metaDoEmpreendimento, paginaDePrevia, robots, sitemap } from "./seo";
+import { ehDominioOficial, metaDoEmpreendimento, metaPadrao, paginaDePrevia, robots, sitemap } from "./seo";
 
 const emp = { id: "6a1b0c2d-0000-4000-8000-000000000001", nome: "Vila Alta Vista", bairro: "Janga", cidade: "Paulista", uf: "PE", segmento: "mcmv", parcela_min: 499, status: "pronto", capa_url: "https://img/capa.webp", capa_miniatura_url: "https://img/mini.webp", atualizado_em: "2026-10-29T10:00:00Z" };
 
@@ -11,6 +11,12 @@ describe("SEO e prévia de link", () => {
     expect(m.descricao).toContain("Pronto para morar");
     expect(m.imagem).toBe("https://img/mini.webp");
     expect(m.url).toBe(`https://placebrokers.com/imoveis/${emp.id}`);
+  });
+
+  it("sem foto do imóvel e na home, usa a imagem de compartilhamento com endereço completo", () => {
+    const imagem = "https://placebrokers.com/compartilhar.jpg";
+    expect(metaPadrao("https://placebrokers.com/").imagem).toBe(imagem);
+    expect(metaDoEmpreendimento({ ...emp, capa_url: null, capa_miniatura_url: null }, "https://placebrokers.com/").imagem).toBe(imagem);
   });
 
   it("prévia escapa texto e redireciona para a página real", () => {
