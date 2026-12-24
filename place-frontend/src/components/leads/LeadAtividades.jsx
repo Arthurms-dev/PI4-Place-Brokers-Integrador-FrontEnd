@@ -5,6 +5,9 @@ const TIPOS = [
   ['ligacao','Ligação'], ['whatsapp','WhatsApp'], ['email','E-mail'],
   ['visita','Visita'], ['observacao','Observação'],
 ];
+// Tipos em que faz diferença dizer se o corretor falou mesmo com o cliente (só a conversa recomeça as 72 horas).
+const DE_CONTATO = ['ligacao', 'whatsapp', 'visita'];
+const RESULTADOS = { conversou: 'Conversou', nao_atendeu: 'Sem resposta' };
 const exibir = (d) => d ? new Date(d).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }) : '';
 
 export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitura = false }) {
@@ -13,7 +16,9 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
   const [salvando,setSalvando] = useState(false);
   const [erro,setErro] = useState('');
   const [tipo,setTipo] = useState('ligacao');
+  const [resultado,setResultado] = useState('');
   const [descricao,setDescricao] = useState('');
+  const deContato = DE_CONTATO.includes(tipo);
   const [proximoContatoEm,setProximoContatoEm] = useState('');
   const carregar = useCallback(async () => {
     setLoading(true); setErro('');
@@ -30,9 +35,9 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
     e.preventDefault(); setErro(''); setSalvando(true);
     try {
       const item = await registrarAtividade(leadId, {
-        tipo, descricao, proximoContatoEm: proximoContatoEm ? new Date(proximoContatoEm).toISOString() : null,
+        tipo, descricao, ...(deContato ? { resultado } : {}), proximoContatoEm: proximoContatoEm ? new Date(proximoContatoEm).toISOString() : null,
       });
-      setAtividades(old => [item, ...old]); setDescricao(''); setProximoContatoEm('');
+      setAtividades(old => [item, ...old]); setDescricao(''); setResultado(''); setProximoContatoEm('');
     } catch(err) { setErro(err.message); }
     finally { setSalvando(false); }
   }
@@ -47,6 +52,10 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
           {TIPOS.map(([v,r]) => <option key={v} value={v}>{r}</option>)}
         </select>
       </label>
+      {deContato && <div role="group" aria-label="Falou com o cliente?" className="grid grid-cols-2 gap-2">
+        {[['conversou','Falei com o cliente'],['nao_atendeu','Não consegui falar']].map(([v,r]) => <button key={v} type="button" aria-pressed={resultado===v} onClick={()=>setResultado(v)}
+          className={`min-h-11 rounded-lg border px-2 text-xs font-medium ${resultado===v ? 'border-gold bg-gold/15 text-gold' : 'border-line text-ink-2 hover:text-ink'}`}>{r}</button>)}
+      </div>}
       <label className="block space-y-1">Resumo do atendimento
         <textarea className={campo} value={descricao} onChange={e=>setDescricao(e.target.value)}
           maxLength={2000} required rows={3} placeholder="Ex.: Ligação realizada; cliente pediu condições de pagamento." />
@@ -54,7 +63,7 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
       <label className="block space-y-1">Próximo contato (opcional)
         <input className={campo} type="datetime-local" value={proximoContatoEm} onChange={e=>setProximoContatoEm(e.target.value)} />
       </label>
-      <button disabled={salvando || !descricao.trim()} type="submit" className="rounded-lg bg-gold px-4 py-2.5 font-semibold text-[#1a1408] disabled:opacity-40">
+      <button disabled={salvando || descricao.trim().length < (deContato ? 5 : 1) || (deContato && !resultado)} type="submit" className="rounded-lg bg-gold px-4 py-2.5 font-semibold text-[#1a1408] disabled:opacity-40">
         {salvando ? 'Salvando…' : 'Registrar atendimento'}
       </button>
     </form>}
@@ -62,7 +71,7 @@ export function LeadAtividades({ leadId, listar = listarAtividades, somenteLeitu
     {loading ? <p className="text-ink-3">Carregando histórico…</p> : atividades.length ? (
       <ol className="space-y-2 border-l border-line pl-4">
         {atividades.map(a=><li key={a.id} className="relative rounded-lg border border-line-soft bg-card-2 p-3">
-          <p className="font-semibold">{TIPOS.find(([v])=>v===a.tipo)?.[1] ?? a.tipo} · {exibir(a.criadoEm)}</p>
+          <p className="font-semibold">{TIPOS.find(([v])=>v===a.tipo)?.[1] ?? a.tipo} · {exibir(a.criadoEm)}{a.resultado && <span className={a.resultado === 'conversou' ? 'text-emerald-300' : 'text-ink-2'}> · {RESULTADOS[a.resultado]}</span>}</p>
           <p className="mt-1 whitespace-pre-wrap text-ink-2">{a.descricao}</p>
           {a.proximoContatoEm && <p className="mt-2 text-gold">Retornar em {exibir(a.proximoContatoEm)}</p>}
         </li>)}

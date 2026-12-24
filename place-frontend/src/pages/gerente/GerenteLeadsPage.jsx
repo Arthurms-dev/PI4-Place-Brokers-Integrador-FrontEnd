@@ -71,7 +71,8 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
 }
 
 function MarcarSaida({ lead, marcar, onFeito, onErro }) {
-  const [motivo, setMotivo] = useState("");
+  // Com pedido do corretor, o motivo dele já vem escolhido: o gerente só confirma ou troca.
+  const [motivo, setMotivo] = useState(lead.saidaPedida ?? "");
   const [salvando, setSalvando] = useState(false);
 
   async function confirmar() {
@@ -130,7 +131,9 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
               <button type="button" onClick={onAbrir} className="block w-full truncate text-left after:absolute after:inset-0 group-hover:text-gold">{lead.nome}</button>
             </h3>
             <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
-            {vaiSairDaLista(lead) && <p className="truncate text-sm font-semibold text-[#ff8a80]">Sai da lista {quandoFalado(lead.vaiAoPainelEm)}</p>}
+            {lead.saidaPedida
+              ? <p className="text-sm font-semibold leading-snug text-gold">Pediu saída: {MOTIVOS_SAIDA[lead.saidaPedida].toLowerCase()}</p>
+              : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Sem contato, vai para o painel {quandoFalado(lead.vaiAoPainelEm)}</p>}
           </div>
           <p className="truncate text-sm text-ink-2">
             {lead.comGerente
@@ -170,8 +173,8 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
     const q = busca.trim().toLowerCase();
     return leads
       .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
-      // Primeiro o que ficou com o gerente ou com o diretor para distribuir, depois o que vai sair da lista do corretor.
-      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || Number(vaiSairDaLista(b)) - Number(vaiSairDaLista(a)) || new Date(b.criadoEm) - new Date(a.criadoEm));
+      // Primeiro o que ficou com o gerente ou com o diretor para distribuir, depois o pedido de saída e o que vai para o painel.
+      .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || Number(Boolean(b.saidaPedida)) - Number(Boolean(a.saidaPedida)) || Number(vaiSairDaLista(b)) - Number(vaiSairDaLista(a)) || new Date(b.criadoEm) - new Date(a.criadoEm));
   }, [leads, busca, corretorId]);
   const visiveis = semStatus.filter((l) => !status || l.status === status);
   const comVoce = leads.filter((l) => l.comGerente).length;
@@ -252,9 +255,11 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
           <ParteDaFicha titulo="Atendimento">
             <div className="space-y-3">
               <p className="text-sm text-ink-2">{aberto.comGerente ? "Com você para distribuir." : <>Com o corretor <b className="font-semibold text-ink">{aberto.corretor?.nome ?? "nenhum"}</b>.</>}</p>
+              {aberto.tentativas > 0 && <p className="text-sm text-ink-2">{aberto.tentativas === 1 ? "1 tentativa" : `${aberto.tentativas} tentativas seguidas`} sem conseguir falar com o cliente.</p>}
+              {marcarSaida && aberto.saidaPedida && <p className="text-sm font-medium text-gold">O corretor pediu a saída. Confirme, ou passe o lead para outro corretor tentar.</p>}
               {aberto.saidaMotivo && <p className="text-sm text-ink-2">Saída: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span></p>}
               {repasse(aberto)}
-              {marcarSaida && <MarcarSaida lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
+              {marcarSaida && <MarcarSaida key={`${aberto.id}-${aberto.saidaPedida ?? ""}`} lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
             </div>
           </ParteDaFicha>
           {historico && <LeadAtividadesToggle leadId={aberto.id} listar={historico} somenteLeitura />}

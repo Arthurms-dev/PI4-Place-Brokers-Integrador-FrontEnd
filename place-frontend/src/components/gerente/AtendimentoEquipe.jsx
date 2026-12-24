@@ -79,6 +79,7 @@ export function useAtendimentoEquipe() {
 /** Leads parados (sem ligação nem WhatsApp há 15 min ou mais), com repasse manual. */
 export function LeadsParados({ membros, atendimento }) {
   const [aviso, setAviso] = useState("");
+  const [todos, setTodos] = useState(false);
   const lista = atendimento.dados?.semAtendimento ?? [];
   if (!lista.length && !aviso) return null;
   return (
@@ -90,7 +91,7 @@ export function LeadsParados({ membros, atendimento }) {
       <p className="mt-0.5 text-sm text-ink-2">Sem ligação nem WhatsApp há {atendimento.dados.limiteMin} min ou mais. Cobre o corretor ou repasse.</p>
       {aviso && <p role="status" className="mt-2 text-sm text-ok">{aviso}</p>}
       <ul className="mt-3 grid gap-2 lg:grid-cols-2">
-        {lista.map((l) => (
+        {(todos ? lista : lista.slice(0, 4)).map((l) => (
           <LeadParado key={l.id} lead={l} membros={membros}
             onRepassado={(id, nome) => {
               atendimento.tirarDosParados(id);
@@ -98,6 +99,9 @@ export function LeadsParados({ membros, atendimento }) {
             }} />
         ))}
       </ul>
+      {!todos && lista.length > 4 && (
+        <button type="button" onClick={() => setTodos(true)} className="mt-1 min-h-11 text-sm font-medium text-gold hover:underline">Ver os {lista.length}</button>
+      )}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { AdminShell } from "@/components/admin/layout/AdminShell";
 import { useUsuarioAtual } from "@/hooks/useUsuarioAtual";
 import { AREAS, ROLE_HOME } from "@/lib/areas";
+import { ComoFoi } from "@/components/leads/ComoFoi";
 import TrocaSenhaObrigatoria from "@/components/auth/TrocaSenhaObrigatoria";
 import { comContador, useCandidaturasNovas } from "@/hooks/useCandidaturasNovas";
 
@@ -21,6 +22,7 @@ export default function AreaLayout({ cargo }) {
   return (
     <AdminShell user={user} items={cargo === "rh" ? comContador(area.items, "/rh", novas) : area.items} home={area.home} promo={null} atalhos={area.atalhos}>
       <Outlet context={{ user }} />
+      {cargo === "corretor" && <ComoFoi />}
     </AdminShell>
   );
-}
+}

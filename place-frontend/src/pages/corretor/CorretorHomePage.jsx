@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -17,6 +17,7 @@ import { atualizarStatusLead, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas } from "@/services/vendas";
 import { listarMeusAcessos } from "@/services/eventos";
 import { listarRetornos, registrarAtividade } from "@/services/leadAtividades";
+import { anotarContato, CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
 import { chegadaDoLead, linkLigar, linkWhatsApp, tempoDesde, urgencia } from "@/lib/atendimento";
 import { minhaRoleta } from "@/services/roleta";
 import { esperandoAceite } from "@/lib/aceite";
@@ -40,13 +41,20 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   const [atendidos, setAtendidos] = useState(() => new Set());
   const [tudo, setTudo] = useState(false);
 
+  // Abrir a conversa não tira o lead da lista: ele sai quando o corretor diz como foi.
+  useEffect(() => {
+    const respondeu = (e) => setAtendidos((s) => new Set(s).add(e.detail.id));
+    window.addEventListener(CONTATO_RESPONDIDO, respondeu);
+    return () => window.removeEventListener(CONTATO_RESPONDIDO, respondeu);
+  }, []);
+
   function contato(lead, tipo) {
+    anotarContato(lead, tipo);
     registrarAtividade(lead.id, {
       tipo,
       descricao: tipo === "ligacao" ? "Ligou para o cliente pelo app." : "Abriu a conversa no WhatsApp pelo app.",
     }).catch(() => {});
     atualizarStatusLead(lead.id, "em_atendimento").catch(() => {});
-    setAtendidos((s) => new Set(s).add(lead.id));
   }
 
   const esperando = leadsEsperando(leads, atendidos).map((l) => ({
@@ -71,7 +79,7 @@ function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
       quando: `Hoje, ${horario(c.dataHora)}`, cor: "text-gold", nome: c.cliente?.nome, telefone: c.cliente?.telefone,
     })),
   ].sort((x, y) => x.data - y.data);
-  // Sem movimentação, o lead vai para o painel e outro corretor pode pegar. Quem já tem retorno hoje está em doDia.
+  // Sem conversa, o lead vai para o painel e outro corretor pode pegar. Quem já tem retorno hoje está em doDia.
   const saindo = leads
     .filter((l) => vaiSairDaLista(l) && !atendidos.has(l.id) && !doDia.some((d) => d.leadId === l.id))
     .sort((x, y) => new Date(x.vaiAoPainelEm) - new Date(y.vaiAoPainelEm))

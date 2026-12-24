@@ -29,6 +29,15 @@ describe("saída do lead", () => {
     expect(await screen.findByText("Saída de Davi Melo marcada: sem renda.")).toBeInTheDocument();
   });
 
+  it("pedido do corretor chega com o motivo escolhido: o gerente só confirma", async () => {
+    const marcarSaida = vi.fn().mockResolvedValue({ ...lead, status: "perdido", saidaMotivo: "desistiu" });
+    tela({ marcarSaida, leads: [{ ...lead, saidaPedida: "desistiu", tentativas: 2 }] });
+    expect(screen.getByText("Pediu saída: desistiu")).toBeInTheDocument();
+    expect(screen.getByText(/2 tentativas seguidas/)).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Marcar saída" }));
+    expect(marcarSaida).toHaveBeenCalledWith("l1", "desistiu");
+  });
+
   it("some depois de marcada, em lead vendido e para o diretor", () => {
     const { unmount } = tela({ marcarSaida: vi.fn(), leads: [{ ...lead, status: "perdido", saidaMotivo: "desistiu" }] });
     expect(screen.getByText("Desistiu")).toBeInTheDocument();

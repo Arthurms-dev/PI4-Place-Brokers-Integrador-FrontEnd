@@ -117,7 +117,7 @@ function Venda({ v, foto, indice, decide, mostrarCorretor, onDecidir }) {
   async function aplicar() {
     setSalvando(true);
     try {
-      await onDecidir(v.id, acao);
+      await onDecidir(v.id, acao, v.valor);
     } catch {
     } finally {
       setSalvando(false);
@@ -220,10 +220,10 @@ export default function VendasPage() {
     setParams({}, { replace: true });
   }, [setParams]);
 
-  const decidir = useCallback(async (id, status) => {
+  const decidir = useCallback(async (id, status, valor) => {
     setErro("");
     try {
-      const atualizada = await decidirVenda(id, status);
+      const atualizada = await decidirVenda(id, status, valor);
       setVendas((l) => l.map((v) => (v.id === id ? atualizada : v)));
     } catch (e) {
       setErro(e.message);
@@ -302,4 +302,4 @@ export default function VendasPage() {
       )}
     </div>
   );
-}
+}

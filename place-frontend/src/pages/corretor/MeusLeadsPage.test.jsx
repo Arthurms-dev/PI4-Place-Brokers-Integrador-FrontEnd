@@ -3,14 +3,14 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import MeusLeadsPage from "./MeusLeadsPage";
-import { listarMeusLeads } from "@/services/meusLeads";
+import { atualizarStatusLead, listarMeusLeads, pedirSaidaLead } from "@/services/meusLeads";
 
 vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/leadAtividades", () => ({ listarRetornos: vi.fn().mockResolvedValue([]), registrarAtividade: vi.fn(), listarAtividades: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/vendas", () => ({ listarVendas: vi.fn().mockResolvedValue([]), listarVendasPerdidas: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/services/meusLeads", () => ({
   listarMeusLeads: vi.fn(), listarClientes: vi.fn().mockResolvedValue([]),
-  atualizarStatusLead: vi.fn(), criarCliente: vi.fn(), levarLeadParaCarteira: vi.fn(), aceitarLead: vi.fn(),
+  atualizarStatusLead: vi.fn(), criarCliente: vi.fn(), levarLeadParaCarteira: vi.fn(), aceitarLead: vi.fn(), pedirSaidaLead: vi.fn(),
 }));
 
 const min = (m) => new Date(Date.now() + m * 60000).toISOString();
@@ -22,16 +22,38 @@ describe("Meus leads", () => {
     listarMeusLeads.mockResolvedValue([lead("a", "Ana Teste", "novo", -20), lead("b", "Beto Teste", "em_atendimento", -900)]);
   });
 
-  it("o cartão tem só WhatsApp e ligação; o status fica na ficha", async () => {
+  it("o cartão tem só WhatsApp e ligação; o resto fica na ficha", async () => {
     const user = abrir();
     const nome = await screen.findByRole("button", { name: "Ana Teste" });
     expect(screen.getByRole("link", { name: "WhatsApp de Ana Teste" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ligar para Ana Teste" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Status de Ana Teste")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Agendar visita" })).toBeNull();
     await user.click(nome);
-    expect(within(screen.getByRole("dialog", { name: "Ficha de Ana Teste" })).getByLabelText("Status de Ana Teste")).toHaveValue("novo");
+    expect(within(screen.getByRole("dialog", { name: "Ficha de Ana Teste" })).getByRole("button", { name: "Agendar visita" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("pede a saída com motivo, e o lead mostra que espera o gerente", async () => {
+    pedirSaidaLead.mockResolvedValue(lead("b", "Beto Teste", "em_atendimento", -900, { saidaPedida: "sem_renda" }));
+    const user = abrir("/corretor/leads?lead=b");
+    await user.click(await screen.findByRole("button", { name: "Pedir saída do lead" }));
+    expect(screen.getByRole("button", { name: "Pedir saída ao gerente" })).toBeDisabled();
+    listarMeusLeads.mockResolvedValue([await pedirSaidaLead()]);
+    pedirSaidaLead.mockClear();
+    await user.click(screen.getByRole("button", { name: "Sem renda" }));
+    await user.click(screen.getByRole("button", { name: "Pedir saída ao gerente" }));
+    expect(pedirSaidaLead).toHaveBeenCalledWith("b", "sem_renda");
+    expect(await screen.findByText(/Falta o gerente confirmar/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pedir saída do lead" })).toBeNull();
+  });
+
+  it("lead perdido antes da regra nova pode ser retomado", async () => {
+    listarMeusLeads.mockResolvedValue([lead("p", "Pia Teste", "perdido", -9000, { saidaMotivo: null })]);
+    atualizarStatusLead.mockResolvedValue(lead("p", "Pia Teste", "em_atendimento", -9000));
+    const user = abrir("/corretor/leads?lead=p");
+    await user.click(await screen.findByRole("button", { name: "Retomar atendimento" }));
+    expect(atualizarStatusLead).toHaveBeenCalledWith("p", "em_atendimento");
   });
 
   it("o endereço com ?lead= abre direto na ficha", async () => {

@@ -35,7 +35,7 @@ export function CartaoLead({ id, foto, nome, imovel, situacao, tom = "neutro", n
             <button type="button" onClick={onAbrir} className="block w-full truncate text-left after:absolute after:inset-0 after:rounded-2xl group-hover:text-gold">{nome}</button>
           </h3>
           <p className="truncate text-sm text-ink-2">{imovel}</p>
-          <p className={cn("mt-1 truncate text-sm font-semibold", TOM[tom])}>{situacao}</p>
+          <p className={cn("mt-1 line-clamp-2 text-sm font-semibold leading-snug", TOM[tom])}>{situacao}</p>
           {nota && <p className="truncate text-xs text-ink-2">{nota}</p>}
         </div>
         <Icon name="chevronRight" className="size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />

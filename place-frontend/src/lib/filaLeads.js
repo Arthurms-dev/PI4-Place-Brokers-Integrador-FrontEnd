@@ -20,8 +20,11 @@ export function situacaoDoLead(lead, retorno, agora = new Date()) {
     const tempo = tempoDesde(chegadaDoLead(lead), agora);
     return { grupo: "agora", ordem: 0, data: new Date(chegadaDoLead(lead)), texto: tempo === "agora" ? "Chegou agora" : `Esperando contato ${tempo}`, urgente: true };
   }
+  if (lead.saidaPedida) {
+    return { grupo: "conversa", ordem: 1, data: new Date(0), texto: "Saída pedida: esperando o gerente", urgente: false };
+  }
   if (lead.vaiAoPainelEm) {
-    return { grupo: "agora", ordem: 1, data: new Date(lead.vaiAoPainelEm), texto: `Sai da sua lista ${quandoFalado(lead.vaiAoPainelEm, agora)}`, urgente: true };
+    return { grupo: "agora", ordem: 1, data: new Date(lead.vaiAoPainelEm), texto: `Sem contato, vai para o painel ${quandoFalado(lead.vaiAoPainelEm, agora)}`, urgente: true };
   }
   if (retorno) {
     const data = new Date(retorno.proximoContatoEm);

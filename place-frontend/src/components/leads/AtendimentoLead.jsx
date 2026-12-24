@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PARCEIRO_PRONTOS, pedeProntoOuUsado } from "@/lib/prontosEUsados";
 import { querVenderImovel } from "@/lib/vendaImovel";
 import { registrarAtividade } from "@/services/leadAtividades";
+import { anotarContato } from "@/lib/contatoPendente";
 import {
   atalhosLembrete,
   chegadaDoLead,
@@ -136,11 +137,13 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
 }
 
 /**
- * Registra a ligação ou a conversa no histórico (de onde sai o tempo de retorno) e tira o lead de "Novo".
+ * Registra o toque em Ligar ou WhatsApp no histórico (de onde sai o tempo de retorno) e tira o lead de "Novo".
+ * O toque não recomeça as 72 horas: na volta, o corretor diz como foi (ComoFoi).
  */
 export function useContatoLead(lead, onIniciarAtendimento) {
   const ultimoRegistro = useRef(0);
   return function registrarContato(tipo) {
+    anotarContato(lead, tipo);
     if (Date.now() - ultimoRegistro.current < 2 * 60 * 1000) return; // evita duplicar com toques seguidos
     ultimoRegistro.current = Date.now();
     registrarAtividade(lead.id, {

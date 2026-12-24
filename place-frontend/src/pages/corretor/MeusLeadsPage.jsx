@@ -22,6 +22,8 @@ import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 import { MOTIVOS_SAIDA } from "@/lib/saidaLead";
+import { CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
+import { PedirSaida } from "@/components/leads/PedirSaida";
 
 const STATUS = {
   novo: { label: "Novo", cls: "bg-gold/15 text-gold" },
@@ -29,7 +31,6 @@ const STATUS = {
   convertido: { label: "Convertido", cls: "bg-emerald-500/15 text-emerald-300" },
   perdido: { label: "Perdido", cls: "bg-white/10 text-ink-3" },
 };
-const OPCOES_CORRETOR = ["novo", "em_atendimento", "perdido"];
 const ATIVOS = ["novo", "em_atendimento"];
 
 const digitos = (v = "") => v.replace(/\D/g, "");
@@ -182,7 +183,8 @@ function LeadNaLista({ lead, situacao, grupo, foto, onAbrir, onIniciarAtendiment
   );
 }
 
-function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAgendar, onStatus, onRetorno }) {
+function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAgendar, onStatus, onRetorno, onLead }) {
+  const [pedindoSaida, setPedindoSaida] = useState(false);
   const ativo = ATIVOS.includes(lead.status);
   const acao = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
   return (
@@ -192,12 +194,15 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
           <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
           <span>
             <b className="font-semibold">Vai para o painel a partir de {new Date(lead.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
-            Está há mais de 48 horas sem movimentação: fale com o cliente e registre o atendimento para ficar com ele.
+            Está há mais de 48 horas sem conversa. Abrir o WhatsApp não basta: fale com o cliente e diga como foi para ficar com ele.
           </span>
         </p>
       )}
       {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
       {lead.saidaMotivo && <p className="text-sm text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}.</p>}
+
+      {ativo && lead.saidaPedida && <p className="text-sm text-ink-2">Você pediu a saída ({MOTIVOS_SAIDA[lead.saidaPedida].toLowerCase()}). Falta o gerente confirmar.</p>}
+      {ativo && lead.tentativas > 0 && <p className="text-sm text-ink-2">{lead.tentativas === 1 ? "1 tentativa" : `${lead.tentativas} tentativas seguidas`} sem resposta. A próxima não segura mais o prazo.</p>}
 
       {ativo ? (
         <AtendimentoLead lead={lead} retorno={retorno} onIniciarAtendimento={(l) => onStatus(l.id, "em_atendimento")} onRetorno={onRetorno} />
@@ -218,19 +223,20 @@ function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAge
           )}
         </div>
       )}
-      {(lead.email || (lead.status !== "convertido" && !lead.saidaMotivo)) && (
-        <div className="space-y-3">
-          {lead.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{lead.email}</span></p>}
-          {lead.status !== "convertido" && !lead.saidaMotivo && (
-            <label className="flex items-center justify-between gap-3 text-sm text-ink-2">
-              Situação do lead
-              <select value={lead.status} disabled={salvando} onChange={(e) => onStatus(lead.id, e.target.value)} aria-label={`Status de ${lead.nome}`}
-                className="h-11 rounded-xl border border-line bg-card-2 px-3 text-sm text-ink outline-none focus:border-gold scheme-dark">
-                {OPCOES_CORRETOR.map((st) => <option key={st} value={st}>{STATUS[st].label}</option>)}
-              </select>
-            </label>
-          )}
-        </div>
+      {lead.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{lead.email}</span></p>}
+      {ativo && !lead.saidaPedida && (pedindoSaida ? (
+        <section aria-label="Pedir saída" className="animate-fade-in space-y-3 rounded-2xl border border-line p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold">Por que o lead sai?</h3>
+            <button type="button" onClick={() => setPedindoSaida(false)} className="min-h-11 text-sm text-ink-2 hover:text-ink">Voltar</button>
+          </div>
+          <PedirSaida leadId={lead.id} onFeito={(novo) => { setPedindoSaida(false); onLead(novo); }} />
+        </section>
+      ) : (
+        <button type="button" onClick={() => setPedindoSaida(true)} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Pedir saída do lead</button>
+      ))}
+      {lead.status === "perdido" && !lead.saidaMotivo && (
+        <button type="button" disabled={salvando} onClick={() => onStatus(lead.id, "em_atendimento")} className={`${acao} w-full border-line text-ink-2 hover:border-gold hover:text-ink`}>Retomar atendimento</button>
       )}
       <ParteDaFicha titulo="Histórico"><LeadAtividades leadId={lead.id} /></ParteDaFicha>
     </Ficha>
@@ -304,8 +310,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     };
     const t = setInterval(atualizar, 30 * 1000);
     document.addEventListener("visibilitychange", atualizar);
+    // Assim que ele diz como foi, o prazo novo aparece no cartão.
+    window.addEventListener(CONTATO_RESPONDIDO, atualizar);
     return () => {
       clearInterval(t);
+      window.removeEventListener(CONTATO_RESPONDIDO, atualizar);
       document.removeEventListener("visibilitychange", atualizar);
     };
   }, []);
@@ -409,6 +418,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
           onFechar={ficha.fechar}
           onAgendar={agendarVisita}
           onStatus={mudarStatus}
+          onLead={(novo) => setLeads((lista) => lista.map((l) => (l.id === novo.id ? novo : l)))}
           onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
         />
       )}

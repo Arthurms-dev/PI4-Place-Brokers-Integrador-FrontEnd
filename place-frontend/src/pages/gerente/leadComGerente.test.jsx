@@ -68,6 +68,6 @@ describe("lead que ficou com o gerente", () => {
     );
     const [primeiro] = screen.getAllByRole("listitem");
     expect(within(primeiro).getByText("Elisa Nunes")).toBeInTheDocument();
-    expect(within(primeiro).getByText(/^Sai da lista /)).toBeInTheDocument();
+    expect(within(primeiro).getByText(/^Sem contato, vai para o painel /)).toBeInTheDocument();
   });
 });
