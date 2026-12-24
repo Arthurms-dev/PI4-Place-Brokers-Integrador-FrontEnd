@@ -67,11 +67,11 @@ export function AreaChart({ dados = [], rotulo = "acessos" }) {
             </g>
           ))}
           <path d={area} fill={`url(#${gradId})`} className="transition-opacity duration-1000" style={{ opacity: pronto ? 1 : 0 }} />
-          <path
-            d={linha} fill="none" stroke="var(--color-series-primary)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke"
-            pathLength="1" strokeDasharray="1" strokeDashoffset={pronto ? 0 : 1}
-            style={{ transition: "stroke-dashoffset 1.4s ease-out" }}
-          />
+        </svg>
+        {/* A linha abre da esquerda para a direita. Por tracejado ela parava no meio quando o gráfico era largo. */}
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          style={{ clipPath: `inset(-8px ${pronto ? "-8px" : "100%"} -8px -8px)`, transition: "clip-path 1.4s ease-out" }}>
+          <path d={linha} fill="none" stroke="var(--color-series-primary)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {p && (
           <>
@@ -120,4 +120,4 @@ export function BarChart({ dados = [], rotulo = "agendamentos" }) {
       </div>
     </div>
   );
-}
+}
