@@ -8,12 +8,17 @@
 // [4] Simulações da Caixa de 23/12/2026 com dados de teste: seguros, tarifas, cota e arredondamentos.
 // [5] Caixa, perguntas frequentes do crédito imobiliário: idade + prazo até 80 anos e 6 meses (a última parcela vence até essa data).
 // [6] Cehab, "Morar Bem - Entrada Garantida", consultada em 23/12/2026.
+// [7] Resolução CCFGTS nº 1.171, de 17/12/2026 (DOU de 24/12/2026), em vigor em 04/01/2027.
+// [8] Ministério do Trabalho, 17/12/2026: tetos novos por população e tipo de município, e juros da Faixa 3.
+// [9] Pró-Cotista: 8,66% ao ano (Ministério das Cidades, 28/10/2026); teto de R$ 1 milhão e cotas da Caixa desde 05/10/2026.
+// [10] SBPE: a partir de 10,99% ao ano (Caixa, 28/10/2026), 80% no SAC e 70% na Price; teto do SFH da Resolução CMN nº 5.255/2025.
+// [11] Fase de obra: cartilha "Juros na fase de obras" da Caixa (juros e TR sobre o valor já liberado, seguro de vida e taxa).
+//      O terreno sai na assinatura (fgts.gov.br, Financiamentos). TR: Banco Central, série 7811, consultada em 24/12/2026.
 
 const VIGENCIAS = [
   {
     inicio: "2026-04-22",
-    // O Conselho do FGTS aprovou em 17/12/2026 juros e tetos novos para 2027. Falta a norma com a data de início.
-    conferidoAte: "2026-12-31",
+    conferidoAte: "2027-01-03", // [7] troca as regras no dia seguinte
 
     // [1] Juros nominais ao ano no Norte/Nordeste. Cotista = 3 anos ou mais de FGTS.
     juros: [
@@ -38,6 +43,15 @@ const VIGENCIAS = [
     rendaSemTaxaAdministracao: 2850, // [2] art. 52, II
     tarifaAvaliacao: 0.015, // [4] sobre o valor financiado; entra só no CET
     descontoCeshMensal: 0.008005, // [4] deduzido: com ele, o CESH das dez simulações bate
+
+    // Fora do Minha Casa, Minha Vida. Ainda sem simulação do banco para conferir: os seguros são os mesmos de baixo.
+    linhas: {
+      pro_cotista: { juros: 8.66, cota: { SAC: 0.8, PRICE: 0.6 }, tetoImovel: 1000000 }, // [9]
+      sbpe: { jurosEfetivos: 10.99, cota: { SAC: 0.8, PRICE: 0.7 }, tetoImovel: 2250000 }, // [10] o corretor troca pela taxa do banco
+    },
+
+    // [11] `tr`: % ao mês, a mais comum em 2026. `terreno`: parte do financiamento liberada na assinatura. Varia por obra: 10% é suposição.
+    obra: { tr: 0.17, terreno: 0.1 },
 
     // [2] arts. 53 e 54
     subsidio: {
@@ -86,6 +100,26 @@ const VIGENCIAS = [
     },
   },
 ];
+
+VIGENCIAS.push({
+  ...VIGENCIAS[0],
+  inicio: "2027-01-04", // [7]
+  conferidoAte: "2027-03-31",
+  // [7] e [8] Mudam só as rendas acima de R$ 5.000.
+  juros: [
+    ...VIGENCIAS[0].juros.filter((f) => f.rendaAte <= 5000),
+    { rendaAte: 7600, cotista: 7.0, naoCotista: 7.5 },
+    { rendaAte: 9600, cotista: 7.66, naoCotista: 8.16 },
+    { rendaAte: 11600, cotista: 9.0, naoCotista: 9.0 },
+    { rendaAte: 13000, cotista: 10.0, naoCotista: 10.0 },
+  ],
+  // [8] Teto das Faixas 1 e 2 por recorte e porte do município. Falta achar o do recorte D, porte 3: fica o de 2026.
+  tetoPorPorte: {
+    A: [290000, 280000, 260000, 245000], B: [280000, 270000, 255000, 240000], C: [275000, 265000, 250000, 235000], D: [null, 245000, null, 225000],
+  },
+  // O Ministério das Cidades ainda vai regulamentar [7]. Até lá o subsídio segue a conta de 2026.
+  subsidioSemNorma: true,
+});
 
 /** Regras que valem na data (AAAA-MM-DD). */
 export function regrasEm(data) {

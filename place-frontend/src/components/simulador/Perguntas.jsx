@@ -55,7 +55,7 @@ function Painel({ dados, empreendimento, passo }) {
   const p = previa(dados);
   const passou = p.teto != null && dados.valorImovel > p.teto;
   const fatos = [
-    ["Teto do imóvel", p.teto, reais, passou && "O imóvel passa do teto."],
+    ["Teto do imóvel", p.teto, reais, passou && "Acima do teto: entra em outra linha."],
     ["Juros", p.juros, (n) => `${porcento(n)} ao ano`],
     ["Prazo máximo", p.prazo, (n) => prazoEmAnos(Math.round(n)) || "Não dá para financiar"],
     ["Subsídio do FGTS", p.subsidio, reais],
@@ -91,6 +91,7 @@ function Painel({ dados, empreendimento, passo }) {
                 </dd>
               </div>
             ))}
+            {p.acimaDaRenda && <p className="animate-fade-in py-2 text-sm leading-relaxed text-ink-2">Renda acima do Minha Casa, Minha Vida. O resultado mostra Pró-Cotista e SBPE.</p>}
           </dl>
         ) : (
           <p className="text-sm leading-relaxed text-ink-2">Teto, juros, prazo e subsídio aparecem aqui conforme você responde.</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularSubsidio, detalharSeguro, imoveisQueCabem, simular, somarMeses } from "./calculo";
+import { calcularSubsidio, detalharSeguro, encargosDaObra, imoveisQueCabem, jurosDaObra, mesesAteAsChaves, simular, somarMeses } from "./calculo";
 import { CAIXA } from "./caixa.gabarito";
 import { buscarMunicipio, MUNICIPIOS_PE } from "./municipiosPE";
 import { regrasEm } from "./regras";
@@ -75,7 +75,93 @@ describe("limites", () => {
 
   it("avisa quando a data passa da última conferência das regras", () => {
     expect(simular(CASO).regrasConferidas).toBe(true);
-    expect(simular({ ...CASO, data: "2027-01-02" }).regrasConferidas).toBe(false);
+    expect(simular({ ...CASO, data: "2027-04-01" }).regrasConferidas).toBe(false);
+  });
+});
+
+describe("regras de 2027 (Resolução CCFGTS 1.171)", () => {
+  const em = (data, mais) => simular({ ...CASO, valorImovel: 200000, data, ...mais });
+
+  it.each([
+    [3100, true, 4.5, 4.5],
+    [6000, true, 7.66, 7],
+    [6000, false, 8.16, 7.5],
+    [9000, true, 7.66, 7.66],
+    [11000, true, 10, 9],
+    [12500, true, 10, 10],
+  ])("renda de %d, cotista %s: %d até 03/01 e %d depois", (renda, cotista, antes, depois) => {
+    expect(em("2027-01-03", { renda, cotista }).jurosNominais).toBe(antes);
+    expect(em("2027-01-04", { renda, cotista }).jurosNominais).toBe(depois);
+  });
+
+  it.each([
+    ["Recife", 270000, 280000], ["Jaboatão dos Guararapes", 255000, 270000], ["Cabo de Santo Agostinho", 240000, 255000], ["Garanhuns", 235000, 250000],
+  ])("teto de %s sobe de %d para %d", (cidade, antes, depois) => {
+    expect(em("2027-01-03", { cidade, valorImovel: antes + 1 })).toMatchObject({ motivo: "teto", teto: antes });
+    expect(em("2027-01-04", { cidade, valorImovel: depois }).ok).toBe(true);
+    expect(em("2027-01-04", { cidade, valorImovel: depois + 1 })).toMatchObject({ motivo: "teto", teto: depois });
+  });
+
+  it("avisa onde o número ainda é o de 2026", () => {
+    expect(em("2027-01-04")).toMatchObject({ regrasConferidas: true, subsidioSemNorma: true, tetoSemNorma: false });
+    expect(em("2027-01-04", { cidade: "Vitória de Santo Antão" }).tetoSemNorma).toBe(true);
+    expect(em("2027-01-04", { renda: 6000 }).subsidioSemNorma).toBe(false);
+    expect(em("2026-12-23")).toMatchObject({ subsidioSemNorma: false, tetoSemNorma: false });
+  });
+});
+
+describe("fora do Minha Casa, Minha Vida", () => {
+  const ALTO = { ...CASO, valorImovel: 600000, renda: 20000 };
+
+  it("SBPE: taxa efetiva do banco, cota de 80% no SAC e 70% na Price, sem subsídio", () => {
+    const sac = simular({ ...ALTO, linha: "sbpe" });
+    expect(sac).toMatchObject({ ok: true, financiamento: 480000, entrada: 120000, subsidio: 0, jurosEfetivos: 10.99, taxaAdministracao: 25 });
+    expect(sac.jurosNominais).toBeCloseTo(10.47, 2);
+    expect(simular({ ...ALTO, linha: "sbpe", sistema: "PRICE", renda: 30000 }).financiamento).toBe(420000);
+    expect(simular({ ...ALTO, linha: "sbpe", jurosEfetivos: 12 }).jurosEfetivos).toBe(12);
+  });
+
+  it("Pró-Cotista: juros de 8,66%, só com 3 anos de FGTS e imóvel até R$ 1 milhão", () => {
+    expect(simular({ ...ALTO, linha: "pro_cotista" })).toMatchObject({ ok: true, jurosNominais: 8.66, financiamento: 480000 });
+    expect(simular({ ...ALTO, linha: "pro_cotista", sistema: "PRICE" }).financiamento).toBe(360000);
+    expect(simular({ ...ALTO, linha: "pro_cotista", cotista: false }).motivo).toBe("cotista");
+    expect(simular({ ...ALTO, linha: "pro_cotista", valorImovel: 1000001 })).toMatchObject({ motivo: "teto", teto: 1000000 });
+    expect(simular({ ...ALTO, linha: "pro_cotista", temFinanciamento: true }).motivo).toBe("outro_financiamento");
+  });
+
+  it("SBPE aceita quem já tem imóvel ou financiamento, até o teto do SFH", () => {
+    expect(simular({ ...ALTO, linha: "sbpe", temOutroImovel: true, temFinanciamento: true }).ok).toBe(true);
+    expect(simular({ ...ALTO, linha: "sbpe", valorImovel: 2250001 })).toMatchObject({ motivo: "teto", teto: 2250000 });
+  });
+});
+
+describe("até as chaves", () => {
+  const base = { financiamento: 176000, juros: 4.5, taxaAdministracao: 0, nascimento: CASO.nascimento, data: CASO.data };
+
+  it.each([
+    ["terreno de 40 mil e 15% de obra", 64000, 12, 0.113, 713.04],
+    ["metade liberada", 140000, 10.5, 0.15, 1437],
+    ["tudo liberado", 280000, 10.5, 0.15, 2874],
+  ])("juros e TR do mês: %s", (_, liberado, juros, tr, esperado) => {
+    expect(Math.abs(jurosDaObra(liberado, juros, tr) - esperado)).toBeLessThan(0.51); // exemplos publicados, arredondados ao real
+  });
+
+  it("começa pelo terreno, sobe com a obra e chega ao financiamento inteiro no último mês", () => {
+    const { seguros } = regrasEm(CASO.data);
+    const e = encargosDaObra({ ...base, seguro: seguros[0], meses: 20 });
+    expect(e).toHaveLength(20);
+    expect([...e].sort((a, b) => a - b)).toEqual(e);
+    const mip = 176000 * 0.000085; // seguro A, até 30 anos
+    expect(e.at(-1)).toBeCloseTo(jurosDaObra(176000, 4.5, 0.17) + mip, 1);
+    expect(e[0]).toBeGreaterThan(jurosDaObra(17600, 4.5, 0.17)); // 10% do terreno já na assinatura
+    expect(encargosDaObra({ ...base, seguro: seguros[0], meses: 20, pronto: 0.5 })[0]).toBeGreaterThan(jurosDaObra(96800, 4.5, 0.17));
+  });
+
+  it("conta os meses até a entrega prevista", () => {
+    expect(mesesAteAsChaves({ status: "obras", previsao_entrega: "2028-06-01" }, "2026-12-23")).toBe(18);
+    expect(mesesAteAsChaves({ status: "pronto", previsao_entrega: "2028-06-01" }, "2026-12-23")).toBe(0);
+    expect(mesesAteAsChaves({ status: "obras", previsao_entrega: "2026-01-01" }, "2026-12-23")).toBe(0);
+    expect(mesesAteAsChaves(undefined)).toBe(0);
   });
 });
 
@@ -120,6 +206,13 @@ describe("outros imóveis para o mesmo cliente", () => {
     const r = simular({ ...CASO, valorImovel: 240000, sistema: "PRICE" });
     expect(x.entrada).toBe(r.entrada);
     expect(x.parcela).toBe(Math.min(...r.seguros.map((s) => s.primeiraParcela)));
+  });
+
+  it("fora do Minha Casa, Minha Vida, sugere os imóveis dos outros segmentos", () => {
+    const outros = [...lista, imovel(9, "450000.00", { segmento: "medio_padrao" })];
+    const cabem = (linha) => imoveisQueCabem({ ...CASO, renda: 20000, linha }, outros, "SAC").map((c) => c.empreendimento.id);
+    expect(cabem("sbpe")).toEqual([6, 9]);
+    expect(cabem("mcmv")).toEqual([]);
   });
 
   it("não sugere nada para quem não entra no programa", () => {

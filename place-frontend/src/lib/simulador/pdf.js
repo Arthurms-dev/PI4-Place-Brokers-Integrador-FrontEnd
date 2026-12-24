@@ -2,7 +2,7 @@
 import { jsPDF } from "jspdf";
 import logo from "@/assets/logo-texto-escuro.svg";
 import { hojeISO } from "./calculo";
-import { AVISO, AVISO_MORAR_BEM, composicao, dataBR, porcento, prazoEmAnos, reais } from "./texto";
+import { avisoDaLinha, AVISO_LINHA, AVISO_MORAR_BEM, composicao, dataBR, nomeDaLinha, porcento, prazoEmAnos, reais } from "./texto";
 
 const MARGEM = 18;
 const DIREITA = 210 - MARGEM;
@@ -24,7 +24,7 @@ async function logoEmPng() {
   return tela.toDataURL("image/png");
 }
 
-export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empreendimento }, imagemLogo) {
+export function montarPdf({ resultado: r, seguro, obra = [], morarBem, fgts, cidade, empreendimento }, imagemLogo) {
   const doc = new jsPDF({ compress: true });
   const hoje = dataBR(hojeISO());
   const texto = (t, x, y, { tamanho = 10, cor = AZUL, forte = false, alinhar = "left", largura } = {}) => {
@@ -70,6 +70,7 @@ export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empree
   y += 6;
   texto("Condições", MARGEM, y, { tamanho: 12, forte: true });
   const condicoes = [
+    ["Linha de crédito", nomeDaLinha(r.linha)],
     ["Juros nominais", `${porcento(r.jurosNominais)} ao ano`],
     ["Juros efetivos", `${porcento(r.jurosEfetivos)} ao ano`],
     ["Seguro considerado", seguro.rotulo],
@@ -77,6 +78,7 @@ export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empree
     ["Custo dos seguros (CESH)", porcento(seguro.cesh)],
     ["Soma das parcelas", reais(seguro.total)],
     ["Correção do saldo", "TR, não incluída nas parcelas"],
+    ...(obra.length ? [["Durante a obra, por mês (estimativa)", `de ${reais(obra[0])} até ${reais(obra.at(-1))}`]] : []),
   ];
   y += 3;
   for (const [rotulo, valor] of condicoes) {
@@ -85,8 +87,9 @@ export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empree
     texto(valor, DIREITA, y + 5.2, { alinhar: "right" });
     y += 8;
   }
+  if (r.linha !== "mcmv") texto(AVISO_LINHA, MARGEM, 257, { tamanho: 8.5, cor: CINZA });
   doc.setFillColor("#fbf3e6").rect(MARGEM, 262, DIREITA - MARGEM, 14, "F");
-  texto(AVISO, MARGEM + 5, 270.4, { tamanho: 10.5, forte: true });
+  texto(avisoDaLinha(r.linha), MARGEM + 5, 270.4, { tamanho: 10.5, forte: true });
 
   const colunas = [["Nº", MARGEM, "left"], ["Vencimento", 32, "left"], ["Amortização", 84, "right"], ["Juros", 108, "right"], ["Seguros e taxa", 137, "right"], ["Parcela", 163, "right"], ["Saldo", DIREITA, "right"]];
   const POR_PAGINA = 47;
@@ -107,7 +110,7 @@ export function montarPdf({ resultado: r, seguro, morarBem, fgts, cidade, empree
   const paginas = doc.getNumberOfPages();
   for (let n = 1; n <= paginas; n++) {
     doc.setPage(n);
-    texto(n === 1 ? "Não vale como proposta nem reserva." : AVISO, MARGEM, 288, { tamanho: 8, cor: CINZA });
+    texto(n === 1 ? "Não vale como proposta nem reserva." : avisoDaLinha(r.linha), MARGEM, 288, { tamanho: 8, cor: CINZA });
     texto(`${n} de ${paginas}`, DIREITA, 288, { tamanho: 8, cor: CINZA, alinhar: "right" });
   }
   return doc;

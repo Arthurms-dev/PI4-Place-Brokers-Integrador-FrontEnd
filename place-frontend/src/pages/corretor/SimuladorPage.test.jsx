@@ -8,6 +8,7 @@ vi.mock("@/services/empreendimentos", () => ({
   listarEmpreendimentos: vi.fn().mockResolvedValue([
     { id: 7, nome: "Residencial Teste", cidade: "Recife", segmento: "mcmv", preco_min: "220000.00" },
     { id: 8, nome: "Residencial Vizinho", cidade: "Recife", segmento: "mcmv", preco_min: "210000.00" },
+    { id: 9, nome: "Edifício Alto", cidade: "Recife", segmento: "alto_padrao", preco_min: "600000.00", status: "obras", previsao_entrega: "2028-06-01" },
   ]),
 }));
 
@@ -15,8 +16,8 @@ const abrir = (endereco = "/corretor/simulador") => render(<MemoryRouter initial
 const limpo = (s) => s.replace(/\s/g, " ");
 const temTexto = (t) => expect(limpo(document.body.textContent)).toContain(t);
 
-async function responder(u, { nascimento = "10012001", financiamento = "Não" } = {}) {
-  await u.type(screen.getByLabelText("Renda bruta da família"), "310000");
+async function responder(u, { nascimento = "10012001", financiamento = "Não", renda = "310000" } = {}) {
+  await u.type(screen.getByLabelText("Renda bruta da família"), renda);
   const data = screen.getByLabelText("Data de nascimento");
   await u.type(data, nascimento);
   for (const [grupo, opcao] of [
@@ -82,14 +83,41 @@ describe("simulador do corretor", () => {
     expect(screen.getAllByText("Escolha uma opção.")).toHaveLength(5);
   });
 
+  it("fora do Minha Casa, Minha Vida, mostra Pró-Cotista e SBPE e a parcela até as chaves", async () => {
+    const u = userEvent.setup();
+    abrir("/corretor/simulador?empreendimento=9");
+    await screen.findByDisplayValue("Edifício Alto");
+    await responder(u, { renda: "2000000" });
+    expect(screen.getByRole("button", { name: /Minha Casa, Minha Vida.*Renda acima de/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Pró-Cotista/ })).toHaveAttribute("aria-pressed", "true");
+    temTexto("Falta para a entrega1 ano e 6 meses");
+    temTexto("Por mês, durante a obra");
+
+    await u.click(screen.getByRole("button", { name: /^SBPE/ }));
+    temTexto("10,99% ao ano");
+    await u.clear(screen.getByLabelText("Juros do banco ao ano"));
+    await u.type(screen.getByLabelText("Juros do banco ao ano"), "1150");
+    temTexto("11,50% ao ano");
+  });
+
   it("explica por que não dá e deixa voltar com as respostas", async () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=7");
     await screen.findByDisplayValue("Residencial Teste");
-    await responder(u, { financiamento: "Sim" });
-    expect(screen.getByText(/já tem financiamento habitacional ativo/)).toBeInTheDocument();
+    await responder(u, { nascimento: "10012012" });
+    temTexto("Não dá para simular este caso");
     await u.click(screen.getByRole("button", { name: "Editar respostas" }));
     expect(limpo(screen.getByLabelText("Renda bruta da família").value)).toBe("R$ 3.100,00");
+  });
+
+  it("quem já tem financiamento fica só com o SBPE", async () => {
+    const u = userEvent.setup();
+    abrir("/corretor/simulador?empreendimento=7");
+    await screen.findByDisplayValue("Residencial Teste");
+    await responder(u, { financiamento: "Sim" });
+    expect(screen.getByRole("button", { name: /^SBPE/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByText("Já tem financiamento ativo")).toHaveLength(2);
+    expect(screen.queryByLabelText(/FGTS do cliente/)).toBeNull();
   });
 
   it("comprador acima de 60 anos também vê as parcelas, em qualquer seguro", async () => {

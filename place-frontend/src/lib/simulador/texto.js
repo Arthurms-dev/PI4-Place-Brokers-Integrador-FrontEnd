@@ -1,6 +1,6 @@
 // Textos e formatos usados na tela e no PDF do simulador.
 
-export const AVISO = "Simulação estimada. O valor final depende da análise da Caixa.";
+export const avisoDaLinha = (linha) => `Simulação estimada. O valor final depende da análise ${linha === "sbpe" ? "do banco" : "da Caixa"}.`;
 export const AVISO_MORAR_BEM = "Sujeito à aprovação da Cehab e a empreendimento habilitado no programa.";
 
 /** R$ 1.234,56 */
@@ -18,15 +18,40 @@ export function prazoEmAnos(meses) {
   return partes.join(" e ");
 }
 
-/** Por que não deu para simular e o que fazer. */
+export const LINHAS = [
+  { id: "mcmv", nome: "Minha Casa, Minha Vida" },
+  { id: "pro_cotista", nome: "Pró-Cotista" },
+  { id: "sbpe", nome: "SBPE" },
+];
+export const nomeDaLinha = (id) => LINHAS.find((l) => l.id === id).nome;
+export const AVISO_LINHA = "Conta feita com a taxa divulgada em 2026 e com os seguros do Minha Casa, Minha Vida. Confirme com o banco.";
+
+/** Por que o cliente não entra na linha, em poucas palavras. */
+export function porQueNao({ motivo, teto }) {
+  return {
+    renda: "Renda acima de R$\u00a013.000",
+    teto: `Imóvel acima de ${reaisInteiros(teto ?? 0)}`,
+    outro_imovel: "Já tem imóvel na cidade",
+    outro_financiamento: "Já tem financiamento ativo",
+    cotista: "Precisa de 3 anos de FGTS",
+  }[motivo] ?? "Não cabe com estes ajustes";
+}
+
+/** O que conferir nas regras antes de passar o valor ao cliente. */
+export function avisosDasRegras(r, cidade) {
+  return [
+    !r.regrasConferidas && "As taxas e os tetos deste simulador precisam de uma nova conferência. Confira na Caixa antes de passar valores ao cliente.",
+    r.subsidioSemNorma && "Os juros e os tetos já são os de 2027. O subsídio ainda segue a conta de 2026, até o governo publicar a nova. Confira na Caixa antes de prometer esse valor.",
+    r.tetoSemNorma && `O teto do imóvel em ${cidade} ainda é o de 2026.`,
+  ].filter(Boolean);
+}
+
+/** Por que não deu para simular em nenhuma linha e o que fazer. */
 export function explicar({ motivo, teto }) {
   return {
     cidade: "Escolha uma cidade de Pernambuco.",
     valores: "Informe o valor do imóvel e a renda.",
-    renda: "A renda passa de R$ 13.000, o limite do Minha Casa, Minha Vida. Esse cliente precisa de outra linha de crédito.",
-    teto: `O imóvel passa do teto de ${reais(teto)} para essa renda e cidade. Tente um imóvel até esse valor.`,
-    outro_imovel: "Quem já tem imóvel na cidade não entra no Minha Casa, Minha Vida.",
-    outro_financiamento: "Quem já tem financiamento habitacional ativo não entra no Minha Casa, Minha Vida.",
+    teto: `O imóvel passa de ${reais(teto)}, o maior valor das linhas deste simulador.`,
     idade: "A idade não permite financiar: o comprador precisa ter 18 anos ou mais, e idade e prazo somados vão até 80 anos e 6 meses.",
     sem_financiamento: "Com esses valores não sobra nada para financiar. Diminua a entrada ou aumente a parcela máxima.",
   }[motivo];

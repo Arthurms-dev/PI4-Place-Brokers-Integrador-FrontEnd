@@ -1,16 +1,21 @@
 import { useMemo, useState } from "react";
+import { AteAsChaves } from "@/components/simulador/AteAsChaves";
 import { CampoMoeda } from "@/components/simulador/CampoMoeda";
+import { CampoPorcento } from "@/components/simulador/CampoPorcento";
 import { CenaRecife } from "@/components/simulador/CenaRecife";
 import { Escolha } from "@/components/simulador/Escolha";
 import { Faixa } from "@/components/simulador/Faixa";
+import { Linhas } from "@/components/simulador/Linhas";
 import { NumeroVivo } from "@/components/simulador/NumeroVivo";
 import { OutrosImoveis } from "@/components/simulador/OutrosImoveis";
 import { ParcelaPorAno } from "@/components/simulador/ParcelaPorAno";
 import { PredioDoValor } from "@/components/simulador/PredioDoValor";
 import { Icon } from "@/components/ui/Icon";
-import { simular } from "@/lib/simulador/calculo";
+import { lerAndamento } from "@/lib/andamentoObra";
+import { encargosDaObra, hojeISO, mesesAteAsChaves, simular } from "@/lib/simulador/calculo";
 import { avaliarMorarBem } from "@/lib/simulador/morarBem";
-import { AVISO, AVISO_MORAR_BEM, composicao, dataBR, explicar, porcento, prazoEmAnos, reais } from "@/lib/simulador/texto";
+import { regrasEm } from "@/lib/simulador/regras";
+import { AVISO_MORAR_BEM, avisoDaLinha, avisosDasRegras, composicao, dataBR, explicar, LINHAS, nomeDaLinha, porcento, prazoEmAnos, reais } from "@/lib/simulador/texto";
 
 const CARTAO = "rounded-2xl border border-line bg-card p-5 sm:p-7";
 const BOTAO = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line px-5 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink";
@@ -84,6 +89,12 @@ function Ajuste({ rotulo, htmlFor, valor, children }) {
   );
 }
 
+/** Quanto da obra já está feito, em %, na última medição do cadastro. */
+function obraFeita(empreendimento) {
+  const modulos = lerAndamento(empreendimento)?.modulos;
+  return modulos ? Math.round(modulos.reduce((soma, m) => soma + m.percentual, 0) / modulos.length / 5) * 5 : 0;
+}
+
 const SISTEMAS = [["SAC", "Parcela diminui", "SAC"], ["PRICE", "Prestação fixa", "Price"]];
 const opcao = (ativa) => `relative min-h-12 rounded-xl px-3 py-1.5 text-sm leading-tight transition-colors duration-300 ${ativa ? "text-[#1a1408]" : "text-[#dfe7f4] hover:text-white"}`;
 // Só no celular: lá a janela de compartilhar leva o PDF direto para o WhatsApp.
@@ -144,8 +155,11 @@ function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, co
   );
 }
 
-export function Resultado({ dados, empreendimento, empreendimentos, onEditar, onNova, onTrocarImovel }) {
+export function Resultado({ dados: respostas, empreendimento, empreendimentos, onEditar, onNova, onTrocarImovel }) {
   const [ajuste, setAjuste] = useState({ sistema: "SAC", prazo: null, entrada: null, parcelaMaxima: null });
+  const [linhaEscolhida, setLinhaEscolhida] = useState(null);
+  const [jurosEfetivos, setJurosEfetivos] = useState(() => regrasEm(hojeISO()).linhas.sbpe.jurosEfetivos);
+  const [obra, setObra] = useState({ meses: null, pronto: null });
   const [seguroId, setSeguroId] = useState(null);
   const [comMorarBem, setComMorarBem] = useState(false);
   const [fgts, setFgts] = useState(null);
@@ -153,6 +167,15 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
   const [baixando, setBaixando] = useState(false);
   const [erroPdf, setErroPdf] = useState("");
   const ajustar = (mudanca) => setAjuste((a) => ({ ...a, ...mudanca }));
+
+  // `entra`: se o cliente pode usar a linha. `valores`: a menor entrada e a parcela com os ajustes de agora.
+  const opcoes = useMemo(() => Object.fromEntries(LINHAS.map(({ id }) => {
+    const daLinha = { ...respostas, linha: id, jurosEfetivos, resumo: true };
+    return [id, { entra: simular(daLinha), valores: simular({ ...daLinha, ...ajuste, entrada: 0 }) }];
+  })), [respostas, ajuste, jurosEfetivos]);
+  // Sem escolha, fica a primeira em que o cliente entra. A ordem vai da mais barata para a mais cara.
+  const linha = opcoes[linhaEscolhida]?.entra.ok ? linhaEscolhida : LINHAS.find((l) => opcoes[l.id].entra.ok)?.id ?? "sbpe";
+  const dados = useMemo(() => ({ ...respostas, linha, jurosEfetivos }), [respostas, linha, jurosEfetivos]);
 
   // `minimo`: a menor entrada possível com o prazo, o sistema e a parcela escolhidos.
   const inicial = useMemo(() => simular(dados), [dados]);
@@ -174,7 +197,7 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
   );
   const outros = (
     <OutrosImoveis dados={dados} empreendimentos={empreendimentos} sistema={ajuste.sistema} parcelaMaxima={ajuste.parcelaMaxima}
-      onEscolher={(e) => { ajustar({ entrada: null }); onTrocarImovel(e); }} />
+      onEscolher={(e) => { ajustar({ entrada: null }); setObra({ meses: null, pronto: null }); onTrocarImovel(e); }} />
   );
   const acoes = (
     <div className="flex flex-wrap gap-3">
@@ -201,19 +224,27 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
   const seguros = r.ok ? r.seguros : [];
   // Sem escolha, fica o de menor parcela.
   const seguro = seguros.find((s) => s.id === seguroId) ?? [...seguros].sort((a, b) => a.primeiraParcela - b.primeiraParcela)[0];
-  const morarBem = avaliarMorarBem(dados);
+  const morarBem = linha === "mcmv" ? avaliarMorarBem(dados) : { atende: false, valor: 0 };
   const valorMorarBem = comMorarBem ? morarBem.valor : 0;
-  const valorFgts = dados.cotista ? fgts ?? 0 : 0;
+  const usaFgts = dados.cotista && !dados.temOutroImovel && !dados.temFinanciamento;
+  const valorFgts = usaFgts ? fgts ?? 0 : 0;
   const prazo = Math.min(ajuste.prazo ?? inicial.prazoMaximo, inicial.prazoMaximo);
   const partes = r.ok ? composicao(r, valorMorarBem, valorFgts) : [];
   const entradaMaxima = dados.valorImovel - inicial.subsidio;
+  const resto = r.ok ? r.entrada - Math.min(r.entrada, valorMorarBem + valorFgts) : 0;
+  const meses = obra.meses ?? mesesAteAsChaves(empreendimento);
+  const pronto = obra.pronto ?? obraFeita(empreendimento);
+  const encargos = r.ok ? encargosDaObra({
+    financiamento: r.financiamento, juros: r.jurosNominais, taxaAdministracao: r.taxaAdministracao, nascimento: dados.nascimento, meses, pronto: pronto / 100,
+    seguro: regrasEm(hojeISO()).seguros.find((s) => s.id === seguro.id),
+  }) : [];
 
   async function gerarPdf(acao) {
     setErroPdf("");
     setBaixando(true);
     try {
       const pdf = await import("@/lib/simulador/pdf");
-      await pdf[acao]({ resultado: r, seguro, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento });
+      await pdf[acao]({ resultado: r, seguro, obra: encargos, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento: empreendimento?.nome });
     } catch {
       setErroPdf("Não deu para gerar o PDF. Tente de novo.");
     } finally {
@@ -223,18 +254,16 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
 
   return (
     <div className="space-y-5">
-      {!inicial.regrasConferidas && (
-        <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-ink">
-          As taxas e os tetos deste simulador foram conferidos até 31/12/2026. Confira na Caixa antes de passar valores ao cliente.
-        </p>
-      )}
+      {avisosDasRegras(inicial, dados.cidade).map((aviso) => (
+        <p key={aviso} role="alert" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-ink">{aviso}</p>
+      ))}
 
       <section className="relative overflow-hidden rounded-3xl border border-line">
         <CenaRecife calma className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-linear-to-b from-[#081730]/70 via-[#081730]/45 to-[#081730]/55 lg:bg-linear-to-r lg:from-[#081730]/85 lg:via-[#081730]/30 lg:to-[#081730]/65" />
         <div className="relative flex flex-col gap-8 px-5 pt-6 sm:px-9 lg:flex-row lg:items-end lg:justify-between lg:pt-9">
           <div className="lg:self-start lg:pb-16">
-            <p className="text-sm text-[#dfe7f4]">{empreendimento ?? "Imóvel do cliente"}, {dados.cidade}</p>
+            <p className="text-sm text-[#dfe7f4]">{empreendimento?.nome ?? "Imóvel do cliente"}, {dados.cidade}</p>
             {r.ok ? (
               <>
                 <p className="mt-6 text-[0.9375rem] font-semibold text-white">Primeira parcela</p>
@@ -262,6 +291,8 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
           )}
         </div>
       </section>
+
+      <Linhas opcoes={opcoes} linha={linha} onEscolher={(id) => { setLinhaEscolhida(id); ajustar({ entrada: null }); }} />
 
       <section className={`${CARTAO} relative`}>
         {/* Fica presa no topo enquanto o corretor mexe: dá para ver a parcela mudar sem rolar a tela. */}
@@ -294,6 +325,13 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
             <p className="text-sm text-ink-2">Pela renda, a parcela vai até {reais(dados.renda * 0.3)}.</p>
           </Ajuste>
 
+          {linha === "sbpe" && (
+            <Ajuste rotulo="Juros do banco ao ano" htmlFor="sim-juros"
+              valor={<CampoPorcento id="sim-juros" valor={jurosEfetivos} onChange={setJurosEfetivos} className="max-w-48 border-line text-right font-bold focus:border-gold" />}>
+              <p className="text-sm text-ink-2">Troque pela taxa efetiva que o banco passou para o cliente.</p>
+            </Ajuste>
+          )}
+
           {r.ok && (
             <fieldset>
               <legend className="mb-2 text-sm text-ink-2">Seguro obrigatório, com a primeira parcela de cada um</legend>
@@ -311,12 +349,18 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
       </section>
 
       {r.ok && r.entrada > 0 && (
-        <Entrada partes={partes} entrada={r.entrada} resto={r.entrada - Math.min(r.entrada, valorMorarBem + valorFgts)}
+        <Entrada partes={partes} entrada={r.entrada} resto={resto}
           morarBem={morarBem} comMorarBem={comMorarBem} onMorarBem={setComMorarBem}
-          cotista={dados.cotista} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} />
+          cotista={usaFgts} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} />
       )}
 
-      <p className="text-sm font-medium text-ink">{AVISO}</p>
+      {r.ok && (
+        <AteAsChaves meses={meses} pronto={pronto} vezes={vezes} entradaPorMes={vezes > 1 ? resto / vezes : 0}
+          encargos={encargos} primeiraParcela={seguro.primeiraParcela} linha={linha}
+          onMeses={(v) => setObra((o) => ({ ...o, meses: v }))} onPronto={(v) => setObra((o) => ({ ...o, pronto: v }))} />
+      )}
+
+      <p className="text-sm font-medium text-ink">{avisoDaLinha(linha)}</p>
       {erroPdf && <p role="alert" className="text-sm text-danger">{erroPdf}</p>}
       <div className="flex flex-wrap gap-3 pb-1">
         {botaoPdf}
@@ -331,6 +375,7 @@ export function Resultado({ dados, empreendimento, empreendimentos, onEditar, on
         <section className={CARTAO}>
           <h2 className="text-xl font-bold tracking-tight">Condições do financiamento</h2>
           <dl className="mt-2 grid sm:grid-cols-2 sm:gap-x-10">
+            <Linha rotulo="Linha de crédito">{nomeDaLinha(r.linha)}</Linha>
             <Linha rotulo="Juros nominais">{porcento(r.jurosNominais)} ao ano</Linha>
             <Linha rotulo="Juros efetivos">{porcento(r.jurosEfetivos)} ao ano</Linha>
             <Linha rotulo="Cota máxima">{porcento(r.cota * 100)}</Linha>

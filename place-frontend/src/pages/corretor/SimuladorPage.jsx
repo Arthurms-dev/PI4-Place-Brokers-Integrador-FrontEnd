@@ -57,12 +57,12 @@ export default function SimuladorPage() {
     <div className="space-y-5">
       <div>
         <h1 className="pb-page-title">Simulador de financiamento</h1>
-        <p className="mt-1.5 text-sm text-ink-2">Minha Casa, Minha Vida para imóvel novo em Pernambuco. Os dados do cliente não são salvos.</p>
+        <p className="mt-1.5 text-sm text-ink-2">Minha Casa, Minha Vida, Pró-Cotista e SBPE para imóvel novo em Pernambuco. Os dados do cliente não são salvos.</p>
       </div>
       {pronto ? (
         <Resultado
           dados={dados}
-          empreendimento={empreendimentos.find((e) => String(e.id) === dados.empreendimentoId)?.nome}
+          empreendimento={empreendimentos.find((e) => String(e.id) === dados.empreendimentoId)}
           empreendimentos={empreendimentos}
           onTrocarImovel={trocarImovel}
           onEditar={() => trocarTela(false)}

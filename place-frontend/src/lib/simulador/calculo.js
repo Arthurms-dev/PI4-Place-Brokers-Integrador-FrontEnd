@@ -38,9 +38,11 @@ export function jurosNominais({ renda, cotista }, regras) {
   return cotista ? faixa.cotista : faixa.naoCotista;
 }
 
+const tetoNovo = (municipio, regras) => regras.tetoPorPorte?.[municipio.recorte][municipio.porte - 1];
+
 export function tetoDoImovel({ renda, municipio }, regras) {
   const { rendaDoMunicipioAte, faixas } = regras.tetoImovel;
-  if (renda <= rendaDoMunicipioAte) return municipio.teto;
+  if (renda <= rendaDoMunicipioAte) return tetoNovo(municipio, regras) ?? municipio.teto;
   return faixas.find((f) => renda <= f.rendaAte)?.teto ?? null;
 }
 
@@ -56,6 +58,7 @@ export function previa({ valorImovel, renda, cidade, nascimento, cotista, unipes
   const municipio = buscarMunicipio(cidade);
   const juros = renda && cotista != null ? jurosNominais({ renda, cotista }, regras) : null;
   return {
+    acimaDaRenda: renda > regras.juros.at(-1).rendaAte,
     teto: renda ? tetoDoImovel({ renda, municipio }, regras) : null,
     juros,
     prazo: nascimento && nascimento <= data ? Math.max(0, prazoMaximoPara(nascimento, data, regras)) : null,
@@ -149,7 +152,7 @@ export function detalharSeguro(seguro, contrato, regras) {
   const { financiamento, subsidio } = contrato;
   const seguroAVista = seguroNaAssinatura(seguro, contrato);
   const parcelas = montarParcelas({ ...contrato, seguro });
-  const recebido = financiamento + subsidio - seguroAVista - financiamento * regras.tarifaAvaliacao;
+  const recebido = financiamento + subsidio - seguroAVista - financiamento * (contrato.tarifaAvaliacao ?? regras.tarifaAvaliacao);
   const segurosPresente = parcelas.reduce((soma, p) => soma + (p.mip + p.dfi) / (1 + regras.descontoCeshMensal) ** p.numero, 0);
   return {
     id: seguro.id,
@@ -163,36 +166,58 @@ export function detalharSeguro(seguro, contrato, regras) {
   };
 }
 
-const naoAtende = (motivo) => ({ ok: false, motivo });
+const naoAtende = (motivo, mais) => ({ ok: false, motivo, ...mais });
+/** Taxa efetiva ao ano → nominal ao ano, em %. */
+const nominal = (efetiva) => arred(1200 * ((1 + efetiva / 100) ** (1 / 12) - 1), 4);
+
+/** Juros, cota e tarifa da linha escolhida, ou por que o cliente não entra nela. */
+function condicoesDaLinha(dados, municipio, regras) {
+  const { linha = "mcmv", valorImovel, renda, cotista, sistema = "SAC" } = dados;
+  if (linha !== "sbpe") {
+    if (dados.temOutroImovel) return naoAtende("outro_imovel");
+    if (dados.temFinanciamento) return naoAtende("outro_financiamento");
+  }
+  if (linha === "mcmv") {
+    const juros = jurosNominais({ renda, cotista }, regras);
+    if (juros == null) return naoAtende("renda");
+    const teto = tetoDoImovel({ renda, municipio }, regras);
+    return valorImovel > teto ? naoAtende("teto", { teto }) : { ok: true, juros, cota: regras.cota };
+  }
+  const l = regras.linhas[linha];
+  if (linha === "pro_cotista" && !cotista) return naoAtende("cotista");
+  if (valorImovel > l.tetoImovel) return naoAtende("teto", { teto: l.tetoImovel });
+  // A tarifa do SBPE é um valor fixo de cada banco: fica fora do CET.
+  return linha === "sbpe"
+    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: l.cota[sistema], tarifaAvaliacao: 0 }
+    : { ok: true, juros: l.juros, cota: l.cota[sistema] };
+}
 
 /**
- * Simula a compra de imóvel residencial novo pelo Minha Casa, Minha Vida, em empreendimento financiado, em Pernambuco.
- * @param {{ valorImovel: number, cidade: string, renda: number, nascimento: string, cotista: boolean, unipessoal: boolean,
+ * Simula a compra de imóvel residencial novo em Pernambuco, na linha de crédito escolhida.
+ * @param {{ linha?: "mcmv"|"pro_cotista"|"sbpe", jurosEfetivos?: number, valorImovel: number, cidade: string, renda: number,
+ *   nascimento: string, cotista: boolean, unipessoal: boolean,
  *   jaTeveSubsidio?: boolean, temOutroImovel?: boolean, temFinanciamento?: boolean, entrada?: number, parcelaMaxima?: number,
  *   prazo?: number, sistema?: "SAC"|"PRICE", data?: string, resumo?: boolean }} dados nascimento e data em AAAA-MM-DD; use o participante mais velho
  */
 export function simular(dados) {
-  const { valorImovel, renda, nascimento, cotista, unipessoal, entrada = 0, parcelaMaxima, sistema = "SAC", data = hojeISO() } = dados;
+  const { linha = "mcmv", valorImovel, renda, nascimento, unipessoal, entrada = 0, parcelaMaxima, sistema = "SAC", data = hojeISO() } = dados;
   const regras = regrasEm(data);
   const municipio = buscarMunicipio(dados.cidade);
   if (!municipio) return naoAtende("cidade");
   if (!(valorImovel > 0) || !(renda > 0)) return naoAtende("valores");
   if (idadeEm(nascimento, data) < 18) return naoAtende("idade");
-  if (dados.temOutroImovel) return naoAtende("outro_imovel");
-  if (dados.temFinanciamento) return naoAtende("outro_financiamento");
-
-  const juros = jurosNominais({ renda, cotista }, regras);
-  if (juros == null) return naoAtende("renda");
-  const teto = tetoDoImovel({ renda, municipio }, regras);
-  if (valorImovel > teto) return { ...naoAtende("teto"), teto };
+  const condicoes = condicoesDaLinha(dados, municipio, regras);
+  if (!condicoes.ok) return condicoes;
+  const { juros, cota, tarifaAvaliacao } = condicoes;
+  const mcmv = linha === "mcmv";
 
   const prazoMaximo = prazoMaximoPara(nascimento, data, regras);
   if (prazoMaximo < 1) return naoAtende("idade");
   const prazo = Math.min(dados.prazo || prazoMaximo, prazoMaximo);
   const idade = idadeEm(nascimento, data);
 
-  const subsidio = calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio: dados.jaTeveSubsidio }, regras);
-  const taxaAdministracao = renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;
+  const subsidio = mcmv ? calcularSubsidio({ renda, valorImovel, municipio, juros, unipessoal, jaTeveSubsidio: dados.jaTeveSubsidio }, regras) : 0;
+  const taxaAdministracao = mcmv && renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;
 
   // Quanto cabe na renda: a 1ª parcela com o seguro mais caro não passa do limite.
   const limiteParcela = Math.min(renda * regras.comprometimento, parcelaMaxima || Infinity);
@@ -200,12 +225,12 @@ export function simular(dados) {
   const pelaRenda = Math.min(
     ...regras.seguros.map((s) => (limiteParcela - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fator + taxaMip(s, idade))),
   );
-  const pelaCota = valorImovel * regras.cota;
+  const pelaCota = valorImovel * cota;
   const pelaEntrada = valorImovel - subsidio - entrada;
   const financiamento = Math.floor(Math.min(pelaRenda, pelaCota, pelaEntrada) * 100 + 1e-6) / 100;
   if (financiamento <= 0) return naoAtende("sem_financiamento");
 
-  const contrato = { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio };
+  const contrato = { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio, tarifaAvaliacao };
   // `resumo`: só entrada e primeira parcela, para comparar muitos imóveis sem montar as parcelas de cada um.
   if (dados.resumo) {
     return { ok: true, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...regras.seguros.map((s) => primeiraParcela(s, contrato))) };
@@ -214,11 +239,13 @@ export function simular(dados) {
 
   return {
     ok: true,
+    linha,
     valorImovel,
     subsidio,
     financiamento,
     entrada: centavos(valorImovel - subsidio - financiamento),
-    cota: regras.cota,
+    cota,
+    taxaAdministracao,
     sistema,
     prazo,
     prazoMaximo,
@@ -226,13 +253,43 @@ export function simular(dados) {
     jurosEfetivos: arred(((1 + juros / 1200) ** 12 - 1) * 100, 2),
     seguros,
     regrasConferidas: data <= regras.conferidoAte,
+    // O que ainda está com o número de 2026 e precisa de confirmação.
+    subsidioSemNorma: Boolean(regras.subsidioSemNorma) && subsidio > 0,
+    tetoSemNorma: mcmv && renda <= regras.tetoImovel.rendaDoMunicipioAte && Boolean(regras.tetoPorPorte) && !tetoNovo(municipio, regras),
   };
 }
 
-/** Os empreendimentos Minha Casa, Minha Vida que este cliente consegue comprar, da menor entrada para a maior. */
+/** Juros e TR do mês sobre o que o banco já liberou para a obra. Taxas em %: juros ao ano, TR ao mês. */
+export function jurosDaObra(liberado, juros, tr) {
+  const correcao = (liberado * tr) / 100;
+  return correcao + ((liberado + correcao) * juros) / 1200;
+}
+
+/**
+ * Encargo de cada mês até as chaves: juros e TR, seguro de vida e taxa. Não abate a dívida.
+ * O terreno é liberado na assinatura; o resto sobe por igual, do que está pronto hoje até a obra inteira no último mês.
+ */
+export function encargosDaObra({ financiamento, juros, taxaAdministracao, seguro, nascimento, meses, pronto = 0, data = hojeISO() }) {
+  const { tr, terreno } = regrasEm(data).obra;
+  return Array.from({ length: meses }, (_, k) => {
+    const feito = pronto + ((1 - pronto) * (k + 1)) / meses;
+    const liberado = financiamento * (terreno + (1 - terreno) * feito);
+    const mip = liberado * taxaMip(seguro, idadeEm(nascimento, somarMeses(data, k + 1)));
+    return centavos(jurosDaObra(liberado, juros, tr) + mip + taxaAdministracao);
+  });
+}
+
+/** Meses que faltam para a entrega prevista; 0 para imóvel pronto ou sem previsão. */
+export function mesesAteAsChaves(empreendimento, data = hojeISO()) {
+  const entrega = empreendimento?.previsao_entrega;
+  if (!entrega || empreendimento.status === "pronto") return 0;
+  return Math.min(60, Math.max(0, idadeEmMeses(`${data.slice(0, 7)}-01`, `${entrega.slice(0, 7)}-01`)));
+}
+
+/** Os empreendimentos que este cliente consegue comprar nesta linha, da menor entrada para a maior. */
 export function imoveisQueCabem(dados, empreendimentos, sistema) {
   return empreendimentos
-    .filter((e) => e.segmento === "mcmv" && e.disponivel !== false && Number(e.preco_min) > 0 && String(e.id) !== dados.empreendimentoId)
+    .filter((e) => (e.segmento === "mcmv") === ((dados.linha ?? "mcmv") === "mcmv") && e.disponivel !== false && Number(e.preco_min) > 0 && String(e.id) !== dados.empreendimentoId)
     .map((e) => ({ empreendimento: e, ...simular({ ...dados, valorImovel: Number(e.preco_min), cidade: e.cidade, sistema, resumo: true }) }))
     .filter((x) => x.ok)
     .sort((a, b) => a.entrada - b.entrada);
