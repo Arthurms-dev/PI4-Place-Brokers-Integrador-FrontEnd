@@ -18,7 +18,8 @@ export default function Reveal({ children, atraso = 0, className = "", as: Tag =
           io.disconnect();
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      // Começa um pouco antes de entrar na tela: quem rola rápido não encontra um vão vazio.
+      { rootMargin: "0px 0px 160px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

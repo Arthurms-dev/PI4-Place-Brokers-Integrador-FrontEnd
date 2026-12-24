@@ -16,16 +16,18 @@ function esperar(condicao) {
 
 /**
  * @param {() => void} atualizar muda a tela
- * @param {{ de?: Element|null, pronto: () => boolean, para?: () => Element|null, nome?: string }} opcoes
+ * @param {{ de?: Element|null, pronto: () => boolean, para?: () => Element|null, nome?: string, classe?: string|null }} opcoes
  *   `de` é o elemento que se move; `para`, onde ele termina (nada = ele só sai).
+ *   `classe` fica no <html> durante o movimento, para o CSS cuidar do resto da tela.
  * @returns {Promise<void>|undefined} termina quando a tela nova já está desenhada
  */
-export function comTransicao(atualizar, { de = null, pronto, para = () => null, nome = "pb-foco" }) {
+export function comTransicao(atualizar, { de = null, pronto, para = () => null, nome = "pb-foco", classe = null }) {
   if (!podeAnimar()) {
     atualizar();
     return undefined;
   }
   if (de) de.style.viewTransitionName = nome;
+  if (classe) document.documentElement.classList.add(classe);
   let destino = null;
   const transicao = document.startViewTransition(async () => {
     atualizar();
@@ -37,6 +39,7 @@ export function comTransicao(atualizar, { de = null, pronto, para = () => null, 
   // Clique rápido em outra coisa cancela o movimento; a tela já mudou, então não é erro.
   transicao.ready.catch(() => {});
   transicao.finished.finally(() => {
+    if (classe) document.documentElement.classList.remove(classe);
     if (destino) destino.style.viewTransitionName = "";
   });
   return transicao.updateCallbackDone;
@@ -54,11 +57,14 @@ export function abrirImovel(evento, navigate, foto = null) {
   origem = foto ?? link.querySelector("img") ?? link.closest("[data-imovel]")?.querySelector("img") ?? null;
   const destino = link.getAttribute("href");
   const anima = podeAnimar();
-  comTransicao(() => navigate(destino, { state: { comFoto: anima } }), { de: origem, pronto: detalhe, para: detalhe });
+  comTransicao(() => navigate(destino, { state: { comFoto: anima } }), { de: origem, pronto: detalhe, para: detalhe, classe: "pb-abrindo" });
 }
 
 export function fecharImovel(voltar) {
   const alvo = origem?.isConnected ? origem : null;
   origem = null;
-  comTransicao(voltar, { de: detalhe(), pronto: () => !detalhe(), para: () => alvo });
+  // Galeria já fora da tela: a foto não atravessa a página, só troca.
+  const foto = detalhe();
+  const aVista = Boolean(foto && foto.getBoundingClientRect().bottom > 80);
+  comTransicao(voltar, { de: aVista ? foto : null, pronto: () => !detalhe(), para: () => (aVista ? alvo : null), classe: "pb-abrindo" });
 }

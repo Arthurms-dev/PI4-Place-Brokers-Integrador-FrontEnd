@@ -170,12 +170,13 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
   }, [item]);
 
   const liberado = useAcessoExclusivo();
-  // A capa já aparece no card; a galeria começa por outra foto e a capa vai para o fim.
+  // Veio do card: a capa é a foto que cresceu até aqui, então abre a galeria. Pelo link direto, ela vai para o fim.
   const todasImagens = useMemo(() => {
     const galeria = prepararImagensPublicas({ galeria: item.galeria, imagens: det?.imagens, titulo: item.title });
     const capa = prepararImagensPublicas({ capa: item.image, titulo: item.title });
-    return [...galeria, ...capa.filter((c) => !galeria.some((g) => g.src === c.src))];
-  }, [item, det]);
+    const semCapa = galeria.filter((g) => !capa.some((c) => c.src === g.src));
+    return semEntrada ? [...capa, ...semCapa] : [...galeria, ...capa.filter((c) => !galeria.some((g) => g.src === c.src))];
+  }, [item, det, semEntrada]);
   const imagens = liberado ? todasImagens : todasImagens.slice(0, FOTOS_LIVRES);
   const fotosOcultas = todasImagens.length - imagens.length;
   const plantas = det?.tipologias ?? item.tipologias ?? [];
@@ -227,7 +228,7 @@ export default function ImovelPagina({ item, parecidos = [], onClose, onFalar, s
         </div>
 
         {erroDetalhes && <p role="status" className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-ink-2">{erroDetalhes}</p>}
-        <GaleriaImovelPremium imagens={imagens} titulo={item.title} capa={item.miniatura || item.image} />
+        <GaleriaImovelPremium imagens={imagens} titulo={item.title} capa={semEntrada ? item.miniatura || item.image : null} />
 
         <div className="mt-6 grid gap-10 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
           <div className="min-w-0 space-y-9">

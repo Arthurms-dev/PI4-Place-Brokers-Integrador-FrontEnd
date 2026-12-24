@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { deveVoltarAoTopo } from "@/lib/rolagem";
 import { ContatoProvider } from "./ContatoProvider";
@@ -25,7 +25,10 @@ export default function SiteLayout() {
       <VoltarAoTopo />
       <div className="pb-site min-h-screen bg-page text-ink">
         <SiteHeader />
-        <Outlet />
+        {/* Enquanto a página baixa, o topo fica e o fundo já é claro (sem piscar em azul-escuro). */}
+        <Suspense fallback={<main role="status" className="pb-claro grid min-h-[80vh] place-items-center bg-page px-6 text-sm text-ink-2">Carregando página…</main>}>
+          <Outlet />
+        </Suspense>
         <SiteFooter />
       </div>
     </ContatoProvider>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
+import { comTransicao } from '@/lib/transicao';
 
 /** Fade curto quando a foto termina de carregar: esconde o "pipocar" do fundo azul. */
 const FADE = 'transition-opacity duration-300 motion-reduce:transition-none';
@@ -35,26 +36,25 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
   const [atual, setAtual] = useState(0);
   const [ampliada, setAmpliada] = useState(false);
   const trilho = useRef(null);
-  // Enquanto o botão (ou a seta) anima a rolagem, o onScroll não pode reescrever a foto atual.
-  const rolandoPorBotao = useRef(false);
-  const fimDaRolagem = useRef(0);
-  const [srcAmpliadaPronta, setSrcAmpliadaPronta] = useState(null);
+  const quadro = useRef(null);
+  // Na tela cheia, a foto anterior fica até a nova carregar: a troca nunca passa por uma tela vazia.
+  const [prontas, setProntas] = useState(() => new Set());
+  const [srcMostrada, setSrcMostrada] = useState(null);
+  const marcarPronta = (src) => setProntas((s) => (s.has(src) ? s : new Set(s).add(src)));
   const expandirRef = useRef(null);
   const fecharRef = useRef(null);
 
   const irPara = useCallback((indice) => {
     if (!fotos.length) return;
     const novo = Math.max(0, Math.min(fotos.length - 1, indice));
-    setAtual(novo);
-    const el = trilho.current;
-    if (el) {
-      rolandoPorBotao.current = true;
-      clearTimeout(fimDaRolagem.current);
-      fimDaRolagem.current = setTimeout(() => { rolandoPorBotao.current = false; }, 700);
-      const movimentoReduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      el.scrollTo({ left: novo * el.clientWidth, behavior: movimentoReduzido ? 'auto' : 'smooth' });
-    }
-  }, [fotos.length]);
+    const trocar = () => {
+      flushSync(() => setAtual(novo));
+      trilho.current?.scrollTo({ left: novo * trilho.current.clientWidth, behavior: 'instant' });
+    };
+    // Pelos botões, uma foto vira a outra no lugar. Com o dedo, continua deslizando.
+    if (ampliada) trocar();
+    else comTransicao(trocar, { de: quadro.current, pronto: () => true, para: () => quadro.current, nome: 'pb-galeria' });
+  }, [fotos.length, ampliada]);
 
   useEffect(() => {
     setAtual(0);
@@ -65,8 +65,6 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
   useEffect(() => {
     if (atual >= fotos.length && fotos.length) setAtual(fotos.length - 1);
   }, [atual, fotos.length]);
-
-  useEffect(() => () => clearTimeout(fimDaRolagem.current), []);
 
   useEffect(() => {
     if (!ampliada) return undefined;
@@ -103,25 +101,25 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
   );
   const mosaico = fotos.length > 2;
   const foco = fotos[Math.min(atual, fotos.length - 1)];
+  if (ampliada && srcMostrada !== foco.src && prontas.has(foco.src)) setSrcMostrada(foco.src);
 
   return (
     <section aria-label={`Fotos de ${titulo}`} className="min-w-0 space-y-3">
-      <div className={mosaico ? 'grid gap-2.5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}>
+      <div ref={quadro} className={mosaico ? 'grid gap-2.5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}>
       {/* No celular a foto vai de borda a borda; no computador, as duas seguintes aparecem ao lado. */}
       <div data-foto-detalhe className="relative overflow-hidden rounded-2xl bg-[#122842] bg-cover bg-center max-sm:-mx-4 max-sm:rounded-none" style={capa ? { backgroundImage: `url("${capa}")` } : undefined}>
         <div
           ref={trilho}
           aria-label="Galeria do empreendimento. Deslize horizontalmente para ver outras fotos."
           onScroll={(evento) => {
-            if (rolandoPorBotao.current) return;
             const el = evento.currentTarget;
             if (el.clientWidth) setAtual(Math.max(0, Math.min(fotos.length - 1, Math.round(el.scrollLeft / el.clientWidth))));
           }}
           className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(33rem,64vh)] [&::-webkit-scrollbar]:hidden"
         >
           {fotos.map((foto, i) => (
-            <div key={`${foto.src}-${i}`} className="h-full w-full shrink-0 snap-center overflow-hidden">
-              <Foto foto={foto} titulo={titulo} indice={i} principal={i === 0} perto={Math.abs(i - atual) <= 1} className="h-full w-full object-cover" />
+            <div key={`${foto.src}-${i}`} className={`h-full w-full shrink-0 snap-center overflow-hidden ${i === 0 && capa ? '' : 'bg-[#dde5ee]'}`}>
+              <Foto foto={foto} titulo={titulo} indice={i} principal={i === 0} perto={i >= atual - 1 && i <= atual + (atual ? 4 : 1)} className="h-full w-full object-cover" />
             </div>
           ))}
         </div>
@@ -144,10 +142,11 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
       </div>
       {mosaico && (
         <div className="hidden min-h-0 gap-2.5 lg:grid lg:grid-rows-2">
-          {fotos.slice(1, 3).map((foto, i) => (
-            <button key={`lado-${foto.src}`} type="button" onClick={() => { irPara(i + 1); setAmpliada(true); }} aria-label={`Ampliar foto ${i + 2}`}
-              className="group relative min-h-0 overflow-hidden rounded-2xl bg-[#122842] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">
-              <img src={foto.src} alt="" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          {/* As duas seguintes à que está aberta, para nunca repetir a foto grande ao lado. */}
+          {[1, 2].map((n) => (atual + n) % fotos.length).map((i) => (
+            <button key={`lado-${fotos[i].src}`} type="button" onClick={() => { irPara(i); setAmpliada(true); }} aria-label={`Ampliar foto ${i + 1}`}
+              className="group relative min-h-0 overflow-hidden rounded-2xl bg-[#dde5ee] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">
+              <img src={fotos[i].src} alt="" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
             </button>
           ))}
         </div>
@@ -176,15 +175,17 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             <div className="min-w-0"><p className="truncate text-sm font-semibold">{titulo}</p><p className="text-xs text-white/60">Foto {atual + 1} de {fotos.length}</p></div>
             <button ref={fecharRef} type="button" onClick={() => setAmpliada(false)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">Fechar <span aria-hidden="true">×</span></button>
           </header>
-          <div className="flex min-h-0 flex-1 items-center justify-center" onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}>
-            <img
-              key={foco.src}
-              src={foco.src}
-              alt={foco.alt}
-              ref={(el) => { if (el?.complete && el.naturalWidth) setSrcAmpliadaPronta(foco.src); }}
-              onLoad={() => setSrcAmpliadaPronta(foco.src)}
-              className={`max-h-full max-w-full object-contain ${FADE} ${srcAmpliadaPronta === foco.src ? 'opacity-100' : 'opacity-0'}`}
-            />
+          <div className="relative min-h-0 flex-1" onMouseDown={(e) => { if (e.target === e.currentTarget) setAmpliada(false); }}>
+            {fotos.filter((f, i) => Math.abs(i - atual) <= 1 || f.src === srcMostrada).map((f) => (
+              <img
+                key={f.src}
+                src={f.src}
+                alt={f === foco ? f.alt : ''}
+                ref={(el) => { if (el?.complete && el.naturalWidth) marcarPronta(f.src); }}
+                onLoad={() => marcarPronta(f.src)}
+                className={`absolute inset-0 m-auto max-h-full max-w-full object-contain transition-opacity motion-reduce:transition-none ${f.src === srcMostrada ? 'z-10 opacity-100 duration-200' : 'pointer-events-none opacity-0 delay-200 duration-0'}`}
+              />
+            ))}
           </div>
           {fotos.length > 1 && <footer className="flex shrink-0 items-center justify-between gap-3 pt-3">
             <button type="button" disabled={atual === 0} onClick={() => irPara(atual - 1)} className="min-h-11 rounded-full border border-white/30 px-5 text-sm disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">← Anterior</button>

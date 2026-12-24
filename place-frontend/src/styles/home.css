@@ -300,7 +300,20 @@
 @media (hover: hover) { .pb-home-imovel:hover .pb-outra-foto.pb-pronta { opacity: 1; } }
 
 /* A foto do cartão cresce até a página do imóvel. */
-::view-transition-group(pb-foco) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); z-index: 1; }
+::view-transition-group(pb-foco) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); z-index: 1; }
 ::view-transition-old(pb-foco), ::view-transition-new(pb-foco) { width: 100%; height: 100%; object-fit: cover; }
+/* O resto da tela sai antes de o novo entrar (os textos não se misturam), e o topo fica parado. */
+.pb-abrindo .pb-site > header { view-transition-name: pb-topo; }
+.pb-abrindo::view-transition { background: #edf3f8; }
+.pb-abrindo::view-transition-old(root) { animation: pb-sai .12s ease-out both; }
+.pb-abrindo::view-transition-new(root) { animation: pb-entra .26s .12s ease-out both; }
+.pb-abrindo::view-transition-group(pb-topo) { animation-duration: .2s; z-index: 2; }
+.pb-abrindo::view-transition-old(pb-topo) { display: none; }
+.pb-abrindo::view-transition-new(pb-topo) { animation: none; }
+/* Troca de foto pelos botões: rápida, e sem perder cliques seguidos. */
+::view-transition-group(pb-galeria) { animation-duration: .22s; }
+::view-transition { pointer-events: none; }
+@keyframes pb-sai { to { opacity: 0; } }
+@keyframes pb-entra { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) { .pb-outra-foto { transition: none; } }

@@ -18,14 +18,16 @@ describe("transição de tela", () => {
     const [a, b] = [document.getElementById("a"), document.getElementById("b")];
     let durante;
     document.startViewTransition = (mudar) => {
+      expect(document.documentElement.className).toBe("pb-abrindo");
       expect(a.style.viewTransitionName).toBe("pb-item");
       const feito = mudar().then(() => { durante = [a.style.viewTransitionName, b.style.viewTransitionName]; });
       return { ready: Promise.resolve(), finished: feito, updateCallbackDone: feito };
     };
-    await comTransicao(() => {}, { nome: "pb-item", de: a, pronto: () => true, para: () => b });
+    await comTransicao(() => {}, { nome: "pb-item", de: a, pronto: () => true, para: () => b, classe: "pb-abrindo" });
     expect(durante).toEqual(["", "pb-item"]);
     await Promise.resolve();
     await Promise.resolve();
     expect(b.style.viewTransitionName).toBe("");
+    expect(document.documentElement.className).toBe("");
   });
 });
