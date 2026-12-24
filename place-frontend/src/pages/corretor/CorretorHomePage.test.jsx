@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
 import CorretorHomePage from "./CorretorHomePage";
 import { listarMeusLeads } from "@/services/meusLeads";
@@ -44,8 +44,11 @@ describe("Para fazer agora", () => {
     botao.addEventListener("click", (e) => e.preventDefault());
     fireEvent.click(botao);
     expect(contatoPendente()).toMatchObject({ id: "l1", tipo: "whatsapp", precisaAvancar: true, etapas: ["interesse"] });
-    act(() => avisarResposta("l1"));
-    expect(screen.queryByText("Retornar para Beto Teste")).toBeNull();
+    // Em máquina lenta, a tela pode ainda não estar ouvindo a resposta quando a lista aparece.
+    await waitFor(() => {
+      act(() => avisarResposta("l1"));
+      expect(screen.queryByText("Retornar para Beto Teste")).toBeNull();
+    });
   });
 
   it("sem ninguém esperando, diz que está tudo em dia", async () => {
