@@ -18,7 +18,7 @@ function Linha({ v, construtoras, onMudar }) {
         <Avatar nome={v.nome} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{v.nome}</p>
-          <p className="truncate text-[12px] text-ink-3">{v.email}</p>
+          <p className="truncate text-xs text-ink-3">{v.email}</p>
         </div>
         {!v.ativo && <Selo tom="perigo">Inativo</Selo>}
       </div>
@@ -35,7 +35,7 @@ function Linha({ v, construtoras, onMudar }) {
           {v.ativo ? "Desativar" : "Reativar"}
         </button>
       </div>
-      {!v.construtora_id && <p className="text-[12px] text-danger">Sem construtora, ele não enxerga nenhum produto.</p>}
+      {!v.construtora_id && <p className="text-xs text-danger">Sem construtora, ele não enxerga nenhum produto.</p>}
     </li>
   );
 }
@@ -44,7 +44,7 @@ export default function ViabilizadoresTab({ viabilizadores, construtoras, onMuda
   if (viabilizadores.length === 0) return <Vazio>Nenhum viabilizador ainda. Crie o acesso em Acessos internos › Novo acesso, escolhendo a construtora.</Vazio>;
   return (
     <div className="space-y-3">
-      <p className="text-[12px] text-ink-3">O viabilizador só vê e atualiza os empreendimentos da construtora a que está vinculado.</p>
+      <p className="text-xs text-ink-3">O viabilizador só vê e atualiza os empreendimentos da construtora a que está vinculado.</p>
       <ul className="grid gap-3 lg:grid-cols-2">
         {viabilizadores.map((v) => <Linha key={v.id} v={v} construtoras={construtoras} onMudar={onMudar} />)}
       </ul>

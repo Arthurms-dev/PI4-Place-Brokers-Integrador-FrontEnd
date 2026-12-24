@@ -1,5 +1,6 @@
 import { useOutletContext } from "react-router-dom";
 import { ResumoOperacional } from "@/components/admin/painel-adm/ResumoOperacional";
+import { ProcuraELeads } from "@/components/admin/painel-adm/ProcuraELeads";
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { FeedCard } from "@/components/admin/painel-adm/FeedCard";
 import { useAsyncData} from "@/hooks/useAsyncData";
@@ -8,6 +9,8 @@ import { getAvisosSeguranca } from "@/services/painel";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { criarFeedsDoCatalogo } from "@/components/admin/painel-adm/catalogoFeeds";
 import { agruparAvisosIguais } from "@/components/admin/painel-adm/agruparAvisos";
+
+const hoje = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Recife" });
 
 export default function PainelAdmPage (){
     usePageTitle("Painel Administrativo");
@@ -21,9 +24,9 @@ export default function PainelAdmPage (){
     return (
         <div className="pb-painel-animado flex flex-col gap-6">
         <div>
-            <p className="pb-eyebrow">Painel administrativo</p>
-            <h1 className="text-[22px] font-medium tracking-tight sm:text-[26px]">Olá, {user.name.split(" ")[0]}</h1>
-            <p className="mt-0.5 text-sm text-ink-2"> Acompanhe o que precisa da sua atenção no painel.</p>
+            <p className="pb-eyebrow">{hoje()}</p>
+            <h1 className="pb-page-title">Olá, {user.name.split(" ")[0]}</h1>
+            <p className="mt-1 text-[0.9375rem] text-ink-2">Como a Place está hoje e o que precisa de você.</p>
             </div>
 
             <AvisoNotificacoes usuarioId={user.id} titulo="Receba os avisos no celular"
@@ -31,10 +34,12 @@ export default function PainelAdmPage (){
 
             <ResumoOperacional/>
 
+            <ProcuraELeads />
+
             <section className="grid gap-4 lg:grid-cols-3">
-                <FeedCard title="Registros de Segurança" description="Ocorrências cadastradas; não representa monitoramento automático" icon="bell" feed={alerts} emptyLabel="Nenhum registro cadastrado. Isso não garante ausência de incidentes." />
-                <FeedCard title="Pendências dos Imóveis" description="Itens faltantes em empreendimentos publicados" icon="activity" feed={pendencias} emptyLabel="Nenhuma pendência identificada nos imóveis publicados." />
-                <FeedCard title="Cadastros Atualizados" description="Últimas alterações cadastrais; não é histórico de auditoria" icon="refresh" feed={atualizacoes} emptyLabel="Nenhum cadastro atualizado encontrado." />
+                <FeedCard title="Pendências dos imóveis" description="O que falta nos que já estão no site" icon="activity" feed={pendencias} emptyLabel="Nenhuma pendência identificada nos imóveis publicados." />
+                <FeedCard title="Cadastros atualizados" description="Últimas mudanças no catálogo" icon="refresh" feed={atualizacoes} emptyLabel="Nenhum cadastro atualizado encontrado." />
+                <FeedCard title="Segurança" description="Tentativas de acesso que o sistema registrou" icon="bell" feed={alerts} emptyLabel="Nenhuma tentativa registrada." />
             </section>
         </div>
     );

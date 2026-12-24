@@ -27,7 +27,7 @@ export function FeedCard ({title, description, icon, feed, emptyLabel}) {
             )}
             {!loading && !error && escondidos > 0 && (
                 <button type="button" onClick={() => setTodos((v) => !v)} aria-expanded={todos}
-                    className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl text-[13px] text-gold hover:underline">
+                    className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl text-sm text-gold hover:underline">
                     {todos ? "Mostrar menos" : `Ver todos (${data.length})`}
                 </button>
             )}

@@ -10,7 +10,7 @@ export function Pendencias({ lista }) {
       {lista.map((k) =>
         LINK_PENDENCIA[k] ? (
           <Link key={k} to={LINK_PENDENCIA[k]} className="inline-flex min-h-11 items-center rounded-full transition hover:brightness-125 focus-visible:outline-2 focus-visible:outline-gold">
-            <Selo tom="alerta">{ROTULO_PENDENCIA[k]} →</Selo>
+            <Selo tom="alerta">{ROTULO_PENDENCIA[k]}</Selo>
           </Link>
         ) : (
           <span key={k} className="inline-flex min-h-11 items-center"><Selo tom="neutro">{ROTULO_PENDENCIA[k]} (com o admin)</Selo></span>

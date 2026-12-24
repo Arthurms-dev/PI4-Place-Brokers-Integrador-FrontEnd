@@ -175,7 +175,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
         <legend className="mb-1.5 text-xs text-ink-2">Como prefere seguir?</legend>
         <div className="grid grid-cols-2 gap-2">
           {[["conversar", "Conversar com um especialista"], ["online", "Receber os valores e resolver online"]].map(([valor, rotulo]) => (
-            <label key={valor} className={`flex min-h-12 cursor-pointer items-center rounded-xl border px-3 py-2 text-[12px] leading-snug transition-colors ${f.preferencia === valor ? "border-gold bg-gold/10 text-ink" : "border-line text-ink-2"}`}>
+            <label key={valor} className={`flex min-h-12 cursor-pointer items-center rounded-xl border px-3 py-2 text-xs leading-snug transition-colors ${f.preferencia === valor ? "border-gold bg-gold/10 text-ink" : "border-line text-ink-2"}`}>
               <input type="radio" name="preferencia" value={valor} checked={f.preferencia === valor} onChange={() => setF((s) => ({ ...s, preferencia: valor }))} className="sr-only" />
               {rotulo}
             </label>
@@ -185,7 +185,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
       )}
 
       <div className="space-y-2 pt-1">
-        <label className="flex items-start gap-2.5 text-[12px] leading-snug text-ink-2">
+        <label className="flex items-start gap-2.5 text-xs leading-snug text-ink-2">
           <input type="checkbox" checked={f.aceite} onChange={(e) => setF((s) => ({ ...s, aceite: e.target.checked }))}
             aria-invalid={Boolean(erros.aceite)} className="mt-0.5 size-4.5 shrink-0 accent-[#c9a54c]" />
           <span>
@@ -194,7 +194,7 @@ export default function FormularioContato({ empreendimento = null, opcoes = [], 
           </span>
         </label>
         {erros.aceite && <span className="block text-xs text-danger">{erros.aceite}</span>}
-        <label className="flex items-start gap-2.5 text-[12px] leading-snug text-ink-2">
+        <label className="flex items-start gap-2.5 text-xs leading-snug text-ink-2">
           <input type="checkbox" checked={f.novidades} onChange={(e) => setF((s) => ({ ...s, novidades: e.target.checked }))}
             className="mt-0.5 size-4.5 shrink-0 accent-[#c9a54c]" />
           <span>Quero receber avisos de lançamentos com o meu perfil (opcional).</span>

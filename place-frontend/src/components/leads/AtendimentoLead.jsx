@@ -83,7 +83,7 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold">Lembrete de retorno</h2>
-            <p className="truncate text-[13px] text-ink-2">{lead.nome}{lead.empreendimento?.nome ? ` · ${lead.empreendimento.nome}` : ""}</p>
+            <p className="truncate text-sm text-ink-2">{lead.nome}{lead.empreendimento?.nome ? ` · ${lead.empreendimento.nome}` : ""}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 hover:border-gold hover:text-ink">
             <Icon name="x" className="size-5" />
@@ -92,7 +92,7 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
 
         {salvo ? (
           <div className="space-y-3" role="status">
-            <p className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-[13px] text-emerald-200">
+            <p className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">
               Lembrete salvo para <b>{quandoTexto(salvo.proximoContatoEm)}</b>. Ele aparece no seu Início e no histórico do cliente.
             </p>
             <button
@@ -111,7 +111,7 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
               {atalhos.map((a) => (
                 <button key={a.rotulo} type="button" onClick={() => setQuando(paraCampoDataHora(a.data))}
                   aria-pressed={quando === paraCampoDataHora(a.data)}
-                  className={`h-11 rounded-full border px-4 text-[13px] ${quando === paraCampoDataHora(a.data) ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
+                  className={`h-11 rounded-full border px-4 text-sm ${quando === paraCampoDataHora(a.data) ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
                   {a.rotulo}
                 </button>
               ))}
@@ -136,6 +136,22 @@ function LembreteFolha({ lead, onClose, onSalvo }) {
 }
 
 /**
+ * Registra a ligação ou a conversa no histórico (de onde sai o tempo de retorno) e tira o lead de "Novo".
+ */
+export function useContatoLead(lead, onIniciarAtendimento) {
+  const ultimoRegistro = useRef(0);
+  return function registrarContato(tipo) {
+    if (Date.now() - ultimoRegistro.current < 2 * 60 * 1000) return; // evita duplicar com toques seguidos
+    ultimoRegistro.current = Date.now();
+    registrarAtividade(lead.id, {
+      tipo,
+      descricao: tipo === "ligacao" ? "Ligou para o cliente pelo app." : "Abriu a conversa no WhatsApp pelo app.",
+    }).catch(() => {});
+    if (lead.status === "novo") onIniciarAtendimento?.(lead);
+  };
+}
+
+/**
  * Ações rápidas do lead para o corretor: número fácil de copiar, ligar, WhatsApp e lembrete.
  * Ligar ou abrir o WhatsApp registra o contato no histórico (de onde sai o tempo de retorno)
  * e tira o lead de "Novo".
@@ -144,18 +160,8 @@ export function AtendimentoLead({ lead, retorno, onIniciarAtendimento, onRetorno
   const agora = useAgora();
   const [copiado, setCopiado] = useState(false);
   const [lembrete, setLembrete] = useState(false);
-  const ultimoRegistro = useRef(0);
+  const registrarContato = useContatoLead(lead, onIniciarAtendimento);
   const espera = lead.status === "novo" ? urgencia(chegadaDoLead(lead), agora) : null;
-
-  function registrarContato(tipo) {
-    if (Date.now() - ultimoRegistro.current < 2 * 60 * 1000) return; // evita duplicar com toques seguidos
-    ultimoRegistro.current = Date.now();
-    registrarAtividade(lead.id, {
-      tipo,
-      descricao: tipo === "ligacao" ? "Ligou para o cliente pelo app." : "Abriu a conversa no WhatsApp pelo app.",
-    }).catch(() => {});
-    if (lead.status === "novo") onIniciarAtendimento?.(lead);
-  }
 
   async function copiar() {
     try {
@@ -167,7 +173,7 @@ export function AtendimentoLead({ lead, retorno, onIniciarAtendimento, onRetorno
     }
   }
 
-  const botao = "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13px] font-semibold transition sm:gap-2 sm:text-sm";
+  const botao = "inline-flex h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition sm:gap-2 sm:text-sm";
 
   return (
     <div className="space-y-2.5">
@@ -189,10 +195,10 @@ export function AtendimentoLead({ lead, retorno, onIniciarAtendimento, onRetorno
       {lead.telefone && (
         <div className="flex items-center gap-2 rounded-xl bg-card-2 px-3 py-2">
           <Icon name="phone" className="size-4 shrink-0 text-gold" />
-          <span className="min-w-0 flex-1 select-all text-[15px] font-medium tabular-nums tracking-wide text-ink" title="Segure para copiar">
+          <span className="min-w-0 flex-1 select-all text-[0.9375rem] font-medium tabular-nums tracking-wide text-ink" title="Segure para copiar">
             {formatarTelefone(lead.telefone)}
           </span>
-          <button type="button" onClick={copiar} className="h-11 shrink-0 rounded-lg border border-line px-3.5 text-[13px] text-ink-2 hover:border-gold hover:text-ink">
+          <button type="button" onClick={copiar} className="h-11 shrink-0 rounded-lg border border-line px-3.5 text-sm text-ink-2 hover:border-gold hover:text-ink">
             {copiado ? "Copiado!" : "Copiar"}
           </button>
         </div>
@@ -215,7 +221,7 @@ export function AtendimentoLead({ lead, retorno, onIniciarAtendimento, onRetorno
 
       {pedeProntoOuUsado(lead.mensagem) && (
         <a href={PARCEIRO_PRONTOS.url} target="_blank" rel="noreferrer"
-          className="flex min-h-11 items-center gap-2.5 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-[13px] leading-snug text-ink transition-colors hover:border-gold">
+          className="flex min-h-11 items-center gap-2.5 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-sm leading-snug text-ink transition-colors hover:border-gold">
           <Icon name="search" className="size-4.5 shrink-0 text-gold" />
           <span className="min-w-0 flex-1">Pediu pronto ou usado fora do catálogo. Procurar no <b>{PARCEIRO_PRONTOS.nome}</b> (parceiro)</span>
           <Icon name="arrowRight" className="size-4 shrink-0 text-gold" />
@@ -223,7 +229,7 @@ export function AtendimentoLead({ lead, retorno, onIniciarAtendimento, onRetorno
       )}
 
       {querVenderImovel(lead.mensagem) && (
-        <p className="flex min-h-11 items-center gap-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-[13px] leading-snug text-ink">
+        <p className="flex min-h-11 items-center gap-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-sm leading-snug text-ink">
           <Icon name="home" className="size-4.5 shrink-0 text-emerald-300" />
           <span className="min-w-0 flex-1"><b>Captação:</b> o cliente quer vender o imóvel. Ligue e combine a avaliação.</span>
         </p>

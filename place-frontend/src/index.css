@@ -40,6 +40,10 @@
   --color-surface-hover: rgb(255 255 255 / 0.045);
   --color-gridline: rgb(195 206 224 / 0.1);
 
+  /* Menor letra do sistema: 13 px (o padrão do Tailwind é 12). */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+
   --font-sans: "Manrope", "Roboto", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
 }
@@ -73,7 +77,7 @@ body {
   position: relative;
   font-family: var(--font-sans);
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -250,7 +254,7 @@ select:-webkit-autofill {
 }
 .pb-workspace p { line-height: 1.55; }
 .pb-shell-content { min-width: 0; }
-.pb-main { width: 100%; max-width: 1760px; margin-inline: auto; }
+.pb-main { width: 100%; max-width: 110rem; margin-inline: auto; }
 .pb-main > div, .pb-main > section, .pb-main > article { min-width: 0; }
 .pb-main h1 {
   font-size: clamp(1.6rem, 2.5vw, 2rem);
@@ -261,11 +265,9 @@ select:-webkit-autofill {
 .pb-page-title { font-size: clamp(1.75rem, 2.4vw, 2.15rem) !important; letter-spacing: -.045em; }
 .pb-eyebrow {
   color: var(--color-gold);
-  text-transform: uppercase;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: .16em;
-  margin-bottom: 9px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 4px;
 }
 .pb-page-header { padding-bottom: 13px; }
 .pb-page-header h1 { margin-bottom: 1px; }
@@ -313,11 +315,45 @@ select:-webkit-autofill {
   font-size: 12px;
   box-shadow: none;
 }
+/* Simulador: arrastar com alvo de 44 px e a parte escolhida em dourado. */
+.pb-faixa { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; background: transparent; cursor: pointer; }
+.pb-faixa::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--color-gold) var(--parte), rgb(255 255 255 / .13) var(--parte)); }
+.pb-faixa::-moz-range-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--color-gold) var(--parte), rgb(255 255 255 / .13) var(--parte)); }
+.pb-faixa::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border: 5px solid #fff; border-radius: 50%; background: var(--color-gold); box-shadow: 0 3px 10px rgb(0 0 0 / .45); transition: transform .15s ease; }
+.pb-faixa::-moz-range-thumb { width: 16px; height: 16px; border: 5px solid #fff; border-radius: 50%; background: var(--color-gold); box-shadow: 0 3px 10px rgb(0 0 0 / .45); }
+.pb-faixa:active::-webkit-slider-thumb { transform: scale(1.14); }
+.pb-workspace .pb-faixa:focus-visible { box-shadow: none; outline: 2px solid var(--color-gold); outline-offset: 0; border-radius: 12px; }
+
+/* Mapa escuro nos painéis (as mesmas imagens do OpenStreetMap, com as cores invertidas). */
+.pb-workspace .leaflet-container { background: #0b1b36; }
+.pb-workspace .leaflet-bar a { background: var(--color-card-2); border-color: var(--color-line); color: var(--color-ink); }
+.pb-workspace .leaflet-tile-pane { filter: invert(1) hue-rotate(188deg) brightness(.92) contrast(.86) saturate(.55); }
+/* "Precisa de você": um aviso embaixo do outro; o "tudo em dia" só aparece sem nenhum. */
+.pb-precisa > * { margin-top: 1rem; }
+.pb-precisa > * + * { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--pb-calm-border); }
+.pb-precisa:not(:empty) + .pb-tudo-em-dia { display: none; }
+/* Faixa de números: divisórias finas entre os itens, quantas linhas precisar. */
+.pb-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9.25rem, 50%), 1fr)); gap: 1px; }
+/* Celular com número ímpar de itens: o primeiro ocupa a linha toda, sem casa vazia no fim. */
+@media (max-width: 479px) {
+  .pb-numeros > .pb-numero:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+.pb-numero { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; box-shadow: 1px 0 0 0 var(--pb-calm-border), 0 1px 0 0 var(--pb-calm-border); }
+/* Coluna do Início do corretor: o valor vendido ocupa a linha toda. */
+.pb-numeros-corretor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pb-numeros-corretor > :first-child { grid-column: 1 / -1; }
+/* Barra de atalhos do celular. */
+.pb-barra-inferior { height: calc(4.125rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: rgb(10 26 51 / .97); box-shadow: 0 -10px 30px rgb(0 0 0 / .28); }
+.pb-barra-espaco { height: calc(4.125rem + env(safe-area-inset-bottom)); }
+.pb-atalho > svg { transition: transform .2s ease; }
+.pb-atalho[aria-current]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 2rem; height: 3px; margin-left: -1rem; border-radius: 0 0 4px 4px; background: var(--color-gold); }
+.pb-atalho:active > svg { transform: scale(.88); }
 .pb-topbar {
   background: rgb(8 21 43 / .95);
   border-bottom-color: var(--pb-calm-border);
 }
 .pb-search { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+.pb-workspace .pb-search input:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent; }
 .pb-search:focus-within { background: var(--color-card); box-shadow: 0 0 0 3px rgb(233 173 90 / .09); }
 .pb-account-button:focus-visible { outline-offset: 4px; }
 .pb-period-selector [aria-pressed="true"] {
@@ -383,10 +419,8 @@ select:-webkit-autofill {
 }
 .pb-workspace table thead th {
   color: var(--color-ink-3);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 .pb-workspace table tbody tr { border-bottom-color: var(--pb-calm-border); }
 .pb-workspace table tbody tr:last-child { border-bottom: 0; }
@@ -459,7 +493,8 @@ select:-webkit-autofill {
 .pb-auth {
   background: radial-gradient(ellipse at 30% 0%, rgb(233 173 90 / .07), transparent 52%), var(--color-page);
 }
-.pb-auth :is(input, select, textarea) { min-height: 46px; font-size: 14px; }
+.pb-auth h1 { font-family: var(--font-sans); font-size: 1.75rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
+.pb-auth :is(input, select, textarea) { min-height: 48px; font-size: 1rem; }
 .pb-auth :is(input, select, textarea):focus-visible { border-color: var(--color-gold); outline: none; box-shadow: 0 0 0 3px var(--pb-gold-muted); }
 .pb-auth :is(.border.border-line.bg-linear-to-b, .border.border-line.bg-card) { box-shadow: var(--pb-elevation-2); }
 .pb-auth button[type="submit"] { min-height: 46px; }
@@ -491,7 +526,7 @@ select:-webkit-autofill {
   .pb-kpi-grid .pb-kpi-feature, .pb-summary-grid > :first-child { grid-column: 1 / -1; }
   .pb-kpi-card { min-height: 0; }
   .pb-hero-title { font-size: clamp(2.65rem, 11vw, 3.4rem) !important; }
-  .pb-workspace table { font-size: 12px; }
+  .pb-workspace table { font-size: var(--text-xs); }
   .pb-topbar [role="search"] { max-width: unset; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -540,8 +575,49 @@ select:-webkit-autofill {
 .pb-workspace :is(ul, ol).grid > li { min-width: 0; }
 fieldset { min-width: 0; }
 
+/* Fundo claro da home, para todas as páginas do site e a janela de contato. */
+.pb-claro {
+  --color-page: #eef3f8;
+  --color-card: #ffffff;
+  --color-card-2: #f5f8fb;
+  --color-line: #d8e1eb;
+  --color-line-soft: #e6ecf3;
+  --color-ink: #0b203b;
+  --color-ink-2: #465a74;
+  --color-ink-3: #5b6e86;
+  --color-gold: #8f5f22;
+  --color-danger: #c03434;
+  color: var(--color-ink);
+  color-scheme: light;
+}
+.pb-site :is(main.pb-claro, main > .pb-claro) { background: linear-gradient(180deg, #edf3f8 0, #f5f7fa 34rem, #f7f9fb 80%, #edf3f8 100%); }
+.pb-claro .bg-card { background-image: none; }
+.pb-site .pb-claro .group.rounded-2xl.border.border-line.bg-card { background: var(--color-card); border-color: var(--color-line); box-shadow: 0 14px 42px -30px rgb(8 21 43 / .36); }
+.pb-claro .leaflet-control-attribution, .pb-claro .leaflet-control-attribution a { background: rgb(255 255 255 / .85) !important; color: #465a74 !important; }
+.pb-claro .leaflet-bar a { background: #fff; color: #0b203b; border-color: #d8e1eb; }
+@media (max-width: 767px) { .pb-site .pb-claro h2:is(.text-lg, .text-xl) { font-size: 1.25rem; } }
+.pb-claro :is(input, select, textarea) { color-scheme: light; }
+.pb-claro .text-emerald-300 { color: #0d7d56; }
+.pb-claro .pb-texto-ouro { background-image: linear-gradient(100deg, #a8702c 0%, #d59a4a 40%, #8f5f22 60%, #a8702c 100%); }
+.pb-site main:has(.pb-claro) + footer, .pb-site main.pb-claro + footer { margin-top: 0; }
+
 /* Botões +/− do mapa com 44 px, como o resto das áreas de toque. */
 .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 
 /* Tailwind 4 deixa botão com cursor padrão; nas áreas internas, o que é clicável mostra a mãozinha. */
 .pb-workspace :is(button, [role="button"], summary, label:has(> select)):not(:disabled) { cursor: pointer; }
+
+/* Monitor grande: o site cresce junto, em vez de ficar pequeno no meio da tela. */
+@media (min-width: 1800px) {
+  .pb-site > header, .pb-site > footer, .pb-site > main > :not(.fixed) { zoom: 1.12; }
+}
+/* Áreas internas: tudo está em rem, então basta crescer a letra da raiz. */
+@media (min-width: 1800px) {
+  html:has(.pb-workspace) { font-size: 17px; }
+}
+@media (min-width: 2200px) {
+  html:has(.pb-workspace) { font-size: 19px; }
+}
+@media (min-width: 2200px) {
+  .pb-site > header, .pb-site > footer, .pb-site > main > :not(.fixed) { zoom: 1.3; }
+}

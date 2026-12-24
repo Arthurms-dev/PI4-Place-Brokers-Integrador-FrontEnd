@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Avatar, CAMPO, Campo, Folha, Selo, Vazio, dataCurta } from "@/components/admin/equipe/ui";
+import { Abas } from "@/components/ui/Abas";
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
+import { Ficha, ParteDaFicha } from "@/components/ui/Ficha";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import {
@@ -11,6 +14,9 @@ import {
 const STATUS = Object.fromEntries(STATUS_CANDIDATURA.map(([v, rotulo, tom]) => [v, { rotulo, tom }]));
 const fone = (t = "") => (t.length === 11 ? `(${t.slice(0, 2)}) ${t.slice(2, 7)}-${t.slice(7)}` : t);
 
+const COR_DO_STATUS = { novo: "text-gold", em_analise: "text-sky-300", entrevista: "text-amber-300", aprovado: "text-emerald-300", recusado: "text-danger" };
+
+/** Na lista: quem é, para qual vaga e em que situação está. Contato, anotações e o resto ficam na ficha. */
 function Candidatura({ c, onAtualizada, onApagada }) {
   const [aberta, setAberta] = useState(false);
   const [notas, setNotas] = useState(c.notas ?? "");
@@ -57,82 +63,86 @@ function Candidatura({ c, onAtualizada, onApagada }) {
   const st = STATUS[c.status] ?? STATUS.novo;
   const aprovadoCorretor = c.status === "aprovado" && c.area === "corretor";
 
+  const vaga = c.vaga?.titulo ?? "Banco de talentos";
+  // "Corretor(a) em Paulista" já diz a unidade.
+  const unidade = c.unidade && !vaga.includes(c.unidade) ? `, ${c.unidade}` : "";
+  const curriculo = c.temCurriculo && (
+    <button type="button" onClick={abrirCurriculo} aria-label={`Currículo de ${c.nome}`} className="relative z-[1] inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-gold/50 px-3.5 text-sm text-gold transition-colors hover:bg-gold/10">
+      <Icon name="book" className="size-4" /> Currículo
+    </button>
+  );
+  const situacao = (
+    <select value={c.status} disabled={salvando} onChange={(e) => salvar({ status: e.target.value })} aria-label={`Status de ${c.nome}`}
+      className={`relative z-[1] h-11 min-w-0 rounded-xl border border-line bg-card-2 px-3 text-sm font-semibold outline-none transition-colors scheme-dark focus:border-gold ${COR_DO_STATUS[c.status] ?? "text-ink"}`}>
+      {STATUS_CANDIDATURA.map(([v, rotulo]) => <option key={v} value={v} className="text-ink">{rotulo}</option>)}
+    </select>
+  );
+
   return (
-    <li className="rounded-2xl border border-line bg-card p-4">
-      <div className="flex items-start gap-3">
+    <li className="group relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 transition-colors hover:bg-white/[0.03]">
+      <div className="flex min-w-0 flex-1 basis-72 items-center gap-3.5">
         <Avatar nome={c.nome} />
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-medium">{c.nome}</p>
-            <Selo tom={st.tom}>{st.rotulo}</Selo>
-            {c.reenvios > 0 && <Selo>Reenviou {c.reenvios}x</Selo>}
-          </div>
-          <p className="truncate text-[12px] text-ink-3">
-            {NOME_DA_AREA[c.area] ?? c.area}{c.unidade ? ` · ${c.unidade}` : ""} · {c.vaga?.titulo ?? "Banco de talentos"} · {dataCurta(c.criado_em)}
-          </p>
+          <button type="button" onClick={() => setAberta(true)} className="block max-w-full truncate text-left text-[0.9375rem] font-bold after:absolute after:inset-0 group-hover:text-gold">{c.nome}</button>
+          <p className="truncate text-sm text-ink-2">{vaga}{unidade}</p>
+          <p className="text-xs text-ink-2">{dataCurta(c.criado_em)}{c.reenvios > 0 ? `, reenviou ${c.reenvios}x` : ""}</p>
         </div>
-        <button type="button" onClick={() => setAberta((v) => !v)} aria-expanded={aberta} aria-label={aberta ? "Recolher" : "Ver detalhes"}
-          className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-gold hover:text-ink">
-          <Icon name="chevronDown" className={`size-4.5 transition-transform ${aberta ? "rotate-180" : ""}`} />
-        </button>
       </div>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <select value={c.status} disabled={salvando} onChange={(e) => salvar({ status: e.target.value })} aria-label="Status"
-          className="h-11 rounded-xl border border-line bg-card-2 px-3 text-[13px] text-ink outline-none transition-colors scheme-dark focus:border-gold">
-          {STATUS_CANDIDATURA.map(([v, rotulo]) => <option key={v} value={v}>{rotulo}</option>)}
-        </select>
-        <a href={whatsappDoCandidato(c)} target="_blank" rel="noreferrer"
-          className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-          <Icon name="messageCircle" className="size-4" /> {fone(c.telefone)}
-        </a>
-        <a href={`mailto:${c.email}`} className="inline-flex h-11 min-w-0 items-center gap-2 rounded-xl border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-          <Icon name="mail" className="size-4 shrink-0" /> <span className="truncate">{c.email}</span>
-        </a>
-        {c.temCurriculo && (
-          <button type="button" onClick={abrirCurriculo} className="inline-flex h-11 items-center gap-2 rounded-xl border border-gold/50 px-3 text-[13px] text-gold transition-colors hover:bg-gold/10">
-            <Icon name="book" className="size-4" /> Currículo
-          </button>
-        )}
+      <div className="flex gap-2 max-sm:w-full max-sm:[&>select]:flex-1">
+        {situacao}
+        {curriculo}
       </div>
-
-      {aprovadoCorretor && (
-        <p className="mt-3 rounded-xl bg-emerald-500/10 px-3 py-2 text-[12px] text-emerald-300">
-          Aprovado como corretor: o botão do WhatsApp já leva o link de cadastro. Depois ele aparece em Equipe → Aprovações.
-        </p>
-      )}
+      {erro && !aberta && <p role="alert" className="w-full text-sm text-danger">{erro}</p>}
 
       {aberta && (
-        <div className="animate-fade-in mt-4 space-y-3 border-t border-line-soft pt-4 text-[13px]">
-          <dl className="grid gap-2 sm:grid-cols-2">
-            {c.creci && <div><dt className="text-ink-3">CRECI</dt><dd>{c.creci}</dd></div>}
-            {c.linkedin && <div className="min-w-0"><dt className="text-ink-3">LinkedIn</dt><dd className="truncate"><a href={c.linkedin} target="_blank" rel="noreferrer" className="text-gold hover:underline">{c.linkedin.replace(/^https:\/\/(www\.)?/, "")}</a></dd></div>}
+        <Ficha rotulo={`Candidatura de ${c.nome}`} titulo={c.nome} detalhe={`${vaga}${c.vaga ? "" : `, ${NOME_DA_AREA[c.area] ?? c.area}`}${unidade}`} selo={<Selo tom={st.tom}>{st.rotulo}</Selo>} onFechar={() => setAberta(false)}>
+          {aprovadoCorretor && (
+            <p className="rounded-xl bg-emerald-500/10 px-3.5 py-3 text-sm text-emerald-300">
+              Aprovado como corretor: o botão do WhatsApp já leva o link de cadastro. Depois ele aparece em Equipe, na aba Aprovações.
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <a href={whatsappDoCandidato(c)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-semibold text-[#06210f] transition hover:brightness-110">
+              <Icon name="messageCircle" className="size-4.5" /> WhatsApp
+            </a>
+            <a href={`mailto:${c.email}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
+              <Icon name="mail" className="size-4.5" /> E-mail
+            </a>
+          </div>
+          <dl className="space-y-2.5 text-sm">
+            {[["Telefone", fone(c.telefone)], ["E-mail", c.email], ["CRECI", c.creci]].filter(([, v]) => v).map(([rotulo, valor]) => (
+              <div key={rotulo} className="flex gap-3"><dt className="w-20 shrink-0 text-ink-2">{rotulo}</dt><dd className="min-w-0 select-all break-words">{valor}</dd></div>
+            ))}
+            {c.linkedin && <div className="flex gap-3"><dt className="w-20 shrink-0 text-ink-2">LinkedIn</dt><dd className="min-w-0 truncate"><a href={c.linkedin} target="_blank" rel="noreferrer" className="text-gold hover:underline">{c.linkedin.replace(/^https:\/\/(www\.)?/, "")}</a></dd></div>}
           </dl>
-          {c.mensagem && <p className="whitespace-pre-line rounded-xl bg-card-2 p-3 leading-relaxed text-ink-2">{c.mensagem}</p>}
-          <Campo rotulo="Anotações do RH (só a equipe vê)">
-            <textarea value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={3000} rows={3}
-              className="w-full resize-none rounded-xl border border-line bg-card-2 p-3 text-sm text-ink outline-none focus:border-gold" />
-          </Campo>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {c.mensagem && <p className="whitespace-pre-line rounded-xl bg-card-2 p-3.5 text-sm leading-relaxed text-ink-2">{c.mensagem}</p>}
+          <div className="flex gap-2 [&>select]:flex-1">{situacao}{curriculo}</div>
+          <ParteDaFicha titulo="Anotações do RH">
+            <Campo rotulo="Só a equipe vê">
+              <textarea value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={3000} rows={4}
+                className="w-full resize-none rounded-xl border border-line bg-card-2 p-3 text-sm text-ink outline-none focus:border-gold" />
+            </Campo>
             <button type="button" disabled={salvando || notas === (c.notas ?? "")} onClick={() => salvar({ notas })}
-              className="h-11 rounded-xl bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-50">
+              className="mt-3 h-11 rounded-xl bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-50">
               Salvar anotação
             </button>
+          </ParteDaFicha>
+          {erro && <p role="alert" className="text-sm text-danger">{erro}</p>}
+          <div className="border-t border-line-soft pt-3">
             {confirmarApagar ? (
-              <span className="flex items-center gap-2">
-                <span className="text-[12px] text-ink-2">Apagar dados e currículo?</span>
-                <button type="button" disabled={salvando} onClick={apagar} className="h-11 rounded-xl border border-danger/50 px-3 text-[13px] text-danger hover:bg-danger/10">Apagar</button>
-                <button type="button" onClick={() => setConfirmarApagar(false)} className="h-11 rounded-xl border border-line px-3 text-[13px] text-ink-2">Cancelar</button>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-ink-2">Apagar dados e currículo?</span>
+                <button type="button" disabled={salvando} onClick={apagar} className="h-11 rounded-xl border border-danger/50 px-3 text-sm text-danger hover:bg-danger/10">Apagar</button>
+                <button type="button" onClick={() => setConfirmarApagar(false)} className="h-11 rounded-xl border border-line px-3 text-sm text-ink-2">Cancelar</button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirmarApagar(true)} className="h-11 rounded-xl px-3 text-[12px] text-ink-3 hover:text-danger">
+              <button type="button" onClick={() => setConfirmarApagar(true)} className="h-11 text-sm text-ink-2 hover:text-danger">
                 Apagar a pedido da pessoa (LGPD)
               </button>
             )}
           </div>
-        </div>
+        </Ficha>
       )}
-      {erro && <p role="alert" className="mt-2 text-[12px] text-danger">{erro}</p>}
     </li>
   );
 }
@@ -170,32 +180,22 @@ function Candidaturas({ vagas }) {
   return (
     <div className="space-y-4">
       {!semNenhuma && (<>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Status">
-        {[["", "Todas", lista.length], ...STATUS_CANDIDATURA.map(([v, r]) => [v, r, contagem[v]])].map(([v, rotulo, n]) => (
-          <button key={v || "todas"} type="button" role="tab" aria-selected={status === v} onClick={() => setStatus(v)}
-            className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-[13px] transition-colors ${status === v ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {rotulo}
-            <span className={`rounded-full px-2 py-0.5 text-xs ${v === "novo" && n > 0 ? "bg-gold text-[#1a1408]" : "bg-white/10"}`}>{n}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, e-mail ou telefone" aria-label="Buscar candidatura" className={`${CAMPO} border-line focus:border-gold`} />
-        <select value={filtros.vagaId} onChange={setFiltro("vagaId")} aria-label="Vaga" className={`${CAMPO} border-line focus:border-gold`}>
+      <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, e-mail ou telefone" ativos={Object.values(filtros).filter(Boolean).length}>
+        <select value={filtros.vagaId} onChange={setFiltro("vagaId")} aria-label="Vaga" className={FILTRO}>
           <option value="">Todas as vagas</option>
           <option value="banco">Banco de talentos</option>
           {vagas.map((v) => <option key={v.id} value={v.id}>{v.titulo}{v.aberta ? "" : " (fechada)"}</option>)}
         </select>
-        <select value={filtros.area} onChange={setFiltro("area")} aria-label="Área" className={`${CAMPO} border-line focus:border-gold`}>
+        <select value={filtros.area} onChange={setFiltro("area")} aria-label="Área" className={FILTRO}>
           <option value="">Todas as áreas</option>
           {AREAS.map(([v, r]) => <option key={v} value={v}>{r}</option>)}
         </select>
-        <select value={filtros.unidade} onChange={setFiltro("unidade")} aria-label="Unidade" className={`${CAMPO} border-line focus:border-gold`}>
+        <select value={filtros.unidade} onChange={setFiltro("unidade")} aria-label="Unidade" className={FILTRO}>
           <option value="">Todas as unidades</option>
           {UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}
         </select>
-      </div>
+      </BarraDeFiltros>
+      <Abas rotulo="Status" ativa={status} onEscolher={setStatus} itens={[["", "Todas", lista.length], ...STATUS_CANDIDATURA.map(([v, r]) => [v, r, contagem[v]])]} />
       </>)}
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
@@ -211,7 +211,7 @@ function Candidaturas({ vagas }) {
           )}
         </Vazio>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="animate-fade-up divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-card">
           {visiveis.map((c) => <Candidatura key={c.id} c={c} onAtualizada={atualizar} onApagada={remover} />)}
         </ul>
       )}
@@ -231,9 +231,9 @@ function PreviaVaga({ f }) {
     <div className="space-y-2 rounded-xl border border-dashed border-gold/40 bg-page p-4">
       <p className="text-xs font-semibold text-gold">Prévia no site</p>
       <p className="font-semibold">{f.titulo || "Título da vaga"}</p>
-      <p className="text-[13px] text-ink-2">{detalhes.join(" · ")}</p>
-      {f.descricao && <p className="whitespace-pre-line text-[13px] text-ink-2">{f.descricao}</p>}
-      {f.requisitos && <p className="whitespace-pre-line text-[13px] text-ink-2"><b className="text-ink">Requisitos:</b> {f.requisitos}</p>}
+      <p className="text-sm text-ink-2">{detalhes.join(" · ")}</p>
+      {f.descricao && <p className="whitespace-pre-line text-sm text-ink-2">{f.descricao}</p>}
+      {f.requisitos && <p className="whitespace-pre-line text-sm text-ink-2"><b className="text-ink">Requisitos:</b> {f.requisitos}</p>}
       {f.prazo && <p className="text-xs text-ink-3">Candidaturas até {dataLonga(f.prazo)}</p>}
     </div>
   );
@@ -307,7 +307,7 @@ function ModalVaga({ vaga, onClose, onSalva }) {
             <input type="number" inputMode="numeric" min={1} max={99} value={f.quantidade ?? ""} onChange={set("quantidade")} className={`${CAMPO} ${borda("quantidade")}`} />
           </Campo>
         </div>
-        <button type="button" onClick={() => setPrevia((v) => !v)} aria-expanded={previa} className="inline-flex min-h-11 items-center gap-2 text-[13px] text-gold hover:underline">
+        <button type="button" onClick={() => setPrevia((v) => !v)} aria-expanded={previa} className="inline-flex min-h-11 items-center gap-2 text-sm text-gold hover:underline">
           <Icon name="eye" className="size-4" /> {previa ? "Esconder prévia" : "Ver como fica no site"}
         </button>
         {previa && <PreviaVaga f={f} />}
@@ -365,18 +365,18 @@ function Vagas({ vagas, setVagas }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{v.titulo}</p>
-                  <p className="text-[12px] text-ink-3">
+                  <p className="text-xs text-ink-3">
                     {NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}{v.vinculo ? ` · ${NOME_DO_VINCULO[v.vinculo]}` : ""} · criada em {dataCurta(v.criado_em)}
                     {v.prazo ? ` · até ${dataLonga(v.prazo)}` : ""}
                   </p>
                 </div>
                 <Selo tom={v.aberta ? "ok" : "neutro"}>{v.aberta ? "Aberta" : "Fechada"}</Selo>
               </div>
-              {v.descricao && <p className="mt-2 line-clamp-3 whitespace-pre-line text-[13px] text-ink-2">{v.descricao}</p>}
+              {v.descricao && <p className="mt-2 line-clamp-3 whitespace-pre-line text-sm text-ink-2">{v.descricao}</p>}
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setModal({ vaga: v })} className="h-11 rounded-xl border border-line px-4 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">Editar</button>
+                <button type="button" onClick={() => setModal({ vaga: v })} className="h-11 rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">Editar</button>
                 <button type="button" onClick={() => alternar(v)}
-                  className={`h-11 rounded-xl border px-4 text-[13px] transition-colors ${v.aberta ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+                  className={`h-11 rounded-xl border px-4 text-sm transition-colors ${v.aberta ? "border-line text-ink-2 hover:border-danger/50 hover:text-danger" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
                   {v.aberta ? "Fechar vaga" : "Reabrir"}
                 </button>
               </div>
@@ -405,9 +405,8 @@ export default function RhPage({ aba: abaInicial = "candidaturas", comAbas = fal
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Trabalhe conosco</p>
-        <h1 className="text-xl font-semibold">{aba === "vagas" ? "Vagas" : "Candidaturas"}</h1>
-        <p className="text-[13px] text-ink-2">
+        <h1 className="pb-page-title">{aba === "vagas" ? "Vagas" : "Candidaturas"}</h1>
+        <p className="text-sm text-ink-2">
           {aba === "vagas" ? "Vaga aberta aparece no site. Sem vaga, a candidatura vai para o banco de talentos." : "Quem se candidatou pelo site. Mude o status, anote e abra o currículo."}
         </p>
       </div>

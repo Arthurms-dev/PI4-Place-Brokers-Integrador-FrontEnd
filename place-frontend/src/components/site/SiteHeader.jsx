@@ -28,7 +28,7 @@ export default function SiteHeader() {
   const [menu, setMenu] = useState(false);
   const [rolou, setRolou] = useState(false);
   const { data: usuarioLogado } = useUsuarioAtual();
-  const naHome = pathname === "/" || pathname.startsWith("/imoveis/");
+  const naHome = pathname === "/";
 
   useEffect(() => {
     const aoRolar = () => setRolou(window.scrollY > 40);
@@ -90,7 +90,7 @@ export default function SiteHeader() {
   const compacto = rolou || menu;
 
   const linkDesktop = (item) =>
-    `relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[14px] min-[1440px]:px-2 font-medium transition-colors ${item.soTelaGrande ? "hidden xl:block" : ""} after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 ${
+    `relative whitespace-nowrap rounded-lg px-2.5 py-2 text-sm min-[1440px]:px-2 font-medium transition-colors ${item.soTelaGrande ? "hidden xl:block" : ""} after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 ${
       ativo(item) ? "text-ink after:scale-x-100" : "text-ink-2 after:scale-x-0"
     }`;
 
@@ -125,7 +125,7 @@ export default function SiteHeader() {
           <button
             type="button"
             onClick={() => abrirContato(null, "cabeçalho")}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-[14px]"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] shadow-[0_8px_20px_-10px_rgba(201,165,76,0.8)] transition hover:-translate-y-0.5 hover:brightness-110 active:scale-95 sm:px-5 sm:text-sm"
           >
             <Icon name="messageCircle" className="size-4.5" />
             {/* Texto curto no celular e de 1024 a 1439 px: com as abas e a barra de rolagem do Windows, o texto longo passava da tela. */}
@@ -150,7 +150,7 @@ export default function SiteHeader() {
       {menu && (
         <nav id="menu-site" aria-label="Menu" className="animate-fade-in border-t border-line-soft px-4 pb-5 pt-2 lg:hidden">
           {MENU.map((item) => {
-            const classe = `flex h-12 w-full items-center justify-between rounded-xl px-3 text-left text-[16px] transition-colors hover:bg-card ${ativo(item) ? "bg-card text-gold" : "text-ink"}`;
+            const classe = `flex h-12 w-full items-center justify-between rounded-xl px-3 text-left text-base transition-colors hover:bg-card ${ativo(item) ? "bg-card text-gold" : "text-ink"}`;
             const seta = <Icon name="chevronRight" className="size-4 text-ink-3" />;
             return item.para ? (
               <Link key={item.rotulo} to={item.para} onClick={aoClicarLink(item)} aria-current={ativo(item) ? "page" : undefined} className={classe}>{item.rotulo}{seta}</Link>
@@ -159,10 +159,10 @@ export default function SiteHeader() {
             );
           })}
           <div className="mt-3 grid gap-2 border-t border-line-soft pt-3">
-            <button type="button" onClick={() => { setMenu(false); abrirContato(null, "menu do celular"); }} className="h-12 rounded-xl bg-gold-gradient text-[15px] font-semibold text-[#1a1408]">
+            <button type="button" onClick={() => { setMenu(false); abrirContato(null, "menu do celular"); }} className="h-12 rounded-xl bg-gold-gradient text-[0.9375rem] font-semibold text-[#1a1408]">
               Fale com um especialista
             </button>
-            <Link to={destinoAreaRestrita} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-[14px] text-ink-2">
+            <Link to={destinoAreaRestrita} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line text-sm text-ink-2">
               <Icon name="user" className="size-4" /> {textoAreaRestrita}
             </Link>
           </div>

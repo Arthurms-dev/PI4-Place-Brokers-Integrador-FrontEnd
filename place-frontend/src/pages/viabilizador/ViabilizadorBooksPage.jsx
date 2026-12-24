@@ -65,15 +65,15 @@ function Documento({ produto, tipo, rotulo, tem, onAtualizado }) {
       </div>
       {tem && <p className="text-xs text-ink-3">{enviadoEm ? `Enviado em ${dataCurta(enviadoEm)}` : "Sem data de envio"}</p>}
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" disabled={!tem || estado !== "parado"} onClick={abrir} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="button" disabled={!tem || estado !== "parado"} onClick={abrir} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:cursor-not-allowed disabled:opacity-40">
           <Icon name="book" className="size-4" /> {estado === "abrindo" ? "Abrindo..." : "Abrir"}
         </button>
-        <button type="button" disabled={estado !== "parado"} onClick={() => entrada.current?.click()} className="h-11 rounded-xl bg-gold-gradient text-[13px] font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
+        <button type="button" disabled={estado !== "parado"} onClick={() => entrada.current?.click()} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
           {estado === "enviando" ? "Enviando..." : tem ? "Substituir PDF" : "Enviar PDF"}
         </button>
       </div>
       <input ref={entrada} type="file" accept="application/pdf" className="hidden" onChange={(e) => { escolher(e.target.files?.[0]); e.target.value = ""; }} />
-      {erro && <p role="alert" className="text-[12px] text-danger">{erro}</p>}
+      {erro && <p role="alert" className="text-xs text-danger">{erro}</p>}
       {escolhido && (
         <Confirmar
           titulo={`Substituir ${rotulo.toLowerCase()} do ${produto.nome}?`}
@@ -110,9 +110,8 @@ export default function ViabilizadorBooksPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Materiais de apoio</p>
-        <h1 className="text-xl font-semibold">Books e tabelas</h1>
-        <p className="text-[13px] text-ink-2">Envie o PDF atual de cada produto. O novo arquivo substitui o anterior na hora para todos os corretores.</p>
+        <h1 className="pb-page-title">Books e tabelas</h1>
+        <p className="text-sm text-ink-2">Envie o PDF atual de cada produto. O novo arquivo substitui o anterior na hora para todos os corretores.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
@@ -127,9 +126,9 @@ export default function ViabilizadorBooksPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="min-w-0">
                   <h3 className="truncate font-semibold">{p.nome}</h3>
-                  <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
+                  <p className="truncate text-sm text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
                 </div>
-                <span className="text-[12px] text-ink-3">{p.documentosAtualizadosEm ? `Última atualização em ${dataCurta(p.documentosAtualizadosEm)}` : p.temBook || p.temTabela ? "Sem data de envio" : "Nenhum documento enviado ainda"}</span>
+                <span className="text-xs text-ink-3">{p.documentosAtualizadosEm ? `Última atualização em ${dataCurta(p.documentosAtualizadosEm)}` : p.temBook || p.temTabela ? "Sem data de envio" : "Nenhum documento enviado ainda"}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Documento produto={p} tipo="book" rotulo="Book" tem={p.temBook} onAtualizado={trocar} />

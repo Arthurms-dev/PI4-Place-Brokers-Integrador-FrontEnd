@@ -7,6 +7,7 @@ import { LeadsToolbar } from "@/components/admin/leads/LeadsToolbar";
 import { ViewToggle } from "@/components/admin/leads/ViewToggle";
 import { Card } from "@/components/ui/Card";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { DEFAULT_FILTERS, filterLeads } from "@/lib/leadFilters";
 import { getLeads, getCorretores, updateLeadStatus, assignLead, convertLeadToCliente } from "@/services/admin/leads";
@@ -20,7 +21,6 @@ export default function LeadsPage() {
   const [leads, setLeads] = useState([]);
   const [view, setView] = useState("table");
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [selectedId, setSelectedId] = useState(null);
   const [actionError, setActionError] = useState("");
   const [assignNotice, setAssignNotice] = useState(null);
 
@@ -37,7 +37,10 @@ export default function LeadsPage() {
   }, [leads]);
 
   const filtered = useMemo(() => filterLeads(leads, filters), [leads, filters]);
-  const selected = leads.find((l) => l.id === selectedId) ?? null;
+  // O lead aberto fica no endereço: a busca do topo abre direto a ficha.
+  const ficha = useFichaNoEndereco(leads);
+  const selected = ficha.aberto;
+  const setSelectedId = (id) => ficha.abrir({ id });
 
   async function mutate(id, patch, request) {
     const previous = leads;
@@ -80,17 +83,14 @@ export default function LeadsPage() {
 
   return (
     <>
-      <section className="pb-page-header mb-1.5 flex flex-wrap items-start justify-between gap-4">
+      <section className="pb-page-header flex flex-wrap items-center justify-between gap-4 pb-0!">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p><h1 className="pb-page-title">Leads</h1>
-          <p className="mt-0.5 text-sm text-ink-2">
-            Contatos recebidos pelo formulário do site, do mais recente para o mais antigo.
-          </p>
+          <h1 className="pb-page-title">Leads</h1>
         </div>
         <ViewToggle value={view} onChange={setView} />
       </section>
 
-      <LeadsSummary leads={leads} />
+      <LeadsSummary leads={leads} status={filters.status} onStatus={(status) => setFilters((f) => ({ ...f, status }))} />
 
       <LeadsToolbar
         filters={filters}
@@ -108,7 +108,7 @@ export default function LeadsPage() {
 
       {view === "table" ? (
         <Card className="overflow-hidden p-0">
-          <LeadsTable leads={filtered} selectedId={selectedId} onSelect={setSelectedId} emptyMessage={emptyMessage} />
+          <LeadsTable leads={filtered} selectedId={selected?.id} onSelect={setSelectedId} emptyMessage={emptyMessage} />
         </Card>
       ) : (
         <LeadsKanban leads={filtered} onSelect={setSelectedId} onStatusChange={handleStatusChange} />
@@ -120,7 +120,7 @@ export default function LeadsPage() {
           corretores={corretores}
           assignNotice={assignNotice?.id === selected.id ? assignNotice.text : ""}
           onClose={() => {
-            setSelectedId(null);
+            ficha.fechar();
             setAssignNotice(null);
           }}
           onStatusChange={handleStatusChange}

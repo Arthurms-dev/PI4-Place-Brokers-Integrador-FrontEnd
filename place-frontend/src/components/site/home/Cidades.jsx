@@ -42,8 +42,9 @@ export default function Cidades({ itens, ativa, onEscolher }) {
   return (
     <section id="cidades" aria-labelledby="titulo-cidades" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-16 sm:px-6">
       <Reveal className="mb-5">
-        <h2 id="titulo-cidades" className="text-2xl font-semibold sm:text-3xl">Explore por cidade</h2>
-        <p className="mt-1 text-[14px] text-ink-2">Do litoral sul à Região Metropolitana.</p>
+        <p className="pb-site-eyebrow">Onde você quer morar</p>
+        <h2 id="titulo-cidades" className="text-2xl font-extrabold tracking-tight sm:text-[29px]">Explore por cidade</h2>
+        <p className="mt-1 text-sm text-ink-2">Do litoral sul à Região Metropolitana.</p>
       </Reveal>
       <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${outras.length ? "md:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-5"}`}>
         {destaque.map((g, i) => {
@@ -58,7 +59,7 @@ export default function Cidades({ itens, ativa, onEscolher }) {
                 <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-4">
                   <p className="text-lg font-semibold leading-tight">{g.cidade}</p>
-                  <p className="text-[12px] text-ink-2">{plural(g.total)}</p>
+                  <p className="text-xs text-ink-2">{plural(g.total)}</p>
                 </div>
               </button>
             </Reveal>
@@ -79,10 +80,10 @@ export default function Cidades({ itens, ativa, onEscolher }) {
               </span>
               <span>
                 <span className="block text-lg font-semibold leading-tight">Outras cidades</span>
-                <span className="block text-[12px] text-ink-2">
+                <span className="block text-xs text-ink-2">
                   {outras.length} cidades · {plural(totalOutras)}
                 </span>
-                <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-[13px] font-semibold">
+                <span className="mt-2 inline-flex min-h-6 items-center gap-1 text-sm font-semibold">
                   {mostrarOutras ? "Fechar" : "Ver todas"}
                   <Icon name="arrowRight" className={`size-4 text-[#f3c47a] transition-transform ${mostrarOutras ? "-rotate-90" : "rotate-90"}`} />
                 </span>
@@ -100,10 +101,10 @@ export default function Cidades({ itens, ativa, onEscolher }) {
                 type="button"
                 onClick={() => escolher(g.cidade)}
                 aria-pressed={ativa === g.cidade}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full border bg-[#0b203b] px-4 text-[14px] font-semibold text-white transition hover:bg-[#13315a] ${ativa === g.cidade ? "border-[#e9ad5a] ring-2 ring-[#e9ad5a]/40" : "border-[#0b203b]"}`}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border bg-[#0b203b] px-4 text-sm font-semibold text-white transition hover:bg-[#13315a] ${ativa === g.cidade ? "border-[#e9ad5a] ring-2 ring-[#e9ad5a]/40" : "border-[#0b203b]"}`}
               >
                 {g.cidade}
-                <span className="text-[12px] font-normal opacity-70">{g.total}</span>
+                <span className="text-xs font-normal opacity-70">{g.total}</span>
               </button>
             </li>
           ))}

@@ -11,6 +11,7 @@ import { SeletorPeriodo } from "@/components/admin/periodo/SeletorPeriodo";
 import { intervaloDoFiltro } from "@/lib/periodoDashboard";
 import { brl } from "@/lib/format";
 import { leadsPorOrigem } from "@/lib/origemLead";
+import { Numeros } from "@/components/ui/Numeros";
 import Contagem from "@/components/ui/Contagem";
 
 const FUNIL = [["novo", "Novos"], ["em_atendimento", "Em atendimento"], ["convertido", "Convertidos"], ["perdido", "Perdidos"]];
@@ -21,7 +22,7 @@ const listarLeadsAdmin = async () => (await getLeads()) ?? [];
 function Bloco({ titulo, atraso = 0, className = "", children }) {
   return (
     <section style={{ animationDelay: `${atraso}ms` }} className={`animate-fade-up rounded-2xl border border-line bg-card p-5 ${className}`}>
-      <h2 className="mb-4 text-[15px] font-semibold">{titulo}</h2>
+      <h2 className="mb-4 text-[0.9375rem] font-semibold">{titulo}</h2>
       {children}
     </section>
   );
@@ -36,7 +37,7 @@ function Barras({ itens, vazio, formato = (n) => n }) {
         <li key={i.rotulo}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate">{i.rotulo}</span>
-            <span className="shrink-0 text-ink-2">{formato(i.valor)}{i.extra ? <span className="ml-2 text-[12px] text-ink-3">{i.extra}</span> : null}</span>
+            <span className="shrink-0 text-ink-2">{formato(i.valor)}{i.extra ? <span className="ml-2 text-xs text-ink-3">{i.extra}</span> : null}</span>
           </div>
           <Meter pct={(i.valor / max) * 100} atraso={k * 70} className="mt-1.5" />
         </li>
@@ -66,9 +67,8 @@ export default function RelatoriosPage() {
     return (
       <div className="space-y-5">
         <div className="animate-fade-up">
-          <p className="pb-eyebrow">Inteligência de negócio</p>
-          <h1 className="text-xl font-semibold">Relatórios</h1>
-          <p className="text-[13px] text-ink-2">Corretores e equipes no ranking por VGV, com o período anterior.</p>
+          <h1 className="pb-page-title">Relatórios</h1>
+          <p className="text-sm text-ink-2">Corretores e equipes no ranking por VGV, com o período anterior.</p>
         </div>
         {abas}
         <DesempenhoPage cargo="admin" embutido />
@@ -162,9 +162,8 @@ function RelatorioVendas({ abas }) {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Inteligência de negócio</p>
-          <h1 className="text-xl font-semibold">Relatórios</h1>
-          <p className="text-[13px] text-ink-2">Desempenho de vendas, leads e visitas no período.</p>
+          <h1 className="pb-page-title">Relatórios</h1>
+          <p className="text-sm text-ink-2">Desempenho de vendas, leads e visitas no período.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <SeletorPeriodo filtro={filtro} onMudar={setFiltro} comTudo />
@@ -180,14 +179,7 @@ function RelatorioVendas({ abas }) {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-card" />)}</div>
       ) : (
         <div key={JSON.stringify(filtro)} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1 xl:grid-cols-5">
-            {indicadores.map(([rotulo, valor, destaque], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{valor}</p>
-              </div>
-            ))}
-          </div>
+          <Numeros className="animate-fade-up" itens={indicadores.map(([rotulo, valor, destaque]) => ({ rotulo, valor, destaque }))} />
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Bloco titulo="VGV por empreendimento" atraso={120} className="lg:col-span-2">
@@ -200,7 +192,7 @@ function RelatorioVendas({ abas }) {
               <Barras itens={r.agenda} vazio="Sem agendamentos no período." />
             </Bloco>
             <Bloco titulo="Leads por origem e campanha" atraso={360} className="lg:col-span-2">
-              <p className="-mt-2 mb-4 text-[12px] text-ink-3">A campanha vem do link do anúncio (utm). Lead que chegou sem link marcado aparece como "Site, sem campanha".</p>
+              <p className="-mt-2 mb-4 text-xs text-ink-3">A campanha vem do link do anúncio (utm). Lead que chegou sem link marcado aparece como "Site, sem campanha".</p>
               {r.porOrigem.length ? <Barras itens={r.porOrigem} /> : <Vazio>Sem leads no período.</Vazio>}
             </Bloco>
           </div>

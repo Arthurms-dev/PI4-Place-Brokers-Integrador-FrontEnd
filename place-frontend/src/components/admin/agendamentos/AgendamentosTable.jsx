@@ -19,7 +19,7 @@ export default function AgendamentosTable({ agendamentos = [], onSelecionar }) {
       {/* PC: tabela */}
       <div className="hidden overflow-x-auto rounded-2xl border border-line bg-card md:block">
         <table className="min-w-full text-sm">
-          <thead className="border-b border-line-soft text-left text-xs font-medium uppercase tracking-wide text-ink-3">
+          <thead className="border-b border-line-soft text-left text-xs font-medium text-ink-3">
             <tr>
               {["Data/hora", "Tipo", "Cliente", "Corretor", "Imóvel", "Status"].map((t) => (
                 <th key={t} className="px-4 py-3">{t}</th>
@@ -51,12 +51,12 @@ export default function AgendamentosTable({ agendamentos = [], onSelecionar }) {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-gold">{formatarDataHora(a.dataHora)}</p>
+                  <p className="text-sm font-semibold text-gold">{formatarDataHora(a.dataHora)}</p>
                   <p className="truncate font-semibold">{a.cliente?.nome ?? "—"}</p>
                 </div>
                 <AgendamentoStatusBadge status={a.status} />
               </div>
-              <p className="truncate text-[13px] text-ink-2">
+              <p className="truncate text-sm text-ink-2">
                 {a.corretor?.nome ?? "—"} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}
               </p>
             </button>

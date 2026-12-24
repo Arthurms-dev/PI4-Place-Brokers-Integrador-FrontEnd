@@ -2,18 +2,35 @@ import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Meter } from "@/components/admin/dashboard/charts";
 import { Vazio } from "@/components/admin/equipe/ui";
-import { Pendencias } from "@/components/viabilizador/Pendencias";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { Numeros } from "@/components/ui/Numeros";
 import Contagem from "@/components/ui/Contagem";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { ESCALA_MINIMA, MSG_SEM_CONSTRUTORA, getOportunidades, plural } from "@/services/viabilizador";
+import { ESCALA_MINIMA, LINK_PENDENCIA, MSG_SEM_CONSTRUTORA, ROTULO_PENDENCIA, getOportunidades, plural } from "@/services/viabilizador";
 import { brl } from "@/lib/format";
 
+
+/** "Sem preço informado, sem localização no mapa" */
+function emFrase(pendencias) {
+  return pendencias.map((k, i) => (i ? ROTULO_PENDENCIA[k].charAt(0).toLowerCase() + ROTULO_PENDENCIA[k].slice(1) : ROTULO_PENDENCIA[k])).join(", ");
+}
+
+/** Leva para a tela que resolve a pendência; a que só o admin resolve não tem botão. */
+function Resolver({ pendencias, nome }) {
+  const k = pendencias.find((x) => LINK_PENDENCIA[x]);
+  if (!k) return <span className="shrink-0 text-xs text-ink-2">com o admin</span>;
+  return (
+    <Link to={LINK_PENDENCIA[k]} aria-label={`Resolver ${nome}`} className="inline-flex h-11 shrink-0 items-center rounded-xl border border-gold/50 px-4 text-sm font-semibold text-gold transition-colors hover:bg-gold/10">
+      Resolver
+    </Link>
+  );
+}
 
 function Bloco({ titulo, acao, atraso = 0, children }) {
   return (
     <section style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
+        <h2 className="text-lg font-bold tracking-tight">{titulo}</h2>
         {acao}
       </div>
       {children}
@@ -50,9 +67,8 @@ export default function ViabilizadorInicioPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Área do viabilizador</p>
-        <h1 className="text-2xl font-semibold">Olá, {(user.name ?? "").split(" ")[0]}!</h1>
-        <p className="text-[13px] text-ink-2">{dados?.construtora ? `${dados.construtora.nome} — ` : ""}mantenha os produtos atualizados e veja onde há procura (últimos 30 dias).</p>
+        <h1 className="pb-page-title">Olá, {(user.name ?? "").split(" ")[0]}</h1>
+        <p className="text-sm text-ink-2">{dados?.construtora ? `${dados.construtora.nome}, últimos 30 dias` : "Últimos 30 dias"}</p>
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
@@ -61,19 +77,12 @@ export default function ViabilizadorInicioPage() {
         <Vazio>{dados.construtora ? `Nenhum empreendimento da ${dados.construtora.nome} cadastrado ainda.` : MSG_SEM_CONSTRUTORA}</Vazio>
       ) : dados && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              ["Meus produtos", r.produtos, (n) => Math.round(n), false],
-              ["Visualizações", r.visualizacoes, (n) => Math.round(n), false],
-              ["Leads", r.leads, (n) => Math.round(n), false],
-              ["VGV confirmado", r.vgv, (n) => brl(n), true],
-            ].map(([rotulo, valor, formato, destaque], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}><Contagem valor={valor} formato={formato} /></p>
-              </div>
-            ))}
-          </div>
+          <Numeros itens={[
+            { rotulo: "VGV confirmado", valor: <Contagem valor={r.vgv} formato={(n) => brl(n)} />, destaque: true },
+            { rotulo: "Visualizações", valor: <Contagem valor={r.visualizacoes} formato={(n) => Math.round(n)} /> },
+            { rotulo: "Leads", valor: <Contagem valor={r.leads} formato={(n) => Math.round(n)} /> },
+            { rotulo: "Meus produtos", valor: <Contagem valor={r.produtos} formato={(n) => Math.round(n)} />, to: "/viabilizador/produtos" },
+          ]} />
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Bloco titulo={pendentes.length ? `Para atualizar (${pendentes.length})` : "Tudo em dia"} atraso={140} acao={null}>
@@ -82,24 +91,29 @@ export default function ViabilizadorInicioPage() {
               ) : (
                 <ul className="divide-y divide-line-soft">
                   {pendentes.map((p) => (
-                    <li key={p.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
-                      <p className="truncate text-sm font-medium">{p.nome}</p>
-                      <Pendencias lista={p.pendencias} />
+                    <li key={p.id} className="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
+                      <FotoImovel src={p.capaUrl} className="size-14 sm:h-16 sm:w-20" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[0.9375rem] font-bold">{p.nome}</p>
+                        <p className="text-sm text-gold">{emFrase(p.pendencias)}</p>
+                      </div>
+                      <Resolver pendencias={p.pendencias} nome={p.nome} />
                     </li>
                   ))}
                 </ul>
               )}
             </Bloco>
 
-            <Bloco titulo="Mais procurados" atraso={200} acao={<Link to="/viabilizador/oportunidades" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver todos</Link>}>
+            <Bloco titulo="Mais procurados" atraso={200} acao={<Link to="/viabilizador/oportunidades" className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">Ver todos</Link>}>
               <ul className="space-y-4">
                 {top.map((p, i) => (
-                  <li key={p.id}>
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
-                      <span className="min-w-0 truncate">{p.nome}</span>
-                      <span className="text-[12px] text-ink-3">{plural(p.visualizacoes, "visualização", "visualizações")} · {plural(p.leads, "lead", "leads")} · {plural(p.visitas, "visita", "visitas")}</span>
+                  <li key={p.id} className="flex items-center gap-3.5">
+                    <FotoImovel src={p.capaUrl} className="h-16 w-20" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[0.9375rem] font-bold">{p.nome}</p>
+                      <p className="truncate text-sm text-ink-2">{plural(p.visualizacoes, "visualização", "visualizações")}, {plural(p.leads, "lead", "leads")}, {plural(p.visitas, "visita", "visitas")}</p>
+                      <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 80} className="mt-2" />
                     </div>
-                    <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 80} className="mt-1.5" />
                   </li>
                 ))}
               </ul>

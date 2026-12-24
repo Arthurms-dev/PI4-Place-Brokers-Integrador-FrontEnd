@@ -13,25 +13,25 @@ function Objecao({ o, aberta, onAlternar }) {
           <Icon name="messageCircle" className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <b className="block text-[15px] font-semibold leading-snug">“{o.frase}”</b>
-          <small className="mt-0.5 block text-[12px] text-ink-3">{TEMAS[o.tema]}</small>
+          <b className="block text-[0.9375rem] font-semibold leading-snug">“{o.frase}”</b>
+          <small className="mt-0.5 block text-xs text-ink-3">{TEMAS[o.tema]}</small>
         </span>
         <Icon name="chevronDown" className={`mt-1 size-5 shrink-0 text-ink-3 transition-transform ${aberta ? "rotate-180" : ""}`} />
       </button>
       {aberta && (
-        <div className="space-y-3 border-t border-line-soft p-4 text-[14px] leading-relaxed">
+        <div className="space-y-3 border-t border-line-soft p-4 text-sm leading-relaxed">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold">O que costuma estar por trás</p>
+            <p className="text-xs font-semibold text-gold">O que costuma estar por trás</p>
             <p className="mt-1 text-ink-2">{o.porTras}</p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gold">Caminho</p>
+            <p className="text-xs font-semibold text-gold">Caminho</p>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-ink-2">
               {o.caminho.map((passo) => <li key={passo}>{passo}</li>)}
             </ol>
           </div>
           <div className="rounded-xl border-l-2 border-gold bg-card-2 px-3.5 py-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">Exemplo de fala</p>
+            <p className="text-xs font-semibold text-ink-3">Exemplo de fala</p>
             <p className="mt-1 italic text-ink">“{o.exemplo}”</p>
           </div>
         </div>
@@ -55,9 +55,8 @@ export default function TreinamentoPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="pb-eyebrow">Treinamento</p>
-        <h1 className="text-xl font-semibold">Treinamento: quebra de objeções</h1>
-        <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
+        <h1 className="pb-page-title">Treinamento: quebra de objeções</h1>
+        <p className="mt-1 max-w-2xl text-sm text-ink-2">
           Material de estudo para quem está começando. São caminhos, não scripts: adapte ao seu jeito de falar.
           A regra de ouro vale para todas: o cliente só cede quando enxerga a vantagem para ele.
         </p>
@@ -72,7 +71,7 @@ export default function TreinamentoPage() {
       <div className="flex flex-wrap gap-2">
         {[["", "Todas"], ...Object.entries(TEMAS)].map(([k, rotulo]) => (
           <button key={k} type="button" onClick={() => setTema(k)} aria-pressed={tema === k}
-            className={`shrink-0 rounded-full border px-4 py-2 text-[13px] ${tema === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm ${tema === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
             {rotulo}
           </button>
         ))}
@@ -88,7 +87,7 @@ export default function TreinamentoPage() {
         </ul>
       )}
 
-      <p className="text-[12px] text-ink-3">Conteúdo de exemplo para a gerência revisar e completar com o jeito Place de atender.</p>
+      <p className="text-xs text-ink-3">Conteúdo de exemplo para a gerência revisar e completar com o jeito Place de atender.</p>
     </div>
   );
 }

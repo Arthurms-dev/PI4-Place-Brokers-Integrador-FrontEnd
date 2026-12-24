@@ -1,6 +1,6 @@
 import { precoDoEmpreendimento, prazoDoEmpreendimento } from "./precoCatalogo";
 
-/** Endereço público do empreendimento (abre a janela dele por cima da home). */
+/** Endereço público do empreendimento (a página dele). */
 export function linkPublicoDoEmpreendimento(emp, origem = typeof window !== "undefined" ? window.location.origin : "") {
   return `${String(origem).replace(/\/+$/, "")}/imoveis/${encodeURIComponent(emp.id)}`;
 }

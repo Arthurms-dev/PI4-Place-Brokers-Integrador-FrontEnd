@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 import { Footer } from "./Footer";
+import { BarraInferior } from "./BarraInferior";
 
-export function AdminShell({ user, children, items, home, promo }) {
+export function AdminShell({ user, children, items, home, promo, atalhos }) {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -18,10 +19,13 @@ export function AdminShell({ user, children, items, home, promo }) {
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} items={items} home={home} promo={promo} />
 
       <div className="flex min-w-0 flex-col pb-shell-content">
-        <Topbar user={user} menuOpen={menuOpen} onMenuToggle={() => setMenuOpen((v) => !v)} home={home} items={items} />
+        <Topbar user={user} home={home} items={items} />
         <main id="painel-conteudo" className="pb-main flex min-w-0 flex-1 flex-col gap-6 px-4 pb-12 pt-7 sm:px-6 lg:px-8 lg:pt-9 xl:px-10">{children}</main>
         <Footer />
+        <div className="pb-barra-espaco lg:hidden" aria-hidden="true" />
       </div>
+      {/* Cargo com até 3 telas: elas já cabem na barra, sem o botão "Menu". */}
+      <BarraInferior atalhos={atalhos ?? items} menuOpen={menuOpen} onMenuToggle={atalhos && (() => setMenuOpen((v) => !v))} />
     </div>
   );
 }

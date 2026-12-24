@@ -30,7 +30,7 @@ function Foto({ foto, titulo, indice, principal, perto, className }) {
 }
 
 /** Galeria pública responsiva; somente URLs entregues pelo catálogo e filtradas pela camada de dados. */
-export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendimento' }) {
+export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendimento', capa = null }) {
   const fotos = useMemo(() => Array.isArray(imagens) ? imagens.filter((f) => f?.src) : [], [imagens]);
   const [atual, setAtual] = useState(0);
   const [ampliada, setAmpliada] = useState(false);
@@ -101,11 +101,14 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
       <p className="max-w-xs text-xs text-white/60">Peça mais imagens deste empreendimento ao especialista.</p>
     </div>
   );
+  const mosaico = fotos.length > 2;
   const foco = fotos[Math.min(atual, fotos.length - 1)];
 
   return (
     <section aria-label={`Fotos de ${titulo}`} className="min-w-0 space-y-3">
-      <div className="relative overflow-hidden rounded-2xl bg-[#122842] shadow-lg shadow-[#08152b]/10">
+      <div className={mosaico ? 'grid gap-2.5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''}>
+      {/* No celular a foto vai de borda a borda; no computador, as duas seguintes aparecem ao lado. */}
+      <div data-foto-detalhe className="relative overflow-hidden rounded-2xl bg-[#122842] bg-cover bg-center max-sm:-mx-4 max-sm:rounded-none" style={capa ? { backgroundImage: `url("${capa}")` } : undefined}>
         <div
           ref={trilho}
           aria-label="Galeria do empreendimento. Deslize horizontalmente para ver outras fotos."
@@ -114,7 +117,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             const el = evento.currentTarget;
             if (el.clientWidth) setAtual(Math.max(0, Math.min(fotos.length - 1, Math.round(el.scrollLeft / el.clientWidth))));
           }}
-          className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] sm:aspect-[16/10] [&::-webkit-scrollbar]:hidden"
+          className="flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(33rem,64vh)] [&::-webkit-scrollbar]:hidden"
         >
           {fotos.map((foto, i) => (
             <div key={`${foto.src}-${i}`} className="h-full w-full shrink-0 snap-center overflow-hidden">
@@ -122,18 +125,14 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             </div>
           ))}
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/40 to-transparent" />
-        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#08152b]/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
-          {fotos.length} {fotos.length === 1 ? 'imagem' : 'imagens'}
-        </span>
         <button
           ref={expandirRef}
           type="button"
           onClick={() => setAmpliada(true)}
           aria-label="Ampliar foto selecionada"
-          className="absolute right-3 top-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#08152b]/85 px-4 text-xs font-semibold text-white backdrop-blur transition hover:bg-[#08152b] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]"
+          className="absolute bottom-3 right-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/95 px-4 text-sm font-bold text-[#0b203b] shadow-lg transition hover:bg-white focus-visible:outline-2 focus-visible:outline-[#e9ad5a]"
         >
-          <span aria-hidden="true">⛶</span> Ampliar
+          {fotos.length > 1 ? `Ver as ${fotos.length} fotos` : 'Ampliar'}
         </button>
         <span aria-live="polite" className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#08152b]/85 px-3 py-1.5 text-xs text-white">
           {atual + 1} / {fotos.length}
@@ -143,8 +142,19 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
           <button type="button" disabled={atual === fotos.length - 1} aria-label="Próxima foto" onClick={() => irPara(atual + 1)} className="absolute right-2 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-full bg-[#08152b]/80 text-2xl text-white disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-[#e9ad5a] sm:right-3">›</button>
         </>}
       </div>
+      {mosaico && (
+        <div className="hidden min-h-0 gap-2.5 lg:grid lg:grid-rows-2">
+          {fotos.slice(1, 3).map((foto, i) => (
+            <button key={`lado-${foto.src}`} type="button" onClick={() => { irPara(i + 1); setAmpliada(true); }} aria-label={`Ampliar foto ${i + 2}`}
+              className="group relative min-h-0 overflow-hidden rounded-2xl bg-[#122842] focus-visible:outline-2 focus-visible:outline-[#e9ad5a]">
+              <img src={foto.src} alt="" decoding="async" className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </button>
+          ))}
+        </div>
+      )}
+      </div>
       {fotos.length > 1 && <>
-        <div aria-label="Miniaturas das fotos" className="flex max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin]">
+        <div aria-label="Miniaturas das fotos" className={`max-w-full hidden sm:flex ${mosaico ? 'lg:hidden' : ''} gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin]`}>
           {fotos.map((foto, i) => (
             <button
               key={`miniatura-${foto.src}-${i}`}
@@ -158,9 +168,7 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
             </button>
           ))}
         </div>
-        <p className="text-center text-xs text-ink-3 sm:hidden">Deslize a foto para navegar pela galeria.</p>
       </>}
-      <p className="px-1 text-xs leading-relaxed text-ink-3">Imagens de apresentação do empreendimento. Acabamentos e características devem ser confirmados com o especialista.</p>
 
       {ampliada && createPortal(
         <div role="dialog" aria-modal="true" aria-label={`Imagem ampliada — ${titulo}`} className="fixed inset-0 z-[100] flex flex-col bg-[#050b15]/98 p-3 text-white sm:p-6">

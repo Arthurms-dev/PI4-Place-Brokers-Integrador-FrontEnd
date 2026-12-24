@@ -38,7 +38,7 @@ const idDaSecao = (titulo) => `secao-${titulo.normalize("NFD").replace(/[\u0300-
 function Secao({ titulo, children }) {
   return (
     <fieldset id={idDaSecao(titulo)} className="scroll-mt-24 space-y-3.5 border-t border-line-soft pt-4">
-      <legend className="-mt-7 mb-1 bg-card pr-3 text-[13px] font-semibold text-gold">{titulo}</legend>
+      <legend className="-mt-7 mb-1 bg-card pr-3 text-sm font-semibold text-gold">{titulo}</legend>
       {children}
     </fieldset>
   );
@@ -51,7 +51,7 @@ function Arquivo({ rotulo, accept, arquivo, onChange, dica, erro }) {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs text-ink-2">{rotulo}</div>
-          <div className="truncate text-[13px]">{arquivo ? arquivo.name : dica}</div>
+          <div className="truncate text-sm">{arquivo ? arquivo.name : dica}</div>
         </div>
         <div className="flex shrink-0 gap-2">
           {arquivo && <button type="button" onClick={() => onChange(null)} className="h-11 rounded-xl border border-line px-3 text-sm text-ink-2 hover:text-danger">Remover</button>}
@@ -550,7 +550,7 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-xs text-ink-2">Galeria de fotos</div>
-                    <div className="text-[13px]">{arquivos.galeria.length ? `${arquivos.galeria.length} de 20 fotos` : "Até 20 fotos"}</div>
+                    <div className="text-sm">{arquivos.galeria.length ? `${arquivos.galeria.length} de 20 fotos` : "Até 20 fotos"}</div>
                   </div>
                   <label className="inline-flex h-11 cursor-pointer items-center rounded-xl border border-line px-4 text-sm transition-colors hover:border-gold">
                     Adicionar

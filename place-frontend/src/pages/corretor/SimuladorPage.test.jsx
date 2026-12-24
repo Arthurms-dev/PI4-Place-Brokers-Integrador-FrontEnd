@@ -12,7 +12,7 @@ const abrir = (endereco = "/corretor/simulador") => render(<MemoryRouter initial
 const limpo = (s) => s.replace(/\s/g, " ");
 const temTexto = (t) => expect(limpo(document.body.textContent)).toContain(t);
 
-async function responder(u, { nascimento = "2001-01-10", financiamento = "Não" } = {}) {
+async function responder(u, { nascimento = "10012001", financiamento = "Não" } = {}) {
   await u.type(screen.getByLabelText("Renda bruta da família"), "310000");
   const data = screen.getByLabelText("Data de nascimento");
   await u.type(data, nascimento);
@@ -71,7 +71,7 @@ describe("simulador do corretor", () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=7");
     await screen.findByDisplayValue("Residencial Teste");
-    await responder(u, { nascimento: "1960-05-10" });
+    await responder(u, { nascimento: "10051960" });
     for (const seguro of [/Seguro A/, /Seguro B/, /Seguro C/]) {
       await u.click(screen.getByRole("button", { name: seguro }));
       expect(screen.getByRole("button", { name: /Ver as \d+ parcelas/ })).toBeInTheDocument();

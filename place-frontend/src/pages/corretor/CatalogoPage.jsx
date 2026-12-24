@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { rotaBaseCatalogo } from "@/lib/rotasCatalogo";
 import { Icon } from "@/components/ui/Icon";
-import { CAMPO, Folha, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { Folha, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { Abas } from "@/components/ui/Abas";
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { STATUS, buscarEmpreendimentoPorId, formatarFaixa, listarEmpreendimentos, listarDocumentosComerciais, urlDoDocumento, urlDoDocumentoPorId } from "@/services/empreendimentos";
 import { SEGMENTOS, prazoDoEmpreendimento, precoDoEmpreendimento } from "@/lib/precoCatalogo";
@@ -131,7 +133,7 @@ function Compartilhar({ emp }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[12px] text-ink-3">Mandar para o cliente: vai o link com fotos, valores e mapa (book e tabela ficam para a reunião).</p>
+      <p className="text-xs text-ink-3">Mandar para o cliente: vai o link com fotos, valores e mapa (book e tabela ficam para a reunião).</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
         <a href={linkWhatsApp(texto)} target="_blank" rel="noreferrer"
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] px-4 text-sm font-semibold text-white transition hover:brightness-110">
@@ -186,7 +188,7 @@ function Detalhe({ resumo, onClose }) {
           <Selo tom={TOM_STATUS[emp.status] ?? "neutro"}>{STATUS[emp.status]?.label ?? emp.status}</Selo>
           {!emp.publicado && <Selo tom="neutro">Rascunho</Selo>}
           {!emp.disponivel && <Selo tom="perigo">Indisponível</Selo>}
-          {emp.construtora?.nome && <span className="text-[13px] text-ink-2">Construtora: {emp.construtora.nome}</span>}
+          {emp.construtora?.nome && <span className="text-sm text-ink-2">Construtora: {emp.construtora.nome}</span>}
         </div>
         <p className="flex items-center gap-1.5 text-sm text-ink-2"><Icon name="mapPin" className="size-4 text-gold" /> {[emp.endereco, emp.bairro, `${emp.cidade}/${emp.uf}`].filter(Boolean).join(" · ")}</p>
 
@@ -194,15 +196,15 @@ function Detalhe({ resumo, onClose }) {
           <dl className="grid grid-cols-2 gap-3">
             {dados.map(([rotulo, valor]) => (
               <div key={rotulo} className="rounded-xl border border-line-soft bg-card-2 p-3">
-                <dt className="text-[12px] text-ink-3">{rotulo}</dt>
-                <dd className="mt-0.5 text-[15px] font-semibold">{valor}</dd>
+                <dt className="text-xs text-ink-3">{rotulo}</dt>
+                <dd className="mt-0.5 text-[0.9375rem] font-semibold">{valor}</dd>
               </div>
             ))}
           </dl>
         )}
         <DadosParaDecidir interno andamento={emp.status !== "pronto" ? lerAndamento(emp) : null} evolucao={emp.evolucao_preco ?? null} fatos={fatosVisiveis(emp)} />
         {emp.descricao && <p className="text-sm leading-relaxed text-ink-2">{emp.descricao}</p>}
-        {emp.lazer?.length > 0 && <div className="flex flex-wrap gap-2">{emp.lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1 text-[12px] text-ink-2">{l}</span>)}</div>}
+        {emp.lazer?.length > 0 && <div className="flex flex-wrap gap-2">{emp.lazer.map((l) => <span key={l} className="rounded-full border border-line px-3 py-1 text-xs text-ink-2">{l}</span>)}</div>}
 
         <DocumentosCorretor empreendimentoId={emp.id} temBook={emp.tem_book} temTabela={emp.tem_tabela} />
 
@@ -215,7 +217,7 @@ function Detalhe({ resumo, onClose }) {
                 <MiniMapa lat={emp.latitude} lng={emp.longitude} />
               </Suspense>
             </div>
-            {emp.localizacao_aproximada && <p className="text-[12px] text-ink-3">Localização aproximada (centro do bairro ou da rua). Confirme o endereço com a construtora antes de mandar para o cliente.</p>}
+            {emp.localizacao_aproximada && <p className="text-xs text-ink-3">Localização aproximada (centro do bairro ou da rua). Confirme o endereço com a construtora antes de mandar para o cliente.</p>}
             <a href={linkGoogleMaps({ nome: emp.nome, endereco: emp.endereco, bairro: emp.bairro, cidade: emp.cidade, uf: emp.uf, latitude: emp.latitude, longitude: emp.longitude, aproximada: emp.localizacao_aproximada })} target="_blank" rel="noreferrer"
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium transition-colors hover:border-gold">
               <Icon name="mapPin" className="size-4 text-gold" /> Ver no Google Maps
@@ -245,7 +247,7 @@ function Cartao({ e, indice, onAbrir }) {
     <li style={{ animationDelay: `${Math.min(indice, 6) * 55}ms` }} className="animate-fade-up min-w-0">
       <button type="button" onClick={() => onAbrir(e)}
         className="group flex w-full gap-3 overflow-hidden rounded-2xl border border-line bg-card p-2.5 text-left transition duration-300 hover:border-gold/60 sm:block sm:p-0 sm:hover:-translate-y-1 sm:hover:shadow-xl sm:hover:shadow-black/30">
-        <div className="relative aspect-4/3 w-24 shrink-0 overflow-hidden rounded-xl bg-card-2 sm:aspect-16/10 sm:w-full sm:rounded-none">
+        <div className="relative aspect-4/3 w-28 shrink-0 self-start overflow-hidden rounded-xl bg-card-2 sm:aspect-16/10 sm:w-full sm:rounded-none">
           {e.capa_url ? <img src={e.capa_miniatura_url || e.capa_url} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="grid size-full place-items-center text-gold/60"><Icon name="building" className="size-8" /></div>}
           <div className="absolute left-3 top-3 hidden gap-1.5 sm:flex">
             <Fase status={e.status} className="rounded-full bg-page/85 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur" />
@@ -254,22 +256,15 @@ function Cartao({ e, indice, onAbrir }) {
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-1 py-0.5 sm:space-y-1.5 sm:p-4">
-          <h3 className="truncate text-[15px] font-semibold sm:text-base">{e.nome}</h3>
-          <p className="truncate text-[12px] text-ink-2 sm:text-[13px]">
+          <h3 className="truncate text-[0.9375rem] font-semibold sm:text-base">{e.nome}</h3>
+          <p className="truncate text-xs text-ink-2 sm:text-sm">
             <Fase status={e.status} className="mr-1 text-ink-2 sm:hidden" />
             <span className="sm:hidden">· </span>{[e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ")}
           </p>
-          <p className={cn("truncate text-[13px]", preco.temValor ? "font-semibold text-gold" : "text-ink-3")}>
-            {preco.temValor ? (
-              <>
-                {/* No celular "a partir de R$ 499/mês" já diz que é parcela; o rótulo completo vai a partir do tablet. */}
-                <span className="hidden sm:inline">{preco.rotulo} </span>
-                <span className="sm:hidden">A partir de </span>
-                {preco.valor}{preco.sufixo}
-              </>
-            ) : "Valores sob consulta"}
+          <p className={cn("truncate text-sm", preco.temValor ? "font-semibold text-gold" : "text-ink-3")}>
+            {preco.temValor ? `${preco.rotulo} ${preco.valor}${preco.sufixo}` : "Valores sob consulta"}
           </p>
-          {detalhes.length > 0 && <p className="truncate text-[12px] text-ink-3 sm:whitespace-normal sm:text-[13px]">{detalhes.join(" · ")}</p>}
+          {detalhes.length > 0 && <p className="truncate text-xs text-ink-3 sm:whitespace-normal sm:text-sm">{detalhes.join(" · ")}</p>}
           {(e.tem_book || e.tem_tabela || !e.disponivel || !e.publicado) && (
             <div className="flex flex-wrap gap-1.5 pt-0.5">
               {e.tem_book && <Selo tom="ok">Book</Selo>}
@@ -339,40 +334,32 @@ export default function CatalogoPage({ modo = "catalogo" }) {
     <div className="space-y-5">
       <div className="animate-fade-up space-y-3">
         <div>
-          <h1 className="text-xl font-semibold">Empreendimentos</h1>
-          <p className="text-[13px] text-ink-2">{books ? "Abra o book e a tabela de preços de cada empreendimento." : "Fotos, valores, prazo e localização de cada produto."}</p>
+          <h1 className="pb-page-title">Empreendimentos</h1>
+          <p className="text-sm text-ink-2">{books ? "Abra o book e a tabela de preços de cada empreendimento." : "Fotos, valores, prazo e localização de cada produto."}</p>
         </div>
         <AbasCatalogo />
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
-      <div className="space-y-2">
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, bairro ou cidade" aria-label="Buscar" className={`${CAMPO} border-line focus:border-gold`} />
-        <div className="flex flex-wrap gap-2">
-          {[["", "Todos", lista.length], ...segmentos].map(([k, rotulo, n]) => (
-            <button key={k || "todos"} type="button" onClick={() => setSegmento(k)} aria-pressed={segmento === k}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] ${segmento === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-              {rotulo} <span className="text-ink-3">{n}</span>
-            </button>
-          ))}
-          <button type="button" role="switch" aria-checked={soDisponiveis} onClick={() => setSoDisponiveis((v) => !v)}
-            className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] ${soDisponiveis ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            Só disponíveis
-          </button>
-        </div>
-        <div className={`grid gap-2 ${books ? "" : "grid-cols-2"} sm:max-w-md`}>
-          <select value={cidade} onChange={(e) => setCidade(e.target.value)} aria-label="Cidade" className={`${CAMPO} border-line`}>
+      <div className="space-y-3">
+        <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, bairro ou cidade" ativos={[cidade, status, soDisponiveis].filter(Boolean).length}>
+          <select value={cidade} onChange={(e) => setCidade(e.target.value)} aria-label="Cidade" className={FILTRO}>
             <option value="">Cidade: todas</option>
             {cidades.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           {!books && (
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Fase" className={`${CAMPO} border-line`}>
+            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Fase" className={FILTRO}>
               <option value="">Fase: todas</option>
               {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             </select>
           )}
-        </div>
+          <button type="button" role="switch" aria-checked={soDisponiveis} onClick={() => setSoDisponiveis((v) => !v)}
+            className={`h-12 shrink-0 rounded-xl border px-4 text-sm ${soDisponiveis ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
+            Só disponíveis
+          </button>
+        </BarraDeFiltros>
+        <Abas itens={[["", "Todos", lista.length], ...segmentos]} ativa={segmento} onEscolher={setSegmento} rotulo="Segmento" />
       </div>
 
       {carregando ? (
@@ -385,7 +372,7 @@ export default function CatalogoPage({ modo = "catalogo" }) {
             <li key={e.id} className="animate-fade-in flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{e.nome}</p>
-                <p className="truncate text-[13px] text-ink-3">{e.bairro} · {e.cidade}/{e.uf}</p>
+                <p className="truncate text-sm text-ink-3">{e.bairro} · {e.cidade}/{e.uf}</p>
               </div>
               <div className="min-w-0 flex-1 sm:max-w-[500px]"><DocumentosCorretor empreendimentoId={e.id} temBook={e.tem_book} temTabela={e.tem_tabela} /></div>
             </li>

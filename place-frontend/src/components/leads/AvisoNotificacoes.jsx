@@ -41,8 +41,8 @@ export function AvisoNotificacoes({
     if (!dispensado && estado === "indisponivel" && precisaInstalarNoIOS()) {
       return (
         <Cartao onDispensar={dispensar}>
-          <b className="block text-[14px] font-medium">Receba os avisos no iPhone</b>
-          <span className="block text-[12px] text-ink-2">Toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra a Place por lá e ative os avisos.</span>
+          <b className="block text-sm font-medium">Receba os avisos no iPhone</b>
+          <span className="block text-xs text-ink-2">Toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Abra a Place por lá e ative os avisos.</span>
         </Cartao>
       );
     }
@@ -71,21 +71,21 @@ export function AvisoNotificacoes({
   if (estado === "bloqueado") {
     return (
       <Cartao onDispensar={dispensar}>
-        <b className="block text-[14px] font-medium">Notificações bloqueadas</b>
-        <span className="block text-[12px] text-ink-2">Para receber os avisos, libere as notificações deste site nas configurações do navegador.</span>
+        <b className="block text-sm font-medium">Notificações bloqueadas</b>
+        <span className="block text-xs text-ink-2">Para receber os avisos, libere as notificações deste site nas configurações do navegador.</span>
       </Cartao>
     );
   }
 
   return (
     <Cartao onDispensar={dispensar}>
-      <b className="block text-[14px] font-medium">{titulo}</b>
-      <span className="block text-[12px] text-ink-2">{texto}</span>
+      <b className="block text-sm font-medium">{titulo}</b>
+      <span className="block text-xs text-ink-2">{texto}</span>
       <button type="button" onClick={ativar} disabled={ocupado}
-        className="mt-2 inline-flex h-11 items-center gap-2 rounded-lg bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408] disabled:opacity-60">
+        className="mt-2 inline-flex h-11 items-center gap-2 rounded-lg bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] disabled:opacity-60">
         <Icon name="bell" className="size-4" /> {ocupado ? "Ativando..." : "Ativar avisos"}
       </button>
-      {erro && <p role="alert" className="mt-1 text-[12px] text-danger">{erro}</p>}
+      {erro && <p role="alert" className="mt-1 text-xs text-danger">{erro}</p>}
     </Cartao>
   );
 }

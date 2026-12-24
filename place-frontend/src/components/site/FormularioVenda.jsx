@@ -66,7 +66,7 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
         <p className="text-sm text-ink-2">
           Recebemos os dados do seu imóvel. <strong className="text-ink">Um corretor da Place liga para combinar a avaliação</strong>, sem compromisso.
         </p>
-        <button type="button" onClick={() => { setF(VAZIO); setEnviado(false); }} className="min-h-11 text-[13px] font-semibold text-gold underline-offset-4 hover:underline">
+        <button type="button" onClick={() => { setF(VAZIO); setEnviado(false); }} className="min-h-11 text-sm font-semibold text-gold underline-offset-4 hover:underline">
           Cadastrar outro imóvel
         </button>
       </div>
@@ -129,7 +129,7 @@ export default function FormularioVenda({ canal = CANAL_VENDA }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-2.5 text-[12px] leading-snug text-ink-2">
+      <label className="flex items-start gap-2.5 text-xs leading-snug text-ink-2">
         <input type="checkbox" checked={f.aceite} onChange={(e) => setF((s) => ({ ...s, aceite: e.target.checked }))}
           aria-invalid={Boolean(erros.aceite)} className="mt-0.5 size-4.5 shrink-0 accent-[#c9a54c]" />
         <span>

@@ -83,7 +83,7 @@ function Cartao({ p, indice, onMudar, onEditarPreco }) {
       <div className="space-y-3 p-4">
         <div>
           <h3 className="truncate font-semibold">{p.nome}</h3>
-          <p className="truncate text-[13px] text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
+          <p className="truncate text-sm text-ink-2">{p.bairro} · {p.cidade}/{p.uf}</p>
         </div>
         <div className="space-y-0.5 text-sm">
           <p>
@@ -100,10 +100,10 @@ function Cartao({ p, indice, onMudar, onEditarPreco }) {
         <Pendencias lista={p.pendencias} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setConfirmando(true)}
-            className={`h-11 rounded-xl border text-[13px] transition-colors ${p.disponivel ? "border-line text-ink-2 hover:border-danger/60 hover:text-ink" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
+            className={`h-11 rounded-xl border px-1 text-[0.8125rem] sm:text-sm transition-colors ${p.disponivel ? "border-line text-ink-2 hover:border-danger/60 hover:text-ink" : "border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/10"}`}>
             {p.disponivel ? "Marcar como esgotado" : "Voltar a vender"}
           </button>
-          <button type="button" onClick={() => onEditarPreco(p)} className="h-11 rounded-xl border border-line text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">{mcmv ? "Editar preço e parcela" : "Editar preço"}</button>
+          <button type="button" onClick={() => onEditarPreco(p)} className="h-11 rounded-xl border border-line px-1 text-[0.8125rem] text-ink-2 transition-colors hover:border-gold hover:text-ink sm:text-sm">{mcmv ? "Editar preço e parcela" : "Editar preço"}</button>
         </div>
       </div>
       {confirmando && (
@@ -159,9 +159,8 @@ export default function MeusProdutosPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Portfólio</p>
-        <h1 className="text-xl font-semibold">Meus produtos</h1>
-        <p className="text-[13px] text-ink-2">{construtora ? `Produtos da ${construtora.nome.replace(/\.$/, "")}. ` : ""}Marque como esgotado quando as unidades acabarem e mantenha o preço em dia. O restante do cadastro é do admin.</p>
+        <h1 className="pb-page-title">Meus produtos</h1>
+        <p className="text-sm text-ink-2">{construtora ? `Produtos da ${construtora.nome.replace(/\.$/, "")}. ` : ""}Marque como esgotado quando as unidades acabarem e mantenha o preço em dia. O restante do cadastro é do admin.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 

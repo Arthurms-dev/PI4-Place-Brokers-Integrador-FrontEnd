@@ -1,3 +1,4 @@
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
 import { Icon } from "@/components/ui/Icon";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 
@@ -16,26 +17,23 @@ const TIPO_OPCOES = [
   { value: "reuniao_escritorio", label: "Reunião no escritório" },
 ];
 
-const SELECT =
-  "h-11 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink-2 outline-none transition-colors focus:border-gold scheme-dark";
-
 export default function AgendamentosToolbar({ filtros, onFiltrosChange, corretores = [], onNovoAgendamento, viewMode, onViewModeChange }) {
   const atualizar = (campo, valor) => onFiltrosChange({ ...filtros, [campo]: valor });
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-3 lg:max-w-3xl">
-        <select value={filtros.status} onChange={(e) => atualizar("status", e.target.value)} aria-label="Filtrar por status" className={SELECT}>
+    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <BarraDeFiltros ativos={[filtros.status, filtros.tipo, filtros.corretorId].filter(Boolean).length}>
+        <select value={filtros.status} onChange={(e) => atualizar("status", e.target.value)} aria-label="Filtrar por status" className={FILTRO}>
           {STATUS_OPCOES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <select value={filtros.tipo} onChange={(e) => atualizar("tipo", e.target.value)} aria-label="Filtrar por tipo" className={SELECT}>
+        <select value={filtros.tipo} onChange={(e) => atualizar("tipo", e.target.value)} aria-label="Filtrar por tipo" className={FILTRO}>
           {TIPO_OPCOES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
-        <select value={filtros.corretorId} onChange={(e) => atualizar("corretorId", e.target.value)} aria-label="Filtrar por corretor" className={SELECT}>
+        <select value={filtros.corretorId} onChange={(e) => atualizar("corretorId", e.target.value)} aria-label="Filtrar por corretor" className={FILTRO}>
           <option value="">Todos os corretores</option>
           {corretores.map((c) => <option key={c.id} value={c.id}>{rotuladorDePessoas(corretores)(c)}</option>)}
         </select>
-      </div>
+      </BarraDeFiltros>
 
       <div className="flex items-center gap-2">
         <div className="flex flex-1 rounded-xl border border-line p-0.5 lg:flex-none" role="group" aria-label="Modo de visualização">

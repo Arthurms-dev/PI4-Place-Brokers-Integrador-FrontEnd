@@ -1,8 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getAtividadesLead, marcarSaidaLead, reatribuirLead } from "@/services/gerente";
 import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
-import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { Selo, Vazio } from "@/components/admin/equipe/ui";
+import { BotoesDeContato } from "@/components/leads/CartaoLead";
+import { Abas } from "@/components/ui/Abas";
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
+import { Ficha, ParteDaFicha } from "@/components/ui/Ficha";
+import { FotoImovel } from "@/components/ui/FotoImovel";
 import { Icon } from "@/components/ui/Icon";
+import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
+import { useFotos } from "@/hooks/useFotos";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 import { interesseDoLead } from "@/lib/precoCatalogo";
@@ -24,7 +31,7 @@ const dataCurta = (iso) => {
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", ...(outroAno ? { year: "numeric" } : {}) });
 };
 
-function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLead, escopo = "equipe" }) {
+function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLead }) {
   const [destino, setDestino] = useState("");
   const [salvando, setSalvando] = useState(false);
   const opcoes = membros.filter((m) => m.ativo && m.id !== lead.corretor?.id);
@@ -48,7 +55,7 @@ function Reatribuir({ lead, membros, onFeito, onErro, reatribuir = reatribuirLea
   const rotulo = rotuladorDePessoas(opcoes);
   return destino ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
-      <p className="text-[13px] text-ink-2">Passar este lead para <strong className="text-ink">{nomeDestino}</strong>?</p>
+      <p className="text-sm text-ink-2">Passar este lead para <strong className="text-ink">{nomeDestino}</strong>?</p>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setDestino("")} className="h-11 rounded-xl border border-line text-sm text-ink-2">Voltar</button>
         <button type="button" disabled={salvando} onClick={confirmar} className="h-11 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] disabled:opacity-60">{salvando ? "Passando..." : "Confirmar"}</button>
@@ -79,7 +86,7 @@ function MarcarSaida({ lead, marcar, onFeito, onErro }) {
   if (lead.saidaMotivo || lead.status === "convertido") return null;
   return motivo ? (
     <div className="animate-fade-in space-y-2 rounded-xl border border-gold/30 p-3">
-      <p className="text-[13px] text-ink-2">
+      <p className="text-sm text-ink-2">
         Marcar a saída de {lead.nome}: <strong className="text-ink">{MOTIVOS_SAIDA[motivo].toLowerCase()}</strong>? O lead sai da roleta e do painel{motivo === "numero_errado" ? ", e o telefone é retirado do cadastro" : ""}.
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -109,6 +116,42 @@ export default function GerenteLeadsPage() {
   );
 }
 
+/** Uma linha da lista: o essencial para achar o lead e falar com o cliente. O resto fica na ficha. */
+function LinhaLead({ lead, foto, onAbrir, children }) {
+  const [tom, rotulo] = STATUS[lead.status] ?? STATUS.novo;
+  return (
+    <li className="group relative px-3.5 py-3 transition-colors hover:bg-white/[0.03] sm:px-4">
+      <div className="flex items-center gap-3.5">
+        <FotoImovel src={foto} className="size-14" />
+        <div className="grid min-w-0 flex-1 gap-x-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9rem] lg:items-center">
+          <div className="min-w-0">
+            <h3 className="text-[0.9375rem] font-bold leading-snug">
+              <button type="button" onClick={onAbrir} className="block w-full truncate text-left after:absolute after:inset-0 group-hover:text-gold">{lead.nome}</button>
+            </h3>
+            <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
+          </div>
+          <p className="truncate text-sm text-ink-2">
+            {lead.comGerente
+              ? <span className="font-semibold text-gold">Com você para distribuir</span>
+              : <>Com {lead.corretor?.nome ?? "ninguém"}<span className="lg:hidden">, {rotulo.toLowerCase()}</span></>}
+          </p>
+          <p className="hidden items-center lg:flex"><Selo tom={tom}>{rotulo}</Selo></p>
+        </div>
+        <span className="hidden w-20 shrink-0 text-right text-sm text-ink-2 sm:block">{dataCurta(lead.criadoEm)}</span>
+        {lead.telefone && (
+          <div className="relative z-[1] flex shrink-0 gap-2">
+            <a href={linkLigar(lead.telefone)} aria-label={`Ligar para ${lead.nome}`} className="hidden size-11 place-items-center rounded-xl border border-line bg-white/[0.04] transition-colors hover:border-gold sm:grid"><Icon name="phone" className="size-4.5" /></a>
+            <a href={linkWhatsApp(lead.telefone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${lead.nome}`} className="grid size-11 place-items-center rounded-xl bg-[#25D366] text-[#06210f] transition hover:brightness-110"><Icon name="messageCircle" className="size-5" /></a>
+          </div>
+        )}
+      </div>
+      {children && <div className="relative z-[1] mt-3 sm:ml-[4.375rem] sm:max-w-sm">{children}</div>}
+    </li>
+  );
+}
+
+const POR_PAGINA = 20;
+
 /** Lista de leads de um time (equipe do gerente ou diretoria do diretor), com contato e repasse. */
 export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, titulo, descricao, reatribuir, escopo = "equipe", historico, marcarSaida }) {
   const [aviso, setAviso] = useState("");
@@ -116,90 +159,104 @@ export function LeadsDoTime({ membros, leads, carregando, erro, atualizarLead, t
   const [busca, setBusca] = useState("");
   const [corretorId, setCorretorId] = useState("");
   const [status, setStatus] = useState("");
+  const [limite, setLimite] = useState(POR_PAGINA);
+  useEffect(() => setLimite(POR_PAGINA), [busca, corretorId, status]);
+  const fotoDe = useFotos();
+  const ficha = useFichaNoEndereco(leads);
 
-  const visiveis = useMemo(() => {
+  const semStatus = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return leads
-      .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!status || l.status === status) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
+      .filter((l) => (!corretorId || l.corretor?.id === corretorId) && (!q || `${l.nome} ${l.email ?? ""} ${l.telefone ?? ""} ${l.empreendimento?.nome ?? ""}`.toLowerCase().includes(q)))
       // Lead que ficou com o gerente ou com o diretor para distribuir vem primeiro.
       .sort((a, b) => Number(Boolean(b.comGerente)) - Number(Boolean(a.comGerente)) || new Date(b.criadoEm) - new Date(a.criadoEm));
-  }, [leads, busca, corretorId, status]);
+  }, [leads, busca, corretorId]);
+  const visiveis = semStatus.filter((l) => !status || l.status === status);
   const comVoce = leads.filter((l) => l.comGerente).length;
   const semParaQuemPassar = membros.filter((m) => m.ativo).length < 2;
+  const aberto = ficha.aberto;
+
+  const repasse = (l) => (
+    <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} onErro={(m) => { setAviso(""); setFalha(m); }}
+      onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); ficha.fechar(); }} />
+  );
+  const mensagens = (
+    <>
+      {(erro || falha) && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro || falha}</p>}
+      {aviso && <p role="status" className="animate-fade-in rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{aviso}</p>}
+    </>
+  );
 
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão do funil</p>
-        <h1 className="text-xl font-semibold">{titulo}</h1>
-        <p className="text-[13px] text-ink-2">{descricao(leads.length)}</p>
+        <h1 className="pb-page-title">{titulo}</h1>
+        <p className="mt-1 max-w-[80ch] text-sm text-ink-2">{descricao(leads.length)}</p>
       </div>
-      {(erro || falha) && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro || falha}</p>}
-      {aviso && <p role="status" className="animate-fade-in rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">{aviso}</p>}
+      {!aberto && mensagens}
       {comVoce > 0 && (
-        <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-[13px] text-amber-300">
+        <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
           {comVoce === 1 ? "1 lead está" : `${comVoce} leads estão`} com você para distribuir: {escopo === "diretoria" ? "nenhum corretor da diretoria com foco no empreendimento estava na roleta" : "o corretor foi desativado e ninguém da equipe tem foco no empreendimento"}.
         </p>
       )}
       {!carregando && leads.length > 0 && semParaQuemPassar && (
-        <p className="rounded-xl border border-line bg-card px-4 py-3 text-[13px] text-ink-2">Para repassar leads, a {escopo} precisa de mais de um corretor ativo.</p>
+        <p className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink-2">Para repassar leads, a {escopo} precisa de mais de um corretor ativo.</p>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_14rem_12rem]">
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, contato ou empreendimento" aria-label="Buscar" className={`${CAMPO} border-line focus:border-gold`} />
-        <select value={corretorId} onChange={(e) => setCorretorId(e.target.value)} aria-label="Corretor" className={`${CAMPO} border-line`}>
-          <option value="">Todos os corretores</option>
-          {membros.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className={`${CAMPO} border-line`}>
-          <option value="">Todos os status</option>
-          {Object.entries(STATUS).map(([k, [, r]]) => <option key={k} value={k}>{r}</option>)}
-        </select>
+      <div className="space-y-3">
+        <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, contato ou imóvel" ativos={corretorId ? 1 : 0}>
+          <select value={corretorId} onChange={(e) => setCorretorId(e.target.value)} aria-label="Corretor" className={FILTRO}>
+            <option value="">Todos os corretores</option>
+            {membros.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
+          </select>
+        </BarraDeFiltros>
+        <Abas rotulo="Status" ativa={status} onEscolher={setStatus}
+          itens={[["", "Todos", semStatus.length], ...Object.entries(STATUS).map(([k, [, r]]) => [k, r, semStatus.filter((l) => l.status === k).length])]} />
       </div>
 
       {carregando ? (
-        <div className="grid gap-3 lg:grid-cols-2" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-card" />)}</div>
+        <div className="space-y-2" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-card" />)}</div>
       ) : visiveis.length === 0 ? (
         <Vazio>{leads.length === 0 ? "Nenhum lead com os seus corretores ainda." : "Nenhum lead com esses filtros."}</Vazio>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {visiveis.map((l, i) => {
-            const [tom, rotulo] = STATUS[l.status] ?? STATUS.novo;
-            return (
-              <li key={l.id} style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }} className="animate-fade-up min-w-0 space-y-2 rounded-2xl border border-line bg-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="truncate font-semibold">{l.nome}</h3>
-                    <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
-                    {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
-                  </div>
-                  <Selo tom={tom}>{rotulo}</Selo>
-                </div>
-                <p className="truncate text-[13px] text-ink-2">{l.telefone ? formatarTelefone(l.telefone) : "Sem telefone"}{l.email ? ` · ${l.email}` : ""}</p>
-                {l.telefone && (
-                  <div className="flex gap-2">
-                    <a href={linkLigar(l.telefone)} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 hover:border-gold hover:text-ink">
-                      <Icon name="phone" className="size-4" /> Ligar
-                    </a>
-                    <a href={linkWhatsApp(l.telefone)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-3.5 text-[13px] font-semibold text-[#06210f] hover:brightness-105">
-                      <Icon name="messageCircle" className="size-4" /> WhatsApp
-                    </a>
-                  </div>
-                )}
-                {l.mensagem && <MensagemLead texto={l.mensagem} />}
-                {l.comGerente ? (
-                  <p className="text-[12px] font-medium text-amber-300">Com você para distribuir</p>
-                ) : (
-                  <p className="text-[12px] text-ink-3">Corretor: <span className="text-ink-2">{l.corretor?.nome ?? "nenhum"}</span></p>
-                )}
-                {l.saidaMotivo && <p className="text-[12px] text-ink-3">Saída: <span className="text-ink-2">{MOTIVOS_SAIDA[l.saidaMotivo]}</span></p>}
-                {historico && <LeadAtividadesToggle leadId={l.id} listar={historico} somenteLeitura />}
-                <Reatribuir lead={l} membros={membros} reatribuir={reatribuir} escopo={escopo} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo, nome) => { setFalha(""); atualizarLead(novo); setAviso(`Lead de ${novo.nome} passou para ${nome}.`); }} />
-                {marcarSaida && <MarcarSaida lead={l} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
-              </li>
-            );
-          })}
+        <ul className="animate-fade-up divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-card">
+          {visiveis.slice(0, limite).map((l) => (
+            <LinhaLead key={l.id} lead={l} foto={fotoDe(l.empreendimento)} onAbrir={() => { setAviso(""); setFalha(""); ficha.abrir(l); }}>
+              {/* Distribuir é a tarefa do dia: fica na lista, sem abrir a ficha. */}
+              {l.comGerente && repasse(l)}
+            </LinhaLead>
+          ))}
         </ul>
+      )}
+      {visiveis.length > limite && (
+        <button type="button" onClick={() => setLimite((n) => n + POR_PAGINA)} className="mx-auto flex h-11 items-center gap-2 rounded-xl border border-line px-5 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
+          Mostrar mais <span className="text-ink-3">({limite} de {visiveis.length})</span>
+        </button>
+      )}
+
+      {aberto && (
+        <Ficha rotulo={`Ficha de ${aberto.nome}`} foto={fotoDe(aberto.empreendimento)} titulo={aberto.nome} detalhe={`${interesseDoLead(aberto)}, desde ${dataCurta(aberto.criadoEm)}`}
+          selo={<Selo tom={(STATUS[aberto.status] ?? STATUS.novo)[0]}>{(STATUS[aberto.status] ?? STATUS.novo)[1]}</Selo>} onFechar={ficha.fechar}>
+          {mensagens}
+          {aberto.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes</p>}
+          {aberto.telefone ? (
+            <div className="space-y-3">
+              <p className="select-all text-lg font-semibold tabular-nums">{formatarTelefone(aberto.telefone)}</p>
+              <BotoesDeContato nome={aberto.nome} telefone={aberto.telefone} />
+            </div>
+          ) : <p className="text-sm text-ink-2">Sem telefone</p>}
+          {aberto.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{aberto.email}</span></p>}
+          {aberto.mensagem && <MensagemLead texto={aberto.mensagem} />}
+          <ParteDaFicha titulo="Atendimento">
+            <div className="space-y-3">
+              <p className="text-sm text-ink-2">{aberto.comGerente ? "Com você para distribuir." : <>Com o corretor <b className="font-semibold text-ink">{aberto.corretor?.nome ?? "nenhum"}</b>.</>}</p>
+              {aberto.saidaMotivo && <p className="text-sm text-ink-2">Saída: <span className="text-ink">{MOTIVOS_SAIDA[aberto.saidaMotivo]}</span></p>}
+              {repasse(aberto)}
+              {marcarSaida && <MarcarSaida lead={aberto} marcar={marcarSaida} onErro={(m) => { setAviso(""); setFalha(m); }} onFeito={(novo) => { setFalha(""); atualizarLead(novo); setAviso(`Saída de ${novo.nome} marcada: ${MOTIVOS_SAIDA[novo.saidaMotivo].toLowerCase()}.`); }} />}
+            </div>
+          </ParteDaFicha>
+          {historico && <LeadAtividadesToggle leadId={aberto.id} listar={historico} somenteLeitura />}
+        </Ficha>
       )}
     </div>
   );

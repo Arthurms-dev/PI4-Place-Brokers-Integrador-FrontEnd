@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Abas } from "@/components/ui/Abas";
+import { FotoImovel } from "@/components/ui/FotoImovel";
 import { Icon } from "@/components/ui/Icon";
+import { useFotos } from "@/hooks/useFotos";
+import { linkLigar } from "@/lib/atendimento";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { atualizarStatusAgendamento, criarAgendamento, listarAgendamentos, remarcarAgendamento } from "@/services/agenda";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
@@ -28,7 +32,7 @@ function rotuloDia(d) {
   const amanha = new Date(hoje.getTime() + 86400000);
   if (mesmoDia(d, hoje)) return "Hoje";
   if (mesmoDia(d, amanha)) return "Amanhã";
-  return d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
+  return d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 const paraInput = (d) => {
   const p = (n) => String(n).padStart(2, "0");
@@ -122,7 +126,7 @@ function NovoAgendamento({ clientes, empreendimentos, inicial = {}, onClose, onC
         <div className="grid grid-cols-2 gap-2">
           {[["visita_imovel", "Visita ao imóvel"], ["reuniao_escritorio", "Reunião no escritório"]].map(([v, r]) => (
             <button key={v} type="button" onClick={() => setF((s) => ({ ...s, tipo: v }))} aria-pressed={f.tipo === v}
-              className={`h-12 rounded-xl border text-[13px] ${f.tipo === v ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2"}`}>
+              className={`h-12 rounded-xl border text-sm ${f.tipo === v ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2"}`}>
               {r}
             </button>
           ))}
@@ -134,7 +138,7 @@ function NovoAgendamento({ clientes, empreendimentos, inicial = {}, onClose, onC
             {clientes.filter((c) => !c.aguardaAprovacao).map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </Rotulo>
-        {clientes.length === 0 && <p className="text-[12px] text-ink-3">Cadastre o cliente em Meus leads para poder agendar.</p>}
+        {clientes.length === 0 && <p className="text-xs text-ink-3">Cadastre o cliente em Meus leads para poder agendar.</p>}
 
         {visita ? (
           <Rotulo texto="Imóvel" erro={erros.empreendimentoId}>
@@ -196,41 +200,51 @@ function Remarcar({ ag, onClose, onRemarcado }) {
   );
 }
 
-function Compromisso({ ag, aberto, onAbrir, onStatus, onRemarcar, ocupado }) {
+function Compromisso({ ag, foto, aberto, onAbrir, onStatus, onRemarcar, ocupado }) {
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const st = STATUS[ag.status] ?? STATUS.agendado;
   const encerrado = ENCERRADOS.includes(ag.status);
   const passou = new Date(ag.dataHora) <= new Date();
   const onde = ag.tipo === "visita_imovel" ? ag.empreendimento?.nome ?? "Imóvel" : ag.local ?? "Escritório";
-  const botao = "h-11 rounded-xl border px-4 text-[13px] font-medium transition-colors disabled:opacity-50";
+  const botao = "h-11 rounded-xl border px-4 text-sm font-medium transition-colors disabled:opacity-50";
 
   return (
-    <li className="rounded-2xl border border-line bg-card">
-      <button type="button" onClick={onAbrir} aria-expanded={aberto} className="flex w-full items-center gap-4 p-4 text-left">
-        <div className="w-14 shrink-0 text-center">
-          <div className="text-xl font-semibold text-gold">{hora(ag.dataHora)}</div>
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{ag.cliente?.nome ?? "—"}</div>
-          <div className="flex items-center gap-1.5 truncate text-[13px] text-ink-2">
-            <Icon name={ag.tipo === "visita_imovel" ? "mapPin" : "home"} className="size-3.5 shrink-0" /> {onde}
+    <li className="overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="flex items-stretch">
+        <button type="button" onClick={onAbrir} aria-expanded={aberto} className="group flex min-w-0 flex-1 items-center gap-3 p-3 text-left sm:gap-5 sm:p-4">
+          <span className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums tracking-tight text-gold sm:w-16 sm:text-xl">{hora(ag.dataHora)}</span>
+          <FotoImovel src={foto} className="hidden h-16 w-24 min-[430px]:grid" />
+          <span className="min-w-0 flex-1">
+            <b className="block truncate text-base font-bold group-hover:text-gold">{ag.cliente?.nome ?? "Cliente"}</b>
+            <span className="block truncate text-sm text-ink-2">{ag.tipo === "visita_imovel" ? "Visita: " : "Reunião: "}{onde}</span>
+            <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
+          </span>
+        </button>
+        {/* Falar com o cliente sem precisar abrir o compromisso. */}
+        {!encerrado && ag.cliente?.telefone && !aberto && (
+          <div className="flex shrink-0 items-center gap-2 pr-3 sm:pr-4">
+            <a href={linkLigar(ag.cliente.telefone)} aria-label={`Ligar para ${ag.cliente.nome}`} className="hidden size-11 place-items-center rounded-xl border border-line bg-white/[0.04] transition-colors hover:border-gold sm:grid">
+              <Icon name="phone" className="size-4.5" />
+            </a>
+            <a href={zap(ag.cliente.telefone, mensagemWhatsApp(ag))} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${ag.cliente.nome}`} className="grid size-11 place-items-center rounded-xl bg-[#25D366] text-[#06210f] transition hover:brightness-110">
+              <Icon name="messageCircle" className="size-5" />
+            </a>
           </div>
-        </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${st.cls}`}>{st.label}</span>
-      </button>
+        )}
+      </div>
 
       {aberto && (
         <div className="space-y-3 border-t border-line-soft p-4">
-          {ag.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{ag.observacoes}</p>}
-          {ag.motivoCancelamento && <p className="text-[13px] text-ink-2">Motivo do cancelamento: {ag.motivoCancelamento}</p>}
+          {ag.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-sm text-ink-2">{ag.observacoes}</p>}
+          {ag.motivoCancelamento && <p className="text-sm text-ink-2">Motivo do cancelamento: {ag.motivoCancelamento}</p>}
 
           {ag.status === "realizado" && ag.tipo === "visita_imovel" && ag.cliente?.id && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3">
-              <p className="text-[13px] text-emerald-200">Visita realizada. Fechou negócio?</p>
+              <p className="text-sm text-emerald-200">Visita realizada. Fechou negócio?</p>
               <Link
                 to={`/corretor/vendas?cliente=${ag.cliente.id}${ag.empreendimento?.id ? `&empreendimento=${ag.empreendimento.id}` : ""}`}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408] hover:brightness-110"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408] hover:brightness-110"
               >
                 <Icon name="chart" className="size-4" /> Registrar venda
               </Link>
@@ -241,10 +255,10 @@ function Compromisso({ ag, aberto, onAbrir, onStatus, onRemarcar, ocupado }) {
             {ag.cliente?.telefone && (
               <>
                 {/* Na rua o corretor liga primeiro; o WhatsApp é para quando o cliente não atende. */}
-                <a href={`tel:+55${String(ag.cliente.telefone).replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "")}`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408]">
+                <a href={linkLigar(ag.cliente.telefone)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-4 text-sm font-semibold text-[#1a1408]">
                   <Icon name="phone" className="size-4.5" /> Ligar
                 </a>
-                <a href={zap(ag.cliente.telefone, mensagemWhatsApp(ag))} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-[13px] font-semibold text-[#06210f]">
+                <a href={zap(ag.cliente.telefone, mensagemWhatsApp(ag))} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-[#06210f]">
                   <Icon name="messageCircle" className="size-4.5" /> {!encerrado && !passou ? "Confirmar no WhatsApp" : "WhatsApp"}
                 </a>
               </>
@@ -285,6 +299,7 @@ function Compromisso({ ag, aberto, onAbrir, onStatus, onRemarcar, ocupado }) {
 
 export default function AgendaPage() {
   usePageTitle("Agenda");
+  const fotoDe = useFotos();
   const [itens, setItens] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [empreendimentos, setEmpreendimentos] = useState([]);
@@ -355,23 +370,14 @@ export default function AgendaPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Programação</p>
-          <h1 className="text-xl font-semibold">Agenda</h1>
-          <p className="text-[13px] text-ink-2">Suas visitas e reuniões com clientes.</p>
+          <h1 className="pb-page-title">Agenda</h1>
         </div>
         <button type="button" onClick={() => setNovo(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] hover:brightness-110">
           <Icon name="calendar" className="size-4.5" /> Novo agendamento
         </button>
       </div>
 
-      <div className="flex gap-2">
-        {[["hoje", "Hoje"], ["proximos", "Próximos"], ["historico", "Histórico"]].map(([k, r]) => (
-          <button key={k} type="button" onClick={() => setFiltro(k)} aria-pressed={filtro === k}
-            className={`h-11 flex-1 rounded-xl border text-sm sm:flex-none sm:px-6 ${filtro === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {r}
-          </button>
-        ))}
-      </div>
+      <Abas itens={[["hoje", "Hoje"], ["proximos", "Próximos"], ["historico", "Histórico"]]} ativa={filtro} onEscolher={setFiltro} rotulo="Período" />
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
       {carregando && <p className="py-8 text-center text-sm text-ink-2">Carregando agenda...</p>}
@@ -385,10 +391,10 @@ export default function AgendaPage() {
 
       {grupos.map(([dia, lista]) => (
         <section key={dia} className="space-y-2">
-          <h2 className="text-[13px] font-medium capitalize text-ink-2">{rotuloDia(new Date(dia))}</h2>
+          <h2 className="text-base font-bold tracking-tight first-letter:uppercase">{rotuloDia(new Date(dia))}</h2>
           <ul className="space-y-2">
             {lista.map((a) => (
-              <Compromisso key={a.id} ag={a} aberto={aberto === a.id} ocupado={ocupado}
+              <Compromisso key={a.id} ag={a} foto={fotoDe(a.empreendimento)} aberto={aberto === a.id} ocupado={ocupado}
                 onAbrir={() => setAberto((v) => (v === a.id ? null : a.id))}
                 onStatus={mudarStatus} onRemarcar={() => setRemarcando(a)} />
             ))}

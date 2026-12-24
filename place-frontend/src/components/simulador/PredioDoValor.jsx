@@ -54,8 +54,8 @@ export function PredioDoValor({ partes, total }) {
       <ul>
         {legendas.map((l) => (
           <li key={l.id} className="absolute w-32 -translate-y-1/2 transition-[top] duration-300" style={{ top: l.y, left: LARGURA + 34 }}>
-            <p className="text-[13px] leading-tight text-[#dfe7f4]">{l.rotulo}</p>
-            <p className="text-[15px] font-bold leading-tight tabular-nums text-white">{reais(l.valor)}</p>
+            <p className="text-sm leading-tight text-[#dfe7f4]">{l.rotulo}</p>
+            <p className="text-[0.9375rem] font-bold leading-tight tabular-nums text-white">{reais(l.valor)}</p>
             <p className="text-xs tabular-nums text-[#c3cee0]">{porcento((l.valor / total) * 100)}</p>
           </li>
         ))}

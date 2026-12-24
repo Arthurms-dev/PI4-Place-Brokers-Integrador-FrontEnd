@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { digitosTelefone } from "@/lib/atendimento";
 import {
   atualizarStatusAgendamento,
   criarAgendamento,
@@ -29,7 +31,11 @@ export default function AgendamentosPage() {
   const [semanaBase, setSemanaBase] = useState(new Date());
   const [filtros, setFiltros] = useState({ status: "", tipo: "", corretorId: "" });
   const [agendamentoSelecionado, setAgendamentoSelecionado] = useState(null);
-  const [formAberto, setFormAberto] = useState(false);
+  // "Agendar visita", na ficha do lead, abre o formulário já com o corretor, o imóvel e o cliente dele.
+  const leadDaFicha = useLocation().state?.lead;
+  const [lead, setLead] = useState(leadDaFicha);
+  const [formAberto, setFormAberto] = useState(Boolean(lead));
+  const clienteDoLead = lead?.telefone && clientes.find((c) => c.telefone && digitosTelefone(c.telefone) === digitosTelefone(lead.telefone));
 
   useEffect(() => {
     carregarTudo();
@@ -105,9 +111,7 @@ export default function AgendamentosPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Operação comercial</p>
-        <h1 className="text-xl font-semibold">Agendamentos</h1>
-        <p className="text-[13px] text-ink-2">Visitas a imóveis e reuniões marcadas com os clientes.</p>
+        <h1 className="pb-page-title">Agendamentos</h1>
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
@@ -136,11 +140,13 @@ export default function AgendamentosPage() {
 
       <AgendamentoFormDrawer
         aberto={formAberto}
-        onFechar={() => setFormAberto(false)}
+        onFechar={() => { setFormAberto(false); setLead(null); }}
         onSalvar={handleCriar}
         clientes={clientes}
         corretores={corretores}
         empreendimentos={empreendimentos}
+        inicial={lead && { corretorId: lead.corretorId ?? "", empreendimentoId: lead.empreendimentoId ?? "", clienteId: clienteDoLead?.id ?? "" }}
+        aviso={lead && !clienteDoLead ? `${lead.nome} ainda não está na lista de clientes. Volte ao lead e toque em "Converter em cliente" antes de agendar.` : ""}
       />
 
       <AgendamentoDetailsDrawer

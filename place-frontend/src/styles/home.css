@@ -100,9 +100,15 @@
   background: radial-gradient(ellipse at 82% 3%, #e1eaf0 0%, transparent 50%), linear-gradient(180deg, #f3f5f6, #edf3f8);
 }
 .pb-site .pb-c-hero::after {display:none}
-.pb-c-overline { display:flex; align-items:center; gap:.7rem; color:#aa772f; font-size:12px; font-weight:800; letter-spacing:.12em; }
-.pb-c-hero .pb-c-photo img { animation: pb-c-photo-in .65s ease both; }
-@keyframes pb-c-photo-in { from { opacity:.35; transform:scale(1.04); } to { opacity:1; transform:scale(1); } }
+.pb-c-overline { display:flex; align-items:center; gap:.7rem; color:#aa772f; font-size:13px; font-weight:800; letter-spacing:.12em; }
+/* A foto nova aparece por cima da antiga e se aproxima devagar enquanto está na tela. */
+.pb-c-hero .pb-c-photo-image { animation: pb-c-foto-entra .9s ease both, pb-c-foto-chega 9s linear both; }
+@keyframes pb-c-foto-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pb-c-foto-chega { from { transform: none; } to { transform: scale(1.06); } }
+.pb-c-relogio { transform-origin: 0 50%; animation: pb-c-relogio 7.5s linear both; }
+.pb-c-relogio-parado { animation: none; }
+.pb-c-hero-visual:is(:hover, :focus-within) .pb-c-relogio { animation-play-state: paused; }
+@keyframes pb-c-relogio { from { transform: translateX(-100%); } to { transform: none; } }
 .pb-site .pb-c-hero form select,.pb-site .pb-c-hero form input { color-scheme:light; }
 .pb-site .pb-home-clara {
   --color-page:#eef3f8;
@@ -134,7 +140,12 @@
 .pb-site .pb-home-clara .pb-trust-strip { background:#eff4f8; }
 .pb-site .pb-home-clara section[aria-label="Fale com um especialista"] { padding-bottom:3rem; }
 .pb-site .pb-home-clara .pb-property-card .text-gold {color:#b88036}
-@media(min-width:1024px) { .pb-site .pb-c-hero-copy { padding-bottom:5.5rem; } }
+@media(min-width:1024px) { .pb-site .pb-c-hero-copy { padding-bottom:2rem; } .pb-c-hero .pb-c-photo { min-height:500px; } }
+/* Notebook: o topo encurta para a busca aparecer já na primeira tela. */
+@media(min-width:1024px) and (max-height:780px) {
+  .pb-c-hero .pb-c-hero-copy > :is(p, div:last-child) { display:none; }
+  .pb-c-hero .pb-c-photo { min-height:380px; }
+}
 @media (max-width: 639px) {
   .pb-site .pb-c-hero > .mx-auto {
     padding-top: 1.25rem;
@@ -179,7 +190,7 @@
   }
 }
 
-@media(prefers-reduced-motion:reduce){ .pb-site .pb-c-hero .pb-c-photo img {animation:none!important;} }
+@media(prefers-reduced-motion:reduce){ .pb-c-hero .pb-c-photo-image, .pb-c-relogio {animation:none!important;} }
 
 /* Place Brokers — Home D (out/2026): perfis, captação e prazo. Classes pb-c-numeros / pb-d-* só existem na home. */
 .pb-c-numeros li { font-size: 13px; color: #5b6f86; }
@@ -188,7 +199,7 @@
 .pb-c-perfis::-webkit-scrollbar { display: none; }
 .pb-d-overline {
   display: flex; align-items: center; gap: .7rem;
-  color: #f3c47a; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: #f3c47a; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
 }
 .pb-d-pilulas {
   background: rgba(238, 243, 248, .92);
@@ -203,7 +214,7 @@
   box-shadow: 0 40px 80px -45px rgba(8, 21, 43, .8);
 }
 .pb-d-exclusivo-form input, .pb-d-exclusivo-form select { color-scheme: light; }
-.pb-detalhe .pb-d-bloqueio {
+.pb-imovel .pb-d-bloqueio {
   background: linear-gradient(135deg, rgba(233, 173, 90, .12), transparent 65%);
 }
 @media (max-width: 639px) {
@@ -266,7 +277,7 @@
 
 /* Home no celular (nov/2026): busca e destaque na primeira tela, textos com 12 px ou mais e áreas de toque de 44 px.
    Só a home: o modal do empreendimento fica fora de .pb-home-clara e .pb-c-hero e não muda. */
-.pb-home-clara .pb-site-eyebrow { font-size: 12px; }
+.pb-home-clara .pb-site-eyebrow { font-size: 13px; }
 @media (max-width: 639px) {
   /* Ordem no celular: logo pequeno, título, busca, destaque; o texto, os números e os botões vêm depois da foto. */
   .pb-site .pb-c-hero > .mx-auto { display: flex; flex-direction: column; padding-top: 1rem; }
@@ -286,7 +297,16 @@
   /* Formulário do "Acesso exclusivo" (componente compartilhado): ajustes só aqui na home. */
   .pb-home-clara #acesso-exclusivo form label:has(input[type="checkbox"]) { min-height: 44px; align-items: center; }
 }
-/* Textos de 11 px do formulário compartilhado ("Você pode pedir para apagar...", erros): 12 px na home. */
-.pb-home-clara #acesso-exclusivo form .text-\[11px\] { font-size: 12px; }
+
 /* A home termina em fundo claro: sem a margem do rodapé, que aparecia como uma faixa escura vazia. */
-.pb-site main:has(> .pb-home-clara:last-child) + footer { margin-top: 0; }
+.pb-site main:has(.pb-home-clara, .pb-claro) + footer { margin-top: 0; }
+
+/* Cartão do imóvel: a segunda foto aparece com o mouse em cima, só depois de baixada. */
+.pb-outra-foto { opacity: 0; transition: opacity .45s ease; }
+@media (hover: hover) { .pb-home-imovel:hover .pb-outra-foto.pb-pronta { opacity: 1; } }
+
+/* A foto do cartão cresce até a página do imóvel. */
+::view-transition-group(pb-foco) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); z-index: 1; }
+::view-transition-old(pb-foco), ::view-transition-new(pb-foco) { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) { .pb-outra-foto { transition: none; } }

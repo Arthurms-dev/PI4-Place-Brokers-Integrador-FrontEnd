@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FotoImovel } from "@/components/ui/FotoImovel";
 import { Icon } from "@/components/ui/Icon";
+import { useFotos } from "@/hooks/useFotos";
 import { cn } from "@/lib/cn";
 import { formatPhone } from "@/lib/contact";
 import { formatDateTime } from "@/lib/format";
@@ -10,10 +12,11 @@ import { LeadStatusBadge } from "./LeadStatusBadge";
 import { SEGMENTOS } from "@/lib/precoCatalogo";
 
 const PAGE_SIZE = 10;
-const HEAD = "border-b border-line px-3 py-3.5 text-xs font-semibold uppercase tracking-[0.09em] text-ink-3";
+const HEAD = "border-b border-line px-3 py-3.5 text-xs font-semibold text-ink-3";
 
 export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
   const [page, setPage] = useState(1);
+  const fotoDe = useFotos();
 
   const totalPages = Math.max(1, Math.ceil(leads.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);
@@ -29,17 +32,20 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
         {rows.map((lead) => (
           <li key={lead.id}>
             <button type="button" onClick={() => onSelect(lead.id)} aria-label={`Ver detalhes de ${lead.nome}`}
-              className={cn("flex w-full flex-col gap-1.5 px-4 py-3.5 text-left text-[13px] text-ink-2 hover:bg-white/4", selectedId === lead.id && "bg-white/6")}>
+              className={cn("flex w-full items-center gap-3.5 px-1 py-3 text-left hover:bg-white/4 sm:px-4", selectedId === lead.id && "bg-white/6")}>
+              <FotoImovel src={fotoDe(lead.empreendimento)} className="size-14" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm text-ink-2">
               <span className="flex w-full items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 font-medium text-ink">
+                <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-bold text-ink">
                   <span className="truncate">{lead.nome}</span>
                   {needsAttention(lead) && <span title="Novo e sem corretor" className="size-1.5 shrink-0 rounded-full bg-gold" />}
                 </span>
                 <LeadStatusBadge status={lead.status} />
               </span>
-              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"} · {formatDateTime(lead.criadoEm)}</span>
-              <span className="truncate text-xs text-ink-3">
-                {formatPhone(lead.telefone) || "Sem telefone"} · {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
+              <span className="truncate">{lead.empreendimento?.nome ?? SEGMENTOS[lead.segmento] ?? "Sem empreendimento"}</span>
+              <span className="truncate text-xs text-ink-2">
+                {formatDateTime(lead.criadoEm)}, {lead.corretor ? `com ${lead.corretor.nome}` : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
+              </span>
               </span>
             </button>
           </li>
@@ -64,7 +70,7 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                 key={lead.id}
                 onClick={() => onSelect(lead.id)}
                 className={cn(
-                  "cursor-pointer border-b border-line-soft text-[13px] text-ink-2 transition-colors hover:bg-white/4",
+                  "cursor-pointer border-b border-line-soft text-sm text-ink-2 transition-colors hover:bg-white/4",
                   selectedId === lead.id && "bg-white/6",
                 )}
               >
@@ -86,17 +92,20 @@ export function LeadsTable({ leads, selectedId, onSelect, emptyMessage }) {
                   <div className="whitespace-nowrap">{formatPhone(lead.telefone) || "—"}</div>
                   <div className="truncate text-xs text-ink-3" title={lead.email || undefined}>{lead.email || "—"}</div>
                 </td>
-                <td className="max-w-56 px-3">
+                <td className="max-w-60 px-3">
                   {lead.empreendimento ? (
-                    <>
-                      <div className="truncate text-ink">{lead.empreendimento.nome}</div>
-                      <div className="truncate text-xs text-ink-3">{formatLocation(lead.empreendimento)}</div>
-                    </>
+                    <span className="flex items-center gap-3">
+                      <FotoImovel src={fotoDe(lead.empreendimento)} className="h-10 w-12 rounded-lg" />
+                      <span className="min-w-0">
+                        <span className="block truncate text-ink">{lead.empreendimento.nome}</span>
+                        <span className="block truncate text-xs text-ink-2">{formatLocation(lead.empreendimento)}</span>
+                      </span>
+                    </span>
                   ) : (
                     SEGMENTOS[lead.segmento] ?? "—"
                   )}
                 </td>
-                <td className="max-w-40 truncate px-3">
+                <td className="max-w-32 truncate px-3">
                   {lead.corretor ? lead.corretor.nome : <span className="text-gold">{lead.noPainelDesde ? "No painel de leads" : "Sem corretor"}</span>}
                 </td>
                 <td className="whitespace-nowrap px-3">{formatDateTime(lead.criadoEm)}</td>

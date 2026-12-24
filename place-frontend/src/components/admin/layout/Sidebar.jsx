@@ -50,7 +50,7 @@ export function Sidebar({
         </div>
 
         <nav aria-label="Menu principal" className="flex flex-col gap-1 px-3 pt-6">
-          {!items[0]?.grupo && <p className="mb-3 px-4 text-xs font-semibold uppercase tracking-[0.19em] text-ink-3">Navegação</p>}
+          {!items.some((i) => i.grupo) && <p className="mb-3 px-4 text-xs font-semibold text-ink-3">Navegação</p>}
           {items.map((item, i) => {
             // `grupo`: título de seção no menu, mostrado quando o grupo muda (ex.: Comercial, Cadastros).
             const titulo = item.grupo && item.grupo !== items[i - 1]?.grupo ? item.grupo : null;
@@ -61,19 +61,19 @@ export function Sidebar({
               : caminhos.some((h) => pathname === h || pathname.startsWith(`${h}/`));
             return (
               <Fragment key={item.href}>
-              {titulo && <p className={cn("px-4 pb-1.5 text-xs font-semibold uppercase tracking-[0.19em] text-ink-3", i > 0 && "pt-4")}>{titulo}</p>}
+              {titulo && <p className={cn("px-4 pb-1 text-xs font-semibold text-ink-3", i > 0 && "pt-4")}>{titulo}</p>}
               <Link
                 to={item.href}
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "pb-nav-item relative flex min-h-11 items-center gap-3 rounded-xl px-4 text-[13px] font-medium transition-colors",
+                  "pb-nav-item relative flex min-h-11 items-center gap-3 rounded-xl px-4 text-[0.9375rem] font-medium transition-colors",
                   active
                     ? "pb-nav-active bg-gold/10 text-gold"
                     : "text-ink-2 hover:bg-white/5 hover:text-ink",
                 )}
               >
-                <Icon name={item.icon} className="size-[18px] shrink-0" />
+                <Icon name={item.icon} className="size-5 shrink-0" />
                 <span>{item.label}</span>
                 {item.badge > 0 && (
                   <span
@@ -100,9 +100,9 @@ export function SidebarPromo() {
   return (
     <div className="pb-sidebar-quick mx-4 mt-auto pt-8">
       <div className="rounded-2xl border border-line bg-card-2 p-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Acesso rápido</p>
-        <h4 className="mt-2 text-[14px] font-semibold leading-snug">Seu catálogo em um lugar</h4>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-ink-2">Consulte e gerencie os empreendimentos da plataforma.</p>
+        <p className="text-xs font-semibold text-gold">Acesso rápido</p>
+        <h4 className="mt-2 text-sm font-semibold leading-snug">Seu catálogo em um lugar</h4>
+        <p className="mt-1.5 text-xs leading-relaxed text-ink-2">Consulte e gerencie os empreendimentos da plataforma.</p>
         <ButtonLink to="/admin/imoveis" className="mt-4 w-full">Ver empreendimentos</ButtonLink>
       </div>
     </div>

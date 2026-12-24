@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import AreaLayout from "@/pages/AreaLayout";
 import { useUsuarioAtual } from "@/hooks/useUsuarioAtual";
@@ -23,7 +23,7 @@ function abrir(cargo = "rh") {
   );
 }
 
-const itemCandidaturas = () => screen.getByRole("link", { name: /Candidaturas/ });
+const itemCandidaturas = () => within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("link", { name: /Candidaturas/ });
 
 describe("número de candidaturas novas no menu do RH", () => {
   beforeEach(() => {
@@ -33,7 +33,7 @@ describe("número de candidaturas novas no menu do RH", () => {
   it("mostra quantas candidaturas novas existem", async () => {
     contarCandidaturasNovas.mockResolvedValue(4);
     abrir();
-    expect(await screen.findByLabelText("4 novas")).toBeInTheDocument();
+    expect(await within(screen.getByRole("navigation", { name: "Menu principal" })).findByLabelText("4 novas")).toBeInTheDocument();
     expect(itemCandidaturas()).toHaveTextContent("4");
   });
 
@@ -47,8 +47,8 @@ describe("número de candidaturas novas no menu do RH", () => {
   it("reconta quando o RH muda uma candidatura", async () => {
     contarCandidaturasNovas.mockResolvedValueOnce(2).mockResolvedValueOnce(1);
     abrir();
-    expect(await screen.findByLabelText("2 novas")).toBeInTheDocument();
+    expect(await within(screen.getByRole("navigation", { name: "Menu principal" })).findByLabelText("2 novas")).toBeInTheDocument();
     window.dispatchEvent(new Event(CANDIDATURAS_MUDARAM));
-    expect(await screen.findByLabelText("1 nova")).toBeInTheDocument();
+    expect(await within(screen.getByRole("navigation", { name: "Menu principal" })).findByLabelText("1 nova")).toBeInTheDocument();
   });
 });

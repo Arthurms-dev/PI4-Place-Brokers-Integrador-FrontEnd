@@ -21,7 +21,7 @@ function Variacao({ atual, anterior, taxa, menorMelhor }) {
   const tom = c.melhorou == null ? "text-ink-3" : c.melhorou ? "text-ok" : "text-danger";
   const seta = c.valor > 0 ? "arrowUp" : "arrowDown";
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-medium ${tom}`}>
+    <span className={`inline-flex items-center gap-0.5 text-xs font-medium ${tom}`}>
       {c.valor !== 0 && <Icon name={seta} className="size-3" strokeWidth={2.4} />}
       {Math.abs(c.valor).toLocaleString("pt-BR")}{c.unidade === "%" ? "%" : ` ${c.unidade}`}
     </span>
@@ -32,13 +32,13 @@ function Cartao({ indicador, atual, anterior, atraso }) {
   const { rotulo, formato, destaque, taxa, menorMelhor, nota } = indicador;
   return (
     <div style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up flex min-w-0 flex-col rounded-2xl border border-line bg-card p-4">
-      <p className="text-[12px] text-ink-3">{rotulo}</p>
+      <p className="text-xs text-ink-3">{rotulo}</p>
       <p className={`mt-1 truncate text-2xl font-semibold tabular-nums ${destaque ? "text-gold" : ""}`}>{formato(atual)}</p>
       <div className="mt-auto flex flex-wrap items-center gap-x-2 pt-2">
         <Variacao atual={atual} anterior={anterior} taxa={taxa} menorMelhor={menorMelhor} />
-        <span className="text-[11px] text-ink-3">{anterior == null ? "sem base no período anterior" : `antes ${formato(anterior)}`}</span>
+        <span className="text-xs text-ink-3">{anterior == null ? "sem base no período anterior" : `antes ${formato(anterior)}`}</span>
       </div>
-      {nota && <p className="mt-1 text-[11px] text-ink-3/80">{nota}</p>}
+      {nota && <p className="mt-1 text-xs text-ink-3/80">{nota}</p>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ function Cartao({ indicador, atual, anterior, atraso }) {
 function Posicao({ n }) {
   const primeiro = n === 1;
   return (
-    <span aria-label={`${n}º lugar`} className={`grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular-nums ${primeiro ? "bg-gold-gradient text-[#1a1408]" : n <= 3 ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-2"}`}>
+    <span aria-label={`${n}º lugar`} className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ${primeiro ? "bg-gold-gradient text-[#1a1408]" : n <= 3 ? "bg-gold/15 text-gold" : "bg-white/5 text-ink-2"}`}>
       {n}
     </span>
   );
@@ -71,7 +71,7 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
           <span className="truncate">{item.nome}</span>
           {item.ativo === false && <Selo>Inativo</Selo>}
         </p>
-        {subtitulo && <p className="truncate text-[12px] text-ink-3">{subtitulo}</p>}
+        {subtitulo && <p className="truncate text-xs text-ink-3">{subtitulo}</p>}
       </div>
       <div className="text-right lg:text-left">
         <p className={`text-sm font-semibold tabular-nums ${item.posicao === 1 && a.vgv > 0 ? "text-gold" : ""}`}>{brlCurto(a.vgv)}</p>
@@ -81,8 +81,8 @@ function LinhaRanking({ item, maxVgv, subtitulo, atraso }) {
       <dl className="col-span-3 grid grid-cols-5 gap-2 rounded-xl bg-white/[0.03] px-2 py-2 text-center lg:contents">
         {numeros.map(([rotulo, curto, valor]) => (
           <div key={rotulo} className="min-w-0 lg:text-right">
-            <dt className="truncate text-[10px] text-ink-3 lg:sr-only"><span aria-hidden="true">{curto}</span><span className="sr-only">{rotulo}</span></dt>
-            <dd className="text-[13px] tabular-nums text-ink-2">{valor}</dd>
+            <dt className="truncate text-xs text-ink-3 lg:sr-only"><span aria-hidden="true">{curto}</span><span className="sr-only">{rotulo}</span></dt>
+            <dd className="text-sm tabular-nums text-ink-2">{valor}</dd>
           </div>
         ))}
       </dl>
@@ -95,14 +95,14 @@ function Ranking({ titulo, itens, subtitulo, vazio }) {
   return (
     <section className="animate-fade-up rounded-2xl border border-line bg-card p-5">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
-        <p className="text-[12px] text-ink-3">ordem por VGV confirmado</p>
+        <h2 className="text-[0.9375rem] font-semibold">{titulo}</h2>
+        <p className="text-xs text-ink-3">ordem por VGV confirmado</p>
       </div>
       {!itens.length ? (
         <Vazio>{vazio}</Vazio>
       ) : (
         <>
-          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-[11px] uppercase tracking-wider text-ink-3 lg:grid">
+          <div aria-hidden="true" className="hidden grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_repeat(5,4.75rem)] gap-x-3 pb-1 text-xsr text-ink-3 lg:grid">
             <span className="w-8" />
             <span />
             <span>VGV</span>
@@ -152,9 +152,8 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
       <div className={`animate-fade-up flex flex-wrap items-end gap-3 ${embutido ? "justify-end" : "justify-between"}`}>
         {!embutido && (
           <div>
-            <p className="pb-eyebrow">Indicadores por pessoa</p>
-            <h1 className="text-xl font-semibold">{textos.titulo}</h1>
-            <p className="text-[13px] text-ink-2">{textos.descricao}</p>
+            <h1 className="pb-page-title">{textos.titulo}</h1>
+            <p className="text-sm text-ink-2">{textos.descricao}</p>
           </div>
         )}
         <div className="flex flex-wrap items-start gap-2">
@@ -172,7 +171,7 @@ export default function DesempenhoPage({ cargo, embutido = false, carregar = get
       </div>
 
       {dados && (
-        <p className="animate-fade-in text-[12px] text-ink-3">
+        <p className="animate-fade-in text-xs text-ink-3">
           {rotuloDoIntervalo(dados.periodo)} · comparado a {rotuloDoIntervalo(dados.anterior)}
         </p>
       )}

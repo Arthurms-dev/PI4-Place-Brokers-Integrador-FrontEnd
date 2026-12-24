@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { CAMPO, Campo, Folha, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { Abas } from "@/components/ui/Abas";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { Numeros } from "@/components/ui/Numeros";
+import { useFotos } from "@/hooks/useFotos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarEmpreendimentos } from "@/services/empreendimentos";
 import { listarClientes } from "@/services/meusLeads";
@@ -20,16 +24,6 @@ const STATUS = {
   confirmada: { rotulo: "Confirmada", tom: "ok" },
   recusada: { rotulo: "Recusada", tom: "perigo" },
 };
-
-function Indicador({ rotulo, destaque, children, rodape, atraso }) {
-  return (
-    <div style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-      <p className="text-[12px] text-ink-3">{rotulo}</p>
-      <p className={`mt-1 text-2xl font-semibold ${destaque ? "text-gold" : ""}`}>{children}</p>
-      <p className="mt-0.5 text-[12px] text-ink-3">{rodape}</p>
-    </div>
-  );
-}
 
 const soDigitos = (s) => s.replace(/\D/g, "");
 const moeda = (digitos) => (digitos ? (Number(digitos) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "");
@@ -80,7 +74,7 @@ function LancarVenda({ clienteInicial = "", empreendimentoInicial = "", onClose,
   return (
     <Folha titulo="Lançar venda" onClose={onClose}>
       <form onSubmit={enviar} noValidate className="space-y-3.5">
-        <p className="text-[13px] text-ink-2">A venda entra como <strong className="text-ink">aguardando</strong> e só soma no VGV depois que o seu gerente confirmar.</p>
+        <p className="text-sm text-ink-2">A venda entra como <strong className="text-ink">aguardando</strong> e só soma no VGV depois que o seu gerente confirmar.</p>
         <Campo rotulo="Empreendimento" erro={erros.empreendimentoId}>
           <select value={f.empreendimentoId} onChange={(e) => setF((s) => ({ ...s, empreendimentoId: e.target.value }))} className={`${CAMPO} ${borda("empreendimentoId")}`}>
             <option value="">Escolha o empreendimento</option>
@@ -113,7 +107,7 @@ function LancarVenda({ clienteInicial = "", empreendimentoInicial = "", onClose,
   );
 }
 
-function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
+function Venda({ v, foto, indice, decide, mostrarCorretor, onDecidir }) {
   const [acao, setAcao] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const st = STATUS[v.status] ?? STATUS.pendente;
@@ -131,31 +125,37 @@ function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
     }
   }
 
+  const situacao = (
+    <>
+      <Selo tom={st.tom}>{rotulo}</Selo>
+      <span className="mt-1.5 inline-block text-xs text-ink-2 max-sm:ml-2 sm:block" title={v.data_venda ? `Lançada em ${dataCurta(v.criado_em)}` : "Data em que a venda foi lançada"}>
+        {dataCurta(v.data_venda ?? v.criado_em)}
+      </span>
+    </>
+  );
+
   return (
     <li style={{ animationDelay: `${Math.min(indice, 6) * 50}ms` }} className="animate-fade-up min-w-0 space-y-3 rounded-2xl border border-line bg-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xl font-semibold text-gold">{brl(v.valor)}</p>
-          <p className="truncate text-sm font-medium">
-            {v.empreendimento?.nome ?? "Empreendimento removido"}{v.unidade ? <span className="font-normal text-ink-2"> · {v.unidade}</span> : null}
+        <FotoImovel src={foto} className="h-20 w-20 sm:w-28" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xl font-bold tabular-nums tracking-tight text-gold">{brl(v.valor)}</p>
+          <p className="truncate text-sm font-semibold">
+            {v.empreendimento?.nome ?? "Empreendimento removido"}{v.unidade ? <span className="font-normal text-ink-2">, {v.unidade}</span> : null}
           </p>
-          <p className="truncate text-[13px] text-ink-2">
-            {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? ` · ${v.corretor.nome}` : ""}
+          <p className="truncate text-sm text-ink-2">
+            {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? `, com ${v.corretor.nome}` : ""}
           </p>
-          {v.da_base && <p className="text-[12px] text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? ` · antes com ${v.corretor_anterior.nome}` : ""}</p>}
+          <div className="mt-0.5 sm:hidden">{situacao}</div>
+          {v.da_base && <p className="text-xs text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? `, antes com ${v.corretor_anterior.nome}` : ""}</p>}
         </div>
-        <div className="shrink-0 text-right">
-          <Selo tom={st.tom}>{rotulo}</Selo>
-          <p className="mt-1.5 text-xs text-ink-3" title={v.data_venda ? `Lançada em ${dataCurta(v.criado_em)}` : "Data em que a venda foi lançada"}>
-            {dataCurta(v.data_venda ?? v.criado_em)}
-          </p>
-        </div>
+        <div className="hidden shrink-0 text-right sm:block">{situacao}</div>
       </div>
 
       {decide && v.status === "pendente" && (
         acao ? (
           <div className="animate-fade-in space-y-2">
-            <p className="text-[13px] text-ink-2">
+            <p className="text-sm text-ink-2">
               {acao === "confirmada" ? `Confirmar a venda de ${brl(v.valor)}? Ela passa a somar no VGV.` : "Recusar esta venda? Ela não soma no VGV."}
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -180,6 +180,7 @@ function Venda({ v, indice, decide, mostrarCorretor, onDecidir }) {
 export default function VendasPage() {
   usePageTitle("Vendas");
   const { user } = useOutletContext();
+  const fotoDe = useFotos();
   const ehCorretor = user.cargo === "corretor";
   // Diretor acompanha a própria diretoria, mas quem confirma é o gerente (ou o admin).
   const decide = user.cargo === "admin" || user.cargo === "gerente";
@@ -248,9 +249,8 @@ export default function VendasPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Resultados comerciais</p>
-          <h1 className="text-xl font-semibold">Vendas</h1>
-          <p className="text-[13px] text-ink-2">
+          <h1 className="pb-page-title">Vendas</h1>
+          <p className="text-sm text-ink-2">
             {ehCorretor ? "Lance suas vendas e acompanhe a confirmação." : user.cargo === "gerente" ? "Confirme as vendas da sua equipe." : user.cargo === "diretor" ? "Vendas das equipes da sua diretoria. Quem confirma é o gerente." : "Confirme as vendas: só as confirmadas somam no VGV."}
           </p>
         </div>
@@ -268,34 +268,16 @@ export default function VendasPage() {
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
-        <Indicador rotulo="VGV confirmado" destaque atraso={0} rodape={`${confirmadas.length} ${confirmadas.length === 1 ? "venda confirmada" : "vendas confirmadas"}`}>
-          <Contagem valor={soma(confirmadas)} formato={(n) => brl(n)} />
-        </Indicador>
-        {/* Só aparecem quando há venda nesse status: zerados, repetiam o número das abas logo abaixo. */}
-        {pendentes.length > 0 && (
-          <Indicador rotulo="Aguardando confirmação" atraso={70} rodape={brl(soma(pendentes))}>
-            <Contagem valor={pendentes.length} />
-          </Indicador>
-        )}
-        {por("recusada").length > 0 && (
-          <Indicador rotulo="Recusadas" atraso={140} rodape={brl(soma(por("recusada")))}>
-            <Contagem valor={por("recusada").length} />
-          </Indicador>
-        )}
-      </div>
+      <Numeros itens={[
+        { rotulo: "VGV confirmado", valor: <Contagem valor={soma(confirmadas)} formato={(n) => brl(n)} />, destaque: true, detalhe: `${confirmadas.length} ${confirmadas.length === 1 ? "venda confirmada" : "vendas confirmadas"}` },
+        // Só aparece quando há venda esperando: zerado, repetia o número da aba logo abaixo.
+        ...(pendentes.length ? [{ rotulo: "Aguardando confirmação", valor: brl(soma(pendentes)), detalhe: `${pendentes.length} ${pendentes.length === 1 ? "venda" : "vendas"}` }] : []),
+      ]} />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por status">
-        {filtros.map(([k, rotulo, n]) => (
-          <button key={k || "todas"} type="button" onClick={() => setFiltro(k)} aria-pressed={filtro === k}
-            className={`flex h-11 shrink-0 items-center gap-2 rounded-xl border px-4 text-sm transition-colors ${filtro === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {rotulo} <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">{n}</span>
-          </button>
-        ))}
-      </div>
+      <Abas itens={filtros} ativa={filtro} onEscolher={setFiltro} rotulo="Filtrar por status" />
 
       {decide && vendas.length > 0 && (
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Corretor, cliente, empreendimento ou unidade" aria-label="Buscar" className={`${CAMPO} border-line focus:border-gold`} />
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Corretor, cliente, imóvel ou unidade" aria-label="Buscar" className={`${CAMPO} border-line focus:border-gold`} />
       )}
 
       {carregando ? (
@@ -309,7 +291,7 @@ export default function VendasPage() {
         </Vazio>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {visiveis.map((v, i) => <Venda key={v.id} v={v} indice={i} decide={decide} mostrarCorretor={!ehCorretor} onDecidir={decidir} />)}
+          {visiveis.map((v, i) => <Venda key={v.id} v={v} foto={fotoDe(v.empreendimento)} indice={i} decide={decide} mostrarCorretor={!ehCorretor} onDecidir={decidir} />)}
         </ul>
       )}
 

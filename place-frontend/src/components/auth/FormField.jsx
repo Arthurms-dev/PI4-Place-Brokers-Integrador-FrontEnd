@@ -19,7 +19,7 @@ export function FormField({ label, error, hint, children }) {
       {label}
       <div className="mt-1.5">{campo}</div>
       {mostraDica && <span id={dicaId} className="mt-1 block text-xs text-ink-3">{hint}</span>}
-      {error && <span id={erroId} className="mt-1 block text-[13px] text-danger">{error}</span>}
+      {error && <span id={erroId} className="mt-1 block text-sm text-danger">{error}</span>}
     </label>
   );
 }

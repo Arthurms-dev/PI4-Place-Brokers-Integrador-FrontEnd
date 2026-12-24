@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { useFotos } from "@/hooks/useFotos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
 
@@ -22,12 +24,13 @@ function rotuloDia(d) {
   const t = inicioDoDia(d).getTime();
   if (t === hoje) return "Hoje";
   if (t === hoje + 86400000) return "Amanhã";
-  return new Date(d).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
+  return new Date(d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
 
 export default function GerenteAgendaPage() {
   usePageTitle("Agenda da equipe");
   const { membros, agenda, carregando, erro } = useDadosEquipe();
+  const fotoDe = useFotos();
   const [filtro, setFiltro] = useState("proximos");
   const [corretorId, setCorretorId] = useState("");
 
@@ -49,9 +52,7 @@ export default function GerenteAgendaPage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Programação</p>
-        <h1 className="text-xl font-semibold">Agenda da equipe</h1>
-        <p className="text-[13px] text-ink-2">Visitas e reuniões dos seus corretores.</p>
+        <h1 className="pb-page-title">Agenda da equipe</h1>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
@@ -75,17 +76,18 @@ export default function GerenteAgendaPage() {
       ) : (
         grupos.map(([d, lista]) => (
           <section key={d} className="animate-fade-up space-y-2">
-            <h2 className="text-[13px] font-medium capitalize text-ink-2">{rotuloDia(d)}</h2>
+            <h2 className="text-base font-bold tracking-tight first-letter:uppercase">{rotuloDia(d)}</h2>
             <ul className="space-y-2">
               {lista.map((a) => {
                 const [tom, rotulo] = STATUS[a.status] ?? STATUS.agendado;
                 return (
-                  <li key={a.id} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4">
-                    <div className="w-14 shrink-0 text-center text-xl font-semibold text-gold">{hora(a.dataHora)}</div>
+                  <li key={a.id} className="flex items-center gap-3 rounded-2xl sm:gap-5 border border-line bg-card p-4">
+                    <div className="shrink-0 whitespace-nowrap text-lg font-bold tabular-nums tracking-tight text-gold sm:w-16 sm:text-xl">{hora(a.dataHora)}</div>
+                    <FotoImovel src={fotoDe(a.empreendimento)} className="hidden h-16 w-24 min-[430px]:grid" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{a.cliente?.nome ?? "—"}</p>
-                      <p className="truncate text-[13px] text-ink-2">{a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
-                      <p className="truncate text-[12px] text-ink-3">Corretor: {a.corretor?.nome}</p>
+                      <p className="truncate text-sm text-ink-2">{a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
+                      <p className="truncate text-sm text-ink-2">Com {a.corretor?.nome}</p>
                     </div>
                     <Selo tom={tom}>{rotulo}</Selo>
                   </li>

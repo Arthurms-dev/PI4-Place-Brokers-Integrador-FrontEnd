@@ -133,6 +133,29 @@ export function normalizarApi(empreendimento) {
 
 const TEMPO_CACHE = 45_000;
 
+// Última lista que chegou, guardada no navegador: quem volta ao site já vê os imóveis enquanto a API responde.
+// Só dados públicos do catálogo.
+const CHAVE_GUARDADO = "pb_catalogo_v1";
+const VALIDADE_GUARDADO = 3 * 24 * 60 * 60 * 1000;
+
+function lerGuardado() {
+  try {
+    const { quando, itens } = JSON.parse(localStorage.getItem(CHAVE_GUARDADO));
+    if (!Array.isArray(itens) || !itens.length || Date.now() - quando > VALIDADE_GUARDADO) return null;
+    return { itens, carregando: false, origem: "api", erro: null };
+  } catch {
+    return null;
+  }
+}
+
+function guardar(itens) {
+  try {
+    localStorage.setItem(CHAVE_GUARDADO, JSON.stringify({ quando: Date.now(), itens }));
+  } catch {
+    // Navegador sem espaço ou em modo privado: segue sem guardar.
+  }
+}
+
 const ESTADO_INICIAL = {
   itens: [],
   carregando: true,
@@ -183,6 +206,7 @@ function carregarCatalogoPublico() {
     .then((estado) => {
       if (!estado.erro) {
         cache = { estado, quando: Date.now() };
+        guardar(estado.itens);
       }
       return estado;
     })
@@ -195,14 +219,15 @@ function carregarCatalogoPublico() {
 
 export function useEmpreendimentosPublicos() {
   const [estado, setEstado] = useState(
-    () => cacheRecente() ?? ESTADO_INICIAL
+    () => cacheRecente() ?? lerGuardado() ?? ESTADO_INICIAL
   );
 
   useEffect(() => {
     let ativo = true;
 
     carregarCatalogoPublico().then((resultado) => {
-      if (ativo) setEstado(resultado);
+      // Se a API falhar, quem já está vendo a lista guardada continua com ela.
+      if (ativo) setEstado((atual) => (resultado.erro && atual.itens.length ? atual : resultado));
     });
 
     return () => {

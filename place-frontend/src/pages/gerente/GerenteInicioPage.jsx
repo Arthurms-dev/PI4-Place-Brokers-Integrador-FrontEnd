@@ -2,9 +2,14 @@ import { Link, useOutletContext } from "react-router-dom";
 import { Meter } from "@/components/admin/dashboard/charts";
 import { Selo, Vazio } from "@/components/admin/equipe/ui";
 import Contagem from "@/components/ui/Contagem";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { Icon } from "@/components/ui/Icon";
+import { Numeros } from "@/components/ui/Numeros";
+import { PrecisaDeVoce } from "@/components/ui/PrecisaDeVoce";
+import { useFotos } from "@/hooks/useFotos";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useDadosEquipe } from "./useDadosEquipe";
-import { AtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
+import { LeadsParados, TabelaAtendimento, useAtendimentoEquipe } from "@/components/gerente/AtendimentoEquipe";
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
@@ -12,13 +17,26 @@ import { brl } from "@/lib/format";
 
 const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
+const dia = (iso) => new Date(iso).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
+
+/** Aviso com um botão que leva para onde se resolve. */
+function AvisoComLink({ icone, titulo, texto, to, acao }) {
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="flex items-center gap-2 text-[0.9375rem] font-semibold"><Icon name={icone} className="size-4.5 text-gold" /> {titulo}</h2>
+        <p className="mt-0.5 text-sm text-ink-2">{texto}</p>
+      </div>
+      <Link to={to} className="inline-flex h-11 items-center rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">{acao}</Link>
+    </section>
+  );
+}
 
 function Bloco({ titulo, acao, atraso = 0, children }) {
   return (
     <section style={{ animationDelay: `${atraso}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
+        <h2 className="text-base font-bold tracking-tight">{titulo}</h2>
         {acao}
       </div>
       {children}
@@ -30,6 +48,8 @@ export default function GerenteInicioPage() {
   usePageTitle("Início");
   const { user } = useOutletContext();
   const { equipes, membros, leads, vendas, agenda, carregando, erro } = useDadosEquipe();
+  const atendimento = useAtendimentoEquipe();
+  const fotoDe = useFotos();
 
   if (carregando) {
     return (
@@ -57,19 +77,19 @@ export default function GerenteInicioPage() {
     .sort((a, b) => b.vgv - a.vgv);
   const maior = Math.max(...ranking.map((r) => r.vgv), 1);
 
+  const paraDistribuir = leads.filter((l) => l.comGerente).length;
   const indicadores = [
-    ["VGV confirmado da equipe", <Contagem key="a" valor={vgv} formato={(n) => brl(n)} />, true],
-    ["Vendas aguardando você", <Contagem key="b" valor={pendentes.length} />],
-    ["Leads novos", <Contagem key="c" valor={leads.filter((l) => l.status === "novo").length} />],
-    ["Visitas hoje", <Contagem key="d" valor={visitasHoje} />],
+    { rotulo: "VGV confirmado da equipe", valor: <Contagem valor={vgv} formato={(n) => brl(n)} />, destaque: true, to: "/gerente/vendas" },
+    { rotulo: "Vendas confirmadas", valor: <Contagem valor={confirmadas.length} />, to: "/gerente/vendas" },
+    { rotulo: "Leads novos", valor: <Contagem valor={leads.filter((l) => l.status === "novo").length} />, to: "/gerente/leads" },
+    { rotulo: "Visitas hoje", valor: <Contagem valor={visitasHoje} />, to: "/gerente/agendamentos" },
   ];
 
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão comercial</p>
-        <h1 className="text-2xl font-semibold">Olá, {primeiroNome}!</h1>
-        <p className="text-[13px] text-ink-2">{equipes.length ? `${equipes.map((e) => e.nome).join(" · ")} — ${membros.length} ${membros.length === 1 ? "corretor" : "corretores"}` : "Acompanhe a sua equipe."}</p>
+        <h1 className="pb-page-title">Olá, {primeiroNome}</h1>
+        <p className="text-sm text-ink-2">{equipes.length ? `${equipes.map((e) => e.nome).join(", ")}, ${membros.length} ${membros.length === 1 ? "corretor" : "corretores"}` : "Acompanhe a sua equipe."}</p>
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
@@ -81,37 +101,22 @@ export default function GerenteInicioPage() {
         <Vazio>Você ainda não tem uma equipe. Peça ao admin para atribuir você como gerente de uma equipe em Equipe → Equipes da Place.</Vazio>
       ) : (
         <>
-          <LiberarAtrasados />
-          <AprovarClientes />
-          <AtendimentoEquipe membros={membros} />
+          <PrecisaDeVoce>
+            <LeadsParados membros={membros} atendimento={atendimento} />
+            {paraDistribuir > 0 && (
+              <AvisoComLink icone="users" titulo={paraDistribuir === 1 ? "1 lead com você para distribuir" : `${paraDistribuir} leads com você para distribuir`} texto="Escolha o corretor que vai atender." to="/gerente/leads" acao="Distribuir" />
+            )}
+            {pendentes.length > 0 && (
+              <AvisoComLink icone="chart" titulo={pendentes.length === 1 ? "1 venda para confirmar" : `${pendentes.length} vendas para confirmar`} texto={`${brl(pendentes.reduce((t, v) => t + Number(v.valor), 0))} esperando a sua confirmação.`} to="/gerente/vendas" acao="Decidir" />
+            )}
+            <AprovarClientes semCaixa />
+            <LiberarAtrasados semCaixa />
+          </PrecisaDeVoce>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {indicadores.map(([rotulo, valor, destaque], i) => (
-              <div key={rotulo} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-                <p className="text-[12px] text-ink-3">{rotulo}</p>
-                <p className={`mt-1 whitespace-nowrap text-xl font-semibold sm:text-2xl ${destaque ? "text-gold" : ""}`}>{valor}</p>
-              </div>
-            ))}
-          </div>
-
-          {pendentes.length > 0 && (
-            <Bloco titulo={`Vendas esperando a sua confirmação (${pendentes.length})`} atraso={120} acao={<Link to="/gerente/vendas" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Decidir</Link>}>
-              <ul className="divide-y divide-line-soft">
-                {pendentes.slice(0, 3).map((v) => (
-                  <li key={v.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{v.empreendimento?.nome ?? "Empreendimento"}</p>
-                      <p className="truncate text-[12px] text-ink-3">{v.corretor?.nome} · {v.cliente?.nome}</p>
-                    </div>
-                    <span className="shrink-0 font-semibold text-gold">{brl(v.valor)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Bloco>
-          )}
+          <Numeros rotulo="Números da equipe" itens={indicadores} />
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Bloco titulo="Desempenho da equipe (VGV confirmado)" atraso={180} acao={<Link to="/gerente/equipe" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver equipe</Link>}>
+            <Bloco titulo="Desempenho da equipe (VGV confirmado)" atraso={180} acao={<Link to="/gerente/equipe" className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">Ver equipe</Link>}>
               {ranking.length === 0 ? (
                 <p className="py-6 text-center text-sm text-ink-3">Nenhum corretor na equipe ainda.</p>
               ) : (
@@ -120,7 +125,7 @@ export default function GerenteInicioPage() {
                     <li key={r.id}>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="truncate">{r.nome}</span>
-                        <span className="shrink-0 text-ink-2">{brl(r.vgv)} <span className="ml-1 text-[12px] text-ink-3">{r.vendas} {r.vendas === 1 ? "venda" : "vendas"} · {r.leads} {r.leads === 1 ? "lead" : "leads"} no total</span></span>
+                        <span className="shrink-0 text-ink-2">{brl(r.vgv)} <span className="ml-1 text-xs text-ink-3">{r.vendas} {r.vendas === 1 ? "venda" : "vendas"} · {r.leads} {r.leads === 1 ? "lead" : "leads"} no total</span></span>
                       </div>
                       <Meter pct={(r.vgv / maior) * 100} atraso={i * 70} className="mt-1.5" />
                     </li>
@@ -129,20 +134,21 @@ export default function GerenteInicioPage() {
               )}
             </Bloco>
 
-            <Bloco titulo="Próximas visitas" atraso={240} acao={<Link to="/gerente/agendamentos" className="inline-flex min-h-11 items-center text-[13px] text-gold hover:underline">Ver agenda</Link>}>
+            <Bloco titulo="Próximas visitas" atraso={240} acao={<Link to="/gerente/agendamentos" className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">Ver agenda</Link>}>
               {proximas.length === 0 ? (
                 <p className="py-6 text-center text-sm text-ink-3">Nenhuma visita marcada para os próximos dias.</p>
               ) : (
                 <ul className="divide-y divide-line-soft">
                   {proximas.map((a) => (
                     <li key={a.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="w-16 shrink-0 text-center">
-                        <p className="font-semibold text-gold">{hora(a.dataHora)}</p>
-                        <p className="text-xs capitalize text-ink-3">{dia(a.dataHora)}</p>
+                      <div className="w-20 shrink-0">
+                        <p className="font-bold tabular-nums text-gold">{hora(a.dataHora)}</p>
+                        <p className="text-xs text-ink-2 first-letter:uppercase">{dia(a.dataHora)}</p>
                       </div>
+                      <FotoImovel src={fotoDe(a.empreendimento)} className="hidden h-12 w-16 sm:grid" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{a.cliente?.nome ?? "—"}</p>
-                        <p className="truncate text-[12px] text-ink-3">{a.corretor?.nome} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
+                        <p className="truncate text-xs text-ink-3">{a.corretor?.nome} · {a.tipo === "visita_imovel" ? a.empreendimento?.nome ?? "Imóvel" : a.local ?? "Escritório"}</p>
                       </div>
                       <Selo tom={a.status === "confirmado" ? "azul" : "neutro"}>{a.status === "confirmado" ? "Confirmado" : "Agendado"}</Selo>
                     </li>
@@ -151,6 +157,8 @@ export default function GerenteInicioPage() {
               )}
             </Bloco>
           </div>
+
+          <TabelaAtendimento atendimento={atendimento} />
         </>
       )}
     </div>

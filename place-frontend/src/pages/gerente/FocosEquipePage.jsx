@@ -53,8 +53,8 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col rounded-t-2xl border border-line bg-card sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-line-soft p-4">
           <div>
-            <h2 className="text-[16px] font-semibold">Focos de {corretor.nome.split(" ")[0]}</h2>
-            <p className="text-[12px] text-ink-2">{marcados.size} empreendimento{marcados.size === 1 ? "" : "s"} marcado{marcados.size === 1 ? "" : "s"}</p>
+            <h2 className="text-base font-semibold">Focos de {corretor.nome.split(" ")[0]}</h2>
+            <p className="text-xs text-ink-2">{marcados.size} empreendimento{marcados.size === 1 ? "" : "s"} marcado{marcados.size === 1 ? "" : "s"}</p>
           </div>
           <button type="button" onClick={onFechar} aria-label="Fechar" className="grid size-11 place-items-center rounded-full hover:bg-white/5">
             <Icon name="x" className="size-5" />
@@ -70,7 +70,7 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
           {grupos.map(([segmento, lista]) => (
             <fieldset key={segmento} className="mb-4">
-              <legend className="mb-1.5 flex w-full items-center justify-between gap-2 text-[13px] font-semibold text-gold">
+              <legend className="mb-1.5 flex w-full items-center justify-between gap-2 text-sm font-semibold text-gold">
                 {SEGMENTOS[segmento] ?? segmento}
                 <button type="button" onClick={() => setMarcados((atual) => {
                   const novo = new Set(atual);
@@ -85,7 +85,7 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
                 <label key={e.id} className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5">
                   <input type="checkbox" checked={marcados.has(e.id)} onChange={() => alternar(e.id)} className="size-4.5 accent-[#c9a54c]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px]">{e.nome}</span>
+                    <span className="block truncate text-sm">{e.nome}</span>
                     {(e.bairro || e.cidade) && <small className="block truncate text-xs text-ink-3">{[e.bairro, e.cidade].filter(Boolean).join(", ")}</small>}
                     {e.diretoria && <small className="block truncate text-xs text-amber-300">Leads da roleta só para: {e.diretoria}</small>}
                   </span>
@@ -93,19 +93,19 @@ function EditorFocos({ corretor, empreendimentos, onSalvo, onFechar, equipe = []
               ))}
             </fieldset>
           ))}
-          {grupos.length === 0 && <p className="py-6 text-center text-[13px] text-ink-2">Nenhum empreendimento encontrado.</p>}
+          {grupos.length === 0 && <p className="py-6 text-center text-sm text-ink-2">Nenhum empreendimento encontrado.</p>}
         </div>
         <div className="border-t border-line-soft p-4">
-          {erro && <p role="alert" className="mb-2 text-[13px] text-danger">{erro}</p>}
+          {erro && <p role="alert" className="mb-2 text-sm text-danger">{erro}</p>}
           <div className="flex gap-2">
-            <button type="button" onClick={() => setMarcados(new Set())} className="min-h-11 rounded-xl border border-line px-4 text-[13px] text-ink-2 hover:text-ink">
+            <button type="button" onClick={() => setMarcados(new Set())} className="min-h-11 rounded-xl border border-line px-4 text-sm text-ink-2 hover:text-ink">
               Limpar
             </button>
             <Button className="flex-1" disabled={salvando} onClick={() => salvar(false)}>{salvando ? "Salvando…" : "Salvar focos"}</Button>
           </div>
           {equipe.length > 1 && (
             <button type="button" disabled={salvando} onClick={() => salvar(true)}
-              className="mt-2 min-h-11 w-full rounded-xl text-[13px] text-gold hover:underline disabled:opacity-50">
+              className="mt-2 min-h-11 w-full rounded-xl text-sm text-gold hover:underline disabled:opacity-50">
               Aplicar estes focos a toda a equipe ({equipe.length} corretores)
             </button>
           )}
@@ -141,14 +141,13 @@ export default function FocosEquipePage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="pb-eyebrow">Roleta de leads</p>
-        <h1 className="text-xl font-semibold">Focos da equipe</h1>
-        <p className="mt-1 max-w-2xl text-[13px] text-ink-2">
+        <h1 className="pb-page-title">Focos da equipe</h1>
+        <p className="mt-1 max-w-2xl text-sm text-ink-2">
           Marque em quais empreendimentos cada corretor recebe leads. Lead de um empreendimento vai só para quem tem foco nele;
           se ninguém apto tem foco, o lead fica com o administrador para atribuir, ou com o diretor quando é só da diretoria dele.
         </p>
         {semFoco > 0 && (
-          <p role="status" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-300">
+          <p role="status" className="mt-3 inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
             <Icon name="bell" className="size-4" /> {semFoco} {semFoco === 1 ? "corretor sem foco: não recebe" : "corretores sem foco: não recebem"} leads da roleta.
           </p>
         )}
@@ -171,21 +170,21 @@ export default function FocosEquipePage() {
               <Card className="flex h-full flex-col gap-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <b className="block truncate text-[15px] font-semibold">{c.nome}</b>
-                    {c.equipe && <small className="text-[12px] text-ink-3">{c.equipe}</small>}
+                    <b className="block truncate text-[0.9375rem] font-semibold">{c.nome}</b>
+                    {c.equipe && <small className="text-xs text-ink-3">{c.equipe}</small>}
                   </div>
-                  <button type="button" onClick={() => setEditando(c.id)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/50 px-4 text-[13px] text-gold hover:bg-gold/10">
+                  <button type="button" onClick={() => setEditando(c.id)} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/50 px-4 text-sm text-gold hover:bg-gold/10">
                     Editar
                   </button>
                 </div>
                 {c.focos.length === 0 ? (
-                  <p className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[13px] text-amber-300">
+                  <p className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
                     <Icon name="bell" className="size-4 shrink-0" /> Sem foco: não recebe leads da roleta.
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {c.focos.map((id) => (
-                      <span key={id} className={cn("rounded-full bg-gold/10 px-2.5 py-1 text-[12px] text-gold")}>{nomes.get(id) ?? "Empreendimento"}</span>
+                      <span key={id} className={cn("rounded-full bg-gold/10 px-2.5 py-1 text-xs text-gold")}>{nomes.get(id) ?? "Empreendimento"}</span>
                     ))}
                   </div>
                 )}

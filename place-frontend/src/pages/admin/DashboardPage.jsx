@@ -38,7 +38,7 @@ function Painel({ titulo, subtitulo, atraso = 0, className = "", children }) {
   return (
     <Card className={`pb-data-panel animate-fade-up p-5 sm:p-6 ${className}`} style={{ animationDelay: `${atraso}ms` }}>
       <div className="mb-6 border-b border-line-soft pb-4">
-        <h2 className="text-[15px] font-semibold tracking-tight">{titulo}</h2>
+        <h2 className="text-[0.9375rem] font-semibold tracking-tight">{titulo}</h2>
         {subtitulo && <p className="mt-1 text-xs text-ink-3">{subtitulo}</p>}
       </div>
       {children}
@@ -116,10 +116,8 @@ export default function DashboardPage() {
     <div className="pb-dashboard-motion space-y-5">
       <div className="pb-page-header animate-fade-up flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="pb-eyebrow">{ehDiretor && diretoria ? diretoria.nome : "Visão executiva"}</p>
-          <h1 className="pb-page-title">Indicadores</h1>
-          <p className="mt-1 text-[12px] text-ink-3">Período: {rotuloDoIntervalo(intervalo)}</p>
-          <p className="mt-2 text-[13px] text-ink-2">{ehDiretor ? "VGV e vendas das equipes da sua diretoria; acessos e agendamentos são da Place toda." : "Acompanhe a performance dos seus imóveis, contatos e agendamentos."}</p>
+          <h1 className="pb-page-title">{ehDiretor && diretoria ? `Indicadores da ${diretoria.nome}` : "Indicadores"}</h1>
+          <p className="mt-1 text-sm text-ink-2">De {rotuloDoIntervalo(intervalo)}{ehDiretor ? ". Acessos e agendamentos são da Place toda." : ""}</p>
         </div>
         <SeletorPeriodo filtro={filtro} onMudar={setFiltro} />
       </div>
@@ -151,8 +149,8 @@ export default function DashboardPage() {
 
       {dados && (
         <div key={`${intervalo.de}-${intervalo.ate}`} className={`space-y-4 transition-opacity duration-300 ${carregando ? "opacity-60" : "opacity-100"}`}>
-          {/* Diretor: o VGV é da diretoria e o resto é da Place toda; o rótulo deixa isso claro em cada card. */}
-          <KpiCards kpis={ehDiretor ? dados.kpis.map((k) => ({ ...k, label: k.id === "vgv" ? "VGV da sua diretoria" : `${k.label} · Place toda` })) : dados.kpis} />
+          {/* Diretor: o VGV é da diretoria e o resto é da Place toda (dito no topo da página). */}
+          <KpiCards kpis={ehDiretor ? dados.kpis.map((k) => ({ ...k, label: k.id === "vgv" ? "VGV da diretoria" : k.label })) : dados.kpis} />
 
           <div className="grid gap-4 lg:grid-cols-3">
             <Painel titulo="Acessos no site" subtitulo="Visitantes por dia no período" atraso={80} className={dados.rating.total ? "lg:col-span-2" : "lg:col-span-3"}>

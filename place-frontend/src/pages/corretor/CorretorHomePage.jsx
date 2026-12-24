@@ -4,6 +4,8 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAsyncData } from "@/hooks/useAsyncData";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { Numeros } from "@/components/ui/Numeros";
 import { useAgora } from "@/components/leads/AtendimentoLead";
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { listarEmpreendimentos, STATUS } from "@/services/empreendimentos";
@@ -20,22 +22,21 @@ import { esperandoAceite } from "@/lib/aceite";
 import { situacaoDoCorretor } from "@/lib/roleta";
 import { brl } from "@/lib/format";
 
-const local = (e) => [e.bairro, e.cidade && `${e.cidade}/${e.uf}`].filter(Boolean).join(" · ");
-const hora = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const hojePorExtenso = () => new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+const saudacao = (agora) => (agora.getHours() < 12 ? "Bom dia" : agora.getHours() < 18 ? "Boa tarde" : "Boa noite");
+const horario = (iso) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-const COR_ESPERA = { ok: "text-emerald-300", atencao: "text-amber-300", atrasado: "text-danger" };
+const COR_ESPERA = { ok: "text-ok", atencao: "text-gold", atrasado: "text-[#ff8a80]" };
+const MOSTRAR = 5;
 
 /**
- * O mais urgente do dia: lead novo esperando o primeiro contato, com ligar e WhatsApp à mão.
- * Quem retorna primeiro leva o cliente.
+ * Tudo o que pede o corretor hoje, numa lista só e já na ordem: primeiro quem espera o primeiro
+ * contato (quem retorna primeiro leva o cliente), depois os retornos e compromissos pelo horário.
  */
-function LeadsEsperando({ leads }) {
-  const agora = useAgora();
+function ParaFazerAgora({ leads, retornos, compromissos, fotoDe, agora }) {
   const [atendidos, setAtendidos] = useState(() => new Set());
-  const lista = leadsEsperando(leads, atendidos);
-  if (lista.length === 0) return null;
+  const [tudo, setTudo] = useState(false);
 
   function contato(lead, tipo) {
     registrarAtividade(lead.id, {
@@ -46,116 +47,75 @@ function LeadsEsperando({ leads }) {
     setAtendidos((s) => new Set(s).add(lead.id));
   }
 
-  const pior = urgencia(chegadaDoLead(lista[0]), agora);
-  return (
-    <section className={cn("rounded-xl border p-4", pior === "atrasado" ? "border-danger/50 bg-danger/10" : "border-gold/50 bg-gold/10")}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-          <Icon name="userPlus" className={cn("size-4.5", pior === "atrasado" ? "text-danger" : "text-gold")} />
-          {lista.length === 1 ? "1 lead esperando contato" : `${lista.length} leads esperando contato`}
-        </h2>
-        <Link to="/corretor/leads" className="inline-flex shrink-0 items-center gap-1 text-[12px] text-gold hover:underline">
-          Meus leads <Icon name="arrowRight" className="size-3.5" />
-        </Link>
-      </div>
-      <ul className="mt-3 space-y-2">
-        {lista.slice(0, 3).map((l) => (
-          <li key={l.id} className="flex items-center gap-2.5 rounded-lg bg-card px-3 py-2.5">
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-[14px] font-medium">{esperandoAceite(l) ? "Novo lead da roleta" : l.nome}</b>
-              <small className="block truncate text-[12px] text-ink-3">
-                <span className={COR_ESPERA[urgencia(chegadaDoLead(l), agora)]}>{tempoDesde(chegadaDoLead(l), agora)}</span>
-                {l.empreendimento?.nome ? ` · ${l.empreendimento.nome}` : ""}
-              </small>
-            </span>
-            {esperandoAceite(l) && (
-              <Link to="/corretor/leads" className="inline-flex h-10 shrink-0 items-center rounded-full bg-gold-gradient px-4 text-[13px] font-semibold text-[#1a1408]">
-                Aceitar
-              </Link>
-            )}
-            {l.telefone && (
-              <>
-                <a href={linkWhatsApp(l.telefone)} target="_blank" rel="noreferrer" onClick={() => contato(l, "whatsapp")}
-                  aria-label={`WhatsApp de ${l.nome}`} className="grid size-10 shrink-0 place-items-center rounded-full bg-[#25D366] text-[#06210f]">
-                  <Icon name="messageCircle" className="size-4.5" />
-                </a>
-                <a href={linkLigar(l.telefone)} onClick={() => contato(l, "ligacao")}
-                  aria-label={`Ligar para ${l.nome}`} className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]">
-                  <Icon name="phone" className="size-4.5" />
-                </a>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      {lista.length > 3 && <p className="mt-2 text-[12px] text-ink-2">e mais {lista.length - 3} em Meus leads.</p>}
-    </section>
-  );
-}
-
-/** Números da semana numa linha só; cada um leva para a tela certa. */
-function NumerosRapidos({ resumo, carregando }) {
-  const cards = [
-    {
-      to: "/corretor/leads", rotulo: "Em atendimento", valor: resumo.leadsEmAtendimento,
-      rodape: resumo.leadsNovos ? plural(resumo.leadsNovos, "novo esperando", "novos esperando") : "Nenhum novo esperando",
-    },
-    {
-      to: "/corretor/agenda", rotulo: "Visitas na semana", valor: resumo.visitasSemana,
-      rodape: resumo.visitasPendentes ? `${plural(resumo.visitasPendentes, "ainda vai acontecer", "ainda vão acontecer")}` : "Segunda a domingo",
-    },
-    {
-      to: "/corretor/vendas", rotulo: "VGV confirmado", valor: brl(resumo.vgvConfirmado), destaque: true, ordem: "order-first col-span-2 sm:order-none sm:col-span-1",
-      rodape: resumo.vendasPendentes ? `${plural(resumo.vendasPendentes, "venda aguardando", "vendas aguardando")} · ${brl(resumo.valorPendente)}` : plural(resumo.vendasConfirmadas, "venda confirmada", "vendas confirmadas"),
-    },
-  ];
-  return (
-    // Celular: o VGV ocupa a linha inteira (cortava em "R$ 400...."); os outros dois ficam lado a lado embaixo.
-    <section aria-label="Seus números" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-      {cards.map((c) => (
-        <Link key={c.to} to={c.to} className={cn("min-w-0 rounded-xl border border-line bg-card px-3 py-2.5 transition-colors hover:border-gold sm:p-4", c.ordem)}>
-          <span className="block text-xs leading-tight text-ink-3 sm:truncate sm:text-[12px]">{c.rotulo}</span>
-          <strong className={cn("mt-0.5 block truncate text-lg font-semibold sm:text-2xl", c.destaque && "text-gold")}>{carregando ? "…" : c.valor}</strong>
-          <small className="mt-0.5 hidden truncate text-[12px] text-ink-3 sm:block">{carregando ? "\u00a0" : c.rodape}</small>
-        </Link>
-      ))}
-    </section>
-  );
-}
-
-/** Aviso dentro do site quando o corretor entra no dia de uma visita/reunião. */
-function AvisoDoDia({ agendamentos }) {
-  const hoje = compromissosDeHoje(agendamentos);
-  if (hoje.length === 0) return null;
+  const esperando = leadsEsperando(leads, atendidos).map((l) => ({
+    id: `l${l.id}`, para: `/corretor/leads?lead=${encodeURIComponent(l.id)}`, foto: fotoDe(l.empreendimento),
+    titulo: esperandoAceite(l) ? "Novo lead da roleta" : l.nome,
+    detalhe: l.empreendimento?.nome ?? "Interesse geral",
+    quando: `Esperando ${tempoDesde(chegadaDoLead(l), agora)}`, cor: COR_ESPERA[urgencia(chegadaDoLead(l), agora)],
+    aceitar: esperandoAceite(l), nome: l.nome, telefone: l.telefone, onContato: (tipo) => contato(l, tipo),
+  }));
+  const fimDoDia = new Date(agora);
+  fimDoDia.setHours(23, 59, 59, 999);
+  const doDia = [
+    ...retornos.filter((r) => new Date(r.proximoContatoEm) <= fimDoDia).map((r) => ({
+      id: `r${r.atividadeId}`, data: new Date(r.proximoContatoEm), para: `/corretor/leads?lead=${encodeURIComponent(r.leadId)}`, foto: fotoDe(r.empreendimento),
+      titulo: `Retornar para ${r.nome}`, detalhe: [r.empreendimento?.nome, r.nota].filter(Boolean).join(". "),
+      quando: r.atrasado ? `Atrasado, era ${horario(r.proximoContatoEm)}` : `Hoje, ${horario(r.proximoContatoEm)}`, cor: r.atrasado ? "text-[#ff8a80]" : "text-gold",
+      nome: r.nome, telefone: r.telefone,
+    })),
+    ...compromissos.map((c) => ({
+      id: `c${c.id}`, data: new Date(c.dataHora), para: "/corretor/agenda", foto: fotoDe(c.empreendimento),
+      titulo: `${c.tipo === "visita_imovel" ? "Visita" : "Reunião"} com ${c.cliente?.nome ?? "cliente"}`, detalhe: localDoCompromisso(c),
+      quando: `Hoje, ${horario(c.dataHora)}`, cor: "text-gold", nome: c.cliente?.nome, telefone: c.cliente?.telefone,
+    })),
+  ].sort((x, y) => x.data - y.data);
+  const itens = [...esperando, ...doDia];
 
   return (
-    <section role="status" className="rounded-xl border border-gold/40 bg-gold/10 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-medium">
-          <Icon name="bell" className="size-4.5 text-gold" />
-          {hoje.length === 1 ? "Você tem 1 compromisso hoje" : `Você tem ${hoje.length} compromissos hoje`}
-        </h2>
-        <Link to="/corretor/agenda" className="inline-flex min-h-11 items-center gap-1.5 text-[12px] text-gold hover:underline">
-          Ver agenda <Icon name="arrowRight" className="size-3.5" />
-        </Link>
-      </div>
-      <ul className="mt-3 space-y-2">
-        {hoje.slice(0, 3).map((a) => (
-          <li key={a.id}>
-            <Link to="/corretor/agenda" className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5 hover:bg-card-2">
-              <span className="w-12 shrink-0 text-[15px] font-semibold text-gold">{hora(a.dataHora)}</span>
-              <span className="min-w-0 flex-1">
-                <b className="block truncate text-[13px] font-medium">{a.cliente?.nome ?? "Cliente"}</b>
-                <small className="flex items-center gap-1 truncate text-xs text-ink-3">
-                  <Icon name={a.tipo === "visita_imovel" ? "mapPin" : "home"} className="size-3 shrink-0" />
-                  {localDoCompromisso(a)}
-                </small>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {hoje.length > 3 && <p className="mt-2 text-[12px] text-ink-2">e mais {hoje.length - 3} na agenda.</p>}
+    <section aria-labelledby="para-fazer" className="rounded-2xl border border-line bg-card">
+      <h2 id="para-fazer" className="flex items-center gap-2.5 px-4 pb-1 pt-4 text-lg font-bold tracking-tight sm:px-5">
+        Para fazer agora
+        {itens.length > 0 && <span className="min-w-6 rounded-full bg-gold px-2 text-center text-sm font-bold leading-6 text-[#1a1408]">{itens.length}</span>}
+      </h2>
+      {itens.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 px-4 pb-5 pt-2 sm:px-5">
+          <p className="text-[0.9375rem] text-ink-2"><b className="font-semibold text-ok">Tudo em dia.</b> Ninguém esperando e nada marcado para hoje.</p>
+          <Link to="/corretor/painel" className="inline-flex h-11 items-center gap-2 rounded-xl border border-gold/40 px-4 text-sm font-semibold text-gold hover:bg-gold/10">Ver leads para pegar</Link>
+        </div>
+      ) : (
+        <ul className="divide-y divide-line-soft px-4 sm:px-5">
+          {(tudo ? itens : itens.slice(0, MOSTRAR)).map((i) => (
+            <li key={i.id} className="group relative flex items-center gap-3.5 py-3.5">
+              <FotoImovel src={i.foto} className="size-14 sm:h-16 sm:w-20" />
+              <div className="min-w-0 flex-1">
+                <Link to={i.para} className="line-clamp-2 text-[0.9375rem] font-bold leading-snug after:absolute after:inset-0 group-hover:text-gold sm:text-base">{i.titulo}</Link>
+                <p className="truncate text-sm text-ink-2">{i.detalhe}</p>
+                <p className={cn("text-sm font-semibold", i.cor)}>{i.quando}</p>
+              </div>
+              <div className="relative z-[1] flex shrink-0 gap-2">
+                {i.aceitar && <Link to="/corretor/leads" className="inline-flex h-11 items-center rounded-xl bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]">Aceitar</Link>}
+                {!i.aceitar && i.telefone && (
+                  <>
+                    <a href={linkWhatsApp(i.telefone)} target="_blank" rel="noreferrer" onClick={() => i.onContato?.("whatsapp")} aria-label={`WhatsApp de ${i.nome}`}
+                      className="inline-flex size-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-semibold text-[#06210f] transition hover:brightness-110 xl:w-auto xl:px-4">
+                      <Icon name="messageCircle" className="size-5" /> <span className="hidden xl:inline">WhatsApp</span>
+                    </a>
+                    <a href={linkLigar(i.telefone)} onClick={() => i.onContato?.("ligacao")} aria-label={`Ligar para ${i.nome}`}
+                      className="grid size-11 place-items-center rounded-xl border border-line bg-white/[0.04] transition-colors hover:border-gold">
+                      <Icon name="phone" className="size-4.5" />
+                    </a>
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {itens.length > MOSTRAR && (
+        <button type="button" onClick={() => setTudo((v) => !v)} className="min-h-12 w-full border-t border-line-soft text-sm font-semibold text-gold hover:bg-white/[0.03]">
+          {tudo ? "Mostrar menos" : `Ver mais ${itens.length - MOSTRAR}`}
+        </button>
+      )}
     </section>
   );
 }
@@ -164,85 +124,30 @@ function AvisoDoDia({ agendamentos }) {
 function RoletaDeHoje({ minha }) {
   const s = situacaoDoCorretor(minha);
   if (!s) return null;
+  const cor = s.tom === "ok" ? "text-ok" : s.tom === "aviso" ? "text-gold" : "text-ink-3";
   return (
-    <section
-      className={cn(
-        "flex items-start gap-3 rounded-xl border p-4",
-        s.tom === "ok" ? "border-ok/40 bg-ok/10" : s.tom === "aviso" ? "border-gold/40 bg-gold/10" : "border-line bg-card",
-      )}
-    >
-      <Icon name="refresh" className={cn("mt-0.5 size-4.5 shrink-0", s.tom === "ok" ? "text-ok" : s.tom === "aviso" ? "text-gold" : "text-ink-3")} />
+    <section className="flex items-start gap-3 rounded-2xl border border-line bg-card p-4">
+      <Icon name="refresh" className={cn("mt-0.5 size-5 shrink-0", cor)} />
       <div className="min-w-0">
-        <h2 className="text-[15px] font-medium">{s.titulo}</h2>
-        <p className="mt-0.5 text-[12px] text-ink-2">{s.detalhe}</p>
+        <h2 className="text-[0.9375rem] font-semibold">{s.titulo}</h2>
+        <p className="mt-0.5 text-sm text-ink-2">{s.detalhe}</p>
       </div>
     </section>
   );
 }
 
-/** Lembretes de retorno atrasados ou de hoje (marcados em "Lembrete" no lead). */
-function RetornosDeHoje({ retornos }) {
-  const fimDoDia = new Date();
-  fimDoDia.setHours(23, 59, 59, 999);
-  const lista = (retornos ?? []).filter((r) => new Date(r.proximoContatoEm) <= fimDoDia);
-  if (lista.length === 0) return null;
-  const atrasados = lista.filter((r) => r.atrasado).length;
-
-  return (
-    <section className={cn("rounded-xl border p-4", atrasados ? "border-danger/40 bg-danger/10" : "border-gold/40 bg-gold/10")}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-medium">
-          <Icon name="phone" className={cn("size-4.5", atrasados ? "text-danger" : "text-gold")} />
-          {lista.length === 1 ? "1 retorno para fazer" : `${lista.length} retornos para fazer`}
-          {atrasados > 0 && <span className="text-[12px] font-normal text-danger">· {atrasados} atrasado{atrasados > 1 ? "s" : ""}</span>}
-        </h2>
-        <Link to="/corretor/leads" className="inline-flex items-center gap-1.5 text-[12px] text-gold hover:underline">
-          Ver leads <Icon name="arrowRight" className="size-3.5" />
-        </Link>
-      </div>
-      <ul className="mt-3 space-y-2">
-        {lista.slice(0, 4).map((r) => (
-          <li key={r.atividadeId} className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5">
-            <span className={cn("w-12 shrink-0 text-[15px] font-semibold", r.atrasado ? "text-danger" : "text-gold")}>{hora(r.proximoContatoEm)}</span>
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-[13px] font-medium">{r.nome}</b>
-              <small className="block truncate text-xs text-ink-3">{[r.empreendimento?.nome, r.nota].filter(Boolean).join(" · ")}</small>
-            </span>
-            {r.telefone && (
-              <a href={linkLigar(r.telefone)} aria-label={`Ligar para ${r.nome}`} className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]">
-                <Icon name="phone" className="size-4.5" />
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-      {lista.length > 4 && <p className="mt-2 text-[12px] text-ink-2">e mais {lista.length - 4} em Meus leads.</p>}
-    </section>
-  );
-}
-
-function Thumb({ e, className }) {
-  return (
-    <div
-      className={cn("shrink-0 rounded-lg bg-card-2 bg-cover bg-center", className)}
-      style={e.capa_url ? { backgroundImage: `url(${e.capa_miniatura_url || e.capa_url})` } : undefined}
-    />
-  );
-}
-
-function Row({ e, mostrarFase, className }) {
+function CartaoImovel({ e }) {
   const fase = STATUS[e.status];
   return (
-    <Link to={`/corretor/empreendimentos/${e.id}`} className={cn("flex items-center gap-3 py-2.5", className)}>
-      <Thumb e={e} className="h-12 w-16" />
-      <div className="min-w-0 flex-1">
-        <b className="block truncate text-[13px] font-medium">{e.nome}</b>
-        <small className="flex items-center gap-1.5 truncate text-xs text-ink-3">
-          {mostrarFase && fase && <span className="size-2 shrink-0 rounded-full" style={{ background: fase.color }} aria-hidden="true" />}
-          {mostrarFase && fase ? `${fase.label} · ` : ""}{local(e)}
-        </small>
-      </div>
-      <Icon name="arrowRight" className="size-4 shrink-0 text-ink-3" />
+    <Link to={`/corretor/empreendimentos/${e.id}`} className="group w-[15.5rem] shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-gold/60 lg:w-auto">
+      <span className="block aspect-[16/10] overflow-hidden bg-white/5">
+        {e.capa_url && <img src={e.capa_miniatura_url || e.capa_url} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />}
+      </span>
+      <span className="block p-3.5">
+        <b className="block truncate text-[0.9375rem] font-bold group-hover:text-gold">{e.nome}</b>
+        <span className="block truncate text-sm text-ink-2">{[e.bairro, e.cidade].filter(Boolean).join(", ")}</span>
+        {fase && <span className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-2"><span className="size-2 rounded-full" style={{ background: fase.color }} aria-hidden="true" />{fase.label}</span>}
+      </span>
     </Link>
   );
 }
@@ -263,59 +168,58 @@ export default function CorretorHomePage() {
     () => resumirInicio({ leads: leads.data ?? [], agendamentos: agenda.data ?? [], vendas: vendas.data ?? [] }),
     [leads.data, agenda.data, vendas.data],
   );
-  const vistos = useMemo(() => ultimosAcessos(acessos.data ?? [], lista), [acessos.data, lista]);
+  const agora = useAgora();
+  const vistos = useMemo(() => ultimosAcessos(acessos.data ?? [], lista, 4), [acessos.data, lista]);
   const recentes = useMemo(
-    () => [...lista].sort((a, b) => (b.atualizado_em ?? "").localeCompare(a.atualizado_em ?? "")).slice(0, 3),
+    () => [...lista].sort((a, b) => (b.atualizado_em ?? "").localeCompare(a.atualizado_em ?? "")).slice(0, 4),
     [lista],
   );
+  const imoveis = vistos.length ? vistos : recentes;
+  const fotos = useMemo(() => new Map(lista.map((e) => [String(e.id), e.capa_miniatura_url || e.capa_url])), [lista]);
+  const carregando = leads.loading || agenda.loading || vendas.loading;
+  const numero = (valor) => (carregando ? "…" : valor);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <header>
-        <h1 className="text-[24px] font-semibold sm:text-[28px]">Olá, {user.name.split(" ")[0]}!</h1>
-        <p className="text-[13px] text-ink-3 first-letter:uppercase">{hojePorExtenso()}</p>
+        <h1 className="pb-page-title">{saudacao(agora)}, {user.name.split(" ")[0]}</h1>
+        <p className="mt-1 text-[0.9375rem] text-ink-2 first-letter:uppercase">{hojePorExtenso()}</p>
       </header>
-
-      <LeadsEsperando leads={leads.data ?? []} />
 
       <AvisoNotificacoes usuarioId={user.id} />
 
-      <RoletaDeHoje minha={roleta.data} />
-
-      <RetornosDeHoje retornos={retornos.data} />
-
-      <AvisoDoDia agendamentos={agenda.data} />
-
-      <NumerosRapidos resumo={resumo} carregando={leads.loading || agenda.loading || vendas.loading} />
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-line bg-card p-4">
-          <h2 className="mb-1 flex items-center gap-2 text-[15px] font-medium">
-            <Icon name="clock" className="size-4" /> Seus últimos acessos
-          </h2>
-          {vistos.length > 0 ? (
-            vistos.map((e) => <Row key={e.id} e={e} className="border-t border-line-soft" />)
-          ) : (
-            <p className="border-t border-line-soft pt-3 text-[12px] text-ink-3">
-              {acessos.loading ? "Carregando…" : "Os empreendimentos que você abrir aparecem aqui."}
-            </p>
-          )}
-        </section>
-
-        <section className="rounded-xl border border-line bg-card p-4">
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-[15px] font-medium">
-              <Icon name="building" className="size-4" /> Atualizados recentemente
-            </h2>
-            <Link to="/corretor/empreendimentos" className="inline-flex min-h-11 items-center text-[12px] text-gold hover:underline">Ver todos</Link>
-          </div>
-          {recentes.length > 0 ? (
-            recentes.map((e) => <Row key={e.id} e={e} mostrarFase className="border-t border-line-soft" />)
-          ) : (
-            <p className="border-t border-line-soft pt-3 text-[12px] text-ink-3">Nenhum empreendimento cadastrado ainda.</p>
-          )}
-        </section>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {leads.loading
+          ? <div className="h-64 animate-pulse rounded-2xl bg-card" aria-busy="true" />
+          : <ParaFazerAgora leads={leads.data ?? []} retornos={retornos.data ?? []} compromissos={compromissosDeHoje(agenda.data, agora)} fotoDe={(e) => fotos.get(String(e?.id))} agora={agora} />}
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-1">
+          <RoletaDeHoje minha={roleta.data} />
+          <Numeros
+            rotulo="Seus números"
+            className="pb-numeros-corretor"
+            itens={[
+              {
+                rotulo: "Você já vendeu", valor: numero(brl(resumo.vgvConfirmado)), destaque: true, to: "/corretor/vendas",
+                detalhe: carregando ? undefined : resumo.vendasPendentes ? `${plural(resumo.vendasPendentes, "venda aguardando", "vendas aguardando")}, ${brl(resumo.valorPendente)}` : plural(resumo.vendasConfirmadas, "venda confirmada", "vendas confirmadas"),
+              },
+              { rotulo: "Em atendimento", valor: numero(resumo.leadsEmAtendimento), to: "/corretor/leads" },
+              { rotulo: "Visitas na semana", valor: numero(resumo.visitasSemana), to: "/corretor/agenda" },
+            ]}
+          />
+        </div>
       </div>
+
+      {imoveis.length > 0 && (
+        <section aria-labelledby="imoveis-recentes">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="imoveis-recentes" className="text-lg font-bold tracking-tight">{vistos.length ? "Você abriu por último" : "Atualizados recentemente"}</h2>
+            <Link to="/corretor/empreendimentos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-gold hover:underline">Ver todos <Icon name="chevronRight" className="size-4" /></Link>
+          </div>
+          <div className="-mx-4 mt-1 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0">
+            {imoveis.map((e) => <CartaoImovel key={e.id} e={e} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

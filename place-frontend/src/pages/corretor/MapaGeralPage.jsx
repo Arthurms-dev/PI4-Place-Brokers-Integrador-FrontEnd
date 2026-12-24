@@ -62,8 +62,8 @@ export default function MapaGeralPage() {
     <div className="space-y-4.5">
       <header className="space-y-3">
         <div>
-          <h1 className="text-xl font-semibold">Empreendimentos</h1>
-          <p className="text-[13px] text-ink-2">
+          <h1 className="pb-page-title">Empreendimentos</h1>
+          <p className="text-sm text-ink-2">
             {carregando || semLocal === 0
               ? "Filtre por região, construtora, etapa ou disponibilidade."
               : `${lista.length - semLocal} de ${lista.length} empreendimentos têm localização cadastrada; os outros aparecem só na lista.`}
@@ -81,7 +81,7 @@ export default function MapaGeralPage() {
                 value={f.busca}
                 onChange={(e) => set("busca", e.target.value)}
                 placeholder="Digite a cidade, bairro ou região..."
-                className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 sm:text-[13px]"
+                className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-3 sm:text-sm"
               />
             </label>
             {/* No celular, os 4 filtros ficam recolhidos para o mapa aparecer logo. */}
@@ -99,7 +99,7 @@ export default function MapaGeralPage() {
               ([rotulo, k, ops, todos]) => (
                 <label key={k} className="relative block rounded-lg border border-line bg-card-2 text-xs text-ink-3 focus-within:border-gold">
                   <span className="pointer-events-none absolute left-3 top-2">{rotulo}</span>
-                  <select value={f[k]} onChange={(e) => set(k, e.target.value)} className="h-14 w-full cursor-pointer bg-transparent px-3 pt-5 text-base text-ink outline-none sm:text-[13px]">
+                  <select value={f[k]} onChange={(e) => set(k, e.target.value)} className="h-14 w-full cursor-pointer bg-transparent px-3 pt-5 text-base text-ink outline-none sm:text-sm">
                     <option value="" className="bg-card">{todos}</option>
                     {ops.map((o) => <option key={o} value={o} className="bg-card">{o}</option>)}
                   </select>
@@ -108,7 +108,7 @@ export default function MapaGeralPage() {
             )}
             <label className="relative block rounded-lg border border-line bg-card-2 text-xs text-ink-3 focus-within:border-gold">
               <span className="pointer-events-none absolute left-3 top-2">Construtora</span>
-              <select value={f.construtoraId} onChange={(e) => set("construtoraId", e.target.value)} className="h-14 w-full cursor-pointer bg-transparent px-3 pt-5 text-base text-ink outline-none sm:text-[13px]">
+              <select value={f.construtoraId} onChange={(e) => set("construtoraId", e.target.value)} className="h-14 w-full cursor-pointer bg-transparent px-3 pt-5 text-base text-ink outline-none sm:text-sm">
                 <option value="" className="bg-card">Todas</option>
                 {listaConstrutoras.map((c) => <option key={c.id} value={c.id} className="bg-card">{c.nome}</option>)}
               </select>
@@ -140,9 +140,9 @@ export default function MapaGeralPage() {
           </div>
 
           {carregando ? (
-            <div className="grid h-105 place-items-center rounded-lg border border-line text-ink-2">Carregando mapa…</div>
+            <div className="grid h-105 place-items-center xl:h-[34rem] rounded-lg border border-line text-ink-2">Carregando mapa…</div>
           ) : (
-            <div className="h-105 overflow-hidden rounded-lg border border-line">
+            <div className="h-105 overflow-hidden xl:h-[34rem] rounded-lg border border-line">
               <MapContainer center={[-8.05, -34.9]} zoom={11} scrollWheelZoom className="h-full w-full bg-card-2">
                 <MapTiles />
                 <FitBounds pontos={filtrados} />
@@ -174,13 +174,14 @@ export default function MapaGeralPage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-line bg-card p-4">
-          <h2 className="mb-3 text-[15px] font-medium">
+        <section className="rounded-xl border border-line bg-card p-4 xl:flex xl:flex-col">
+          <h2 className="mb-3 text-[0.9375rem] font-medium">
             {filtrados.length} empreendimento{filtrados.length === 1 ? "" : "s"} encontrado{filtrados.length === 1 ? "" : "s"}
           </h2>
-          <div className="flex flex-col divide-y divide-line-soft">
+          {/* PC: a lista rola ao lado do mapa, sem esticar a página. */}
+          <div className="flex flex-col divide-y divide-line-soft xl:min-h-0 xl:flex-1 xl:basis-0 xl:overflow-y-auto xl:pr-2">
             {filtrados.map((e) => (
-              <Link key={e.id} to={`/corretor/empreendimentos/${e.id}`} className="flex min-h-11 items-center justify-between gap-2 py-2.5 text-[13px] hover:text-gold">
+              <Link key={e.id} to={`/corretor/empreendimentos/${e.id}`} className="flex min-h-11 shrink-0 items-center justify-between gap-2 py-2.5 text-sm hover:text-gold">
                 <div className="min-w-0">
                   <b className="block truncate">{e.nome}</b>
                   <span className="block text-xs text-ink-3">{localExibicao(e)}{!e.disponivel && " · esgotado"}</span>
@@ -191,7 +192,7 @@ export default function MapaGeralPage() {
               </Link>
             ))}
             {filtrados.length === 0 && !carregando && (
-              <p className="py-4 text-center text-[13px] text-ink-2">Nenhum empreendimento encontrado com esses filtros.</p>
+              <p className="py-4 text-center text-sm text-ink-2">Nenhum empreendimento encontrado com esses filtros.</p>
             )}
           </div>
         </section>

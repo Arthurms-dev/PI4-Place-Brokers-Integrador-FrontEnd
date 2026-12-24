@@ -85,13 +85,13 @@ export function AuthLayout() {
   }
 
   return (
-    <div className="pb-auth grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="pb-auth grid min-h-screen lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <FotoDeDestaque />
       <div className="grid place-items-center px-4 py-12 sm:px-6">
-        <main className="w-full max-w-sm">
+        <main className="w-full max-w-md">
           <div className="mb-8 flex justify-center">
             <Link to="/" aria-label="Place Brokers - início" className="inline-flex min-h-11 items-center">
-              <img src={logoSemFrase} alt="Place Brokers" width={600} height={258} decoding="async" className="block h-11 w-auto" />
+              <img src={logoSemFrase} alt="Place Brokers" width={600} height={258} decoding="async" className="block h-14 w-auto" />
             </Link>
           </div>
           <Outlet />

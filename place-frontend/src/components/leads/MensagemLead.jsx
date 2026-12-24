@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 export function MensagemLead({ texto }) {
   const [aberta, setAberta] = useState(false);
   const longa = texto.length > 90 || texto.includes("\n");
-  const caixa = "w-full rounded-xl bg-card-2 px-3 py-2 text-left text-[13px] text-ink-2";
+  const caixa = "w-full rounded-xl bg-card-2 px-3 py-2 text-left text-sm text-ink-2";
 
   if (!longa) return <p className={`${caixa} whitespace-pre-line`}>{texto}</p>;
   return (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Faixa } from "@/components/simulador/Faixa";
 import { reais } from "@/lib/simulador/texto";
 
 const SERIES = [
@@ -19,13 +20,13 @@ export function ParcelaPorAno({ parcelas }) {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="text-[13px] text-ink-2">Ano {indice + 1}, em {p.vencimento.slice(0, 4)}</p>
+          <p className="text-sm text-ink-2">Ano {indice + 1}, em {p.vencimento.slice(0, 4)}</p>
           <p className="text-3xl font-bold tabular-nums tracking-tight">{reais(p.total)}</p>
         </div>
         <dl className="flex flex-wrap gap-x-6 gap-y-2">
           {SERIES.map((s) => (
             <div key={s.id}>
-              <dt className="flex items-center gap-2 text-[13px] text-ink-2"><span className="size-2.5 rounded-[2px]" style={{ background: s.cor }} />{s.rotulo}</dt>
+              <dt className="flex items-center gap-2 text-sm text-ink-2"><span className="size-2.5 rounded-[2px]" style={{ background: s.cor }} />{s.rotulo}</dt>
               <dd className="text-sm font-semibold tabular-nums">{reais(s.valor(p))}</dd>
             </div>
           ))}
@@ -41,8 +42,8 @@ export function ParcelaPorAno({ parcelas }) {
           </div>
         ))}
       </div>
-      <input type="range" min="0" max={anos.length - 1} value={indice} onChange={(e) => setEscolhido(Number(e.target.value))}
-        aria-label="Ano do financiamento" aria-valuetext={`Ano ${indice + 1}: ${reais(p.total)}`} className="mt-2 h-6 w-full cursor-pointer" />
+      <Faixa min={0} max={anos.length - 1} value={indice} onChange={(e) => setEscolhido(Number(e.target.value))}
+        aria-label="Ano do financiamento" aria-valuetext={`Ano ${indice + 1}: ${reais(p.total)}`} className="mt-2" />
       <div className="flex justify-between text-xs text-ink-3"><span>1º ano</span><span>{anos.length}º ano</span></div>
     </div>
   );

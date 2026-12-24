@@ -1,6 +1,29 @@
 import { cn } from "@/lib/cn";
 
 const paths = {
+  share: (
+    <>
+      <path d="M12 15V3" />
+      <polyline points="8 7 12 3 16 7" />
+      <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </>
+  ),
+  filter: <path d="M4 6h16M7 12h10M10 18h4" />,
+  check: <polyline points="20 6 9 17 4 12" />,
+  lock: (
+    <>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  area: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <polyline points="13 8 16 8 16 11" />
+      <polyline points="11 16 8 16 8 13" />
+      <path d="M16 8 8 16" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1" />
@@ -219,4 +242,4 @@ export function Icon({ name, className, ...props }) {
       {paths[name]}
     </svg>
   );
-}
+}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CampoMoeda } from "@/components/simulador/CampoMoeda";
 import { CenaRecife } from "@/components/simulador/CenaRecife";
+import { Faixa } from "@/components/simulador/Faixa";
 import { ParcelaPorAno } from "@/components/simulador/ParcelaPorAno";
 import { PredioDoValor } from "@/components/simulador/PredioDoValor";
 import { Icon } from "@/components/ui/Icon";
@@ -14,7 +15,7 @@ const BOTAO = "inline-flex h-12 items-center justify-center gap-2 rounded-xl bor
 function Linha({ rotulo, children }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line-soft py-3 last:border-0">
-      <dt className="text-[13px] text-ink-2">{rotulo}</dt>
+      <dt className="text-sm text-ink-2">{rotulo}</dt>
       <dd className="text-right text-sm font-medium tabular-nums">{children}</dd>
     </div>
   );
@@ -26,14 +27,14 @@ function Parcelas({ parcelas }) {
     <section className={CARTAO}>
       <h2 className="text-xl font-bold tracking-tight">Como a parcela anda até o fim</h2>
       <div className="mt-5"><ParcelaPorAno parcelas={parcelas} /></div>
-      <p className="mt-4 text-[13px] text-ink-2">Aqui o seguro segue a idade em cada vencimento. Por isso a primeira parcela pode ter centavos de diferença do resumo.</p>
+      <p className="mt-4 text-sm text-ink-2">Aqui o seguro segue a idade em cada vencimento. Por isso a primeira parcela pode ter centavos de diferença do resumo.</p>
       <button type="button" onClick={() => setLista((v) => !v)} aria-expanded={lista} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-2 underline decoration-line underline-offset-4 hover:text-ink">
         {lista ? "Esconder a lista" : `Ver as ${parcelas.length} parcelas em lista`}
       </button>
       {lista && (
         <>
           <div className="max-h-[32rem] overflow-auto" tabIndex={0}>
-            <table className="w-full text-right text-[13px]">
+            <table className="w-full text-right text-sm">
               <thead className="sticky top-0 bg-card text-ink-3">
                 <tr>
                   <th className="py-2.5 pr-3 text-left">Nº</th>
@@ -80,7 +81,7 @@ function Ajuste({ rotulo, htmlFor, valor, children }) {
 }
 
 const SEGMENTO = "grid gap-1 rounded-2xl p-1";
-const opcao = (ativa) => `min-h-12 rounded-xl px-3 py-1.5 text-sm leading-tight transition-colors ${ativa ? "bg-white text-[#0b203b]" : "text-[#dfe7f4] hover:text-white"}`;
+const opcao = (ativa) => `min-h-12 rounded-xl px-3 py-1.5 text-sm leading-tight transition-colors ${ativa ? "bg-gold text-[#1a1408]" : "text-[#dfe7f4] hover:text-white"}`;
 
 export function Resultado({ dados, empreendimento, onEditar, onNova }) {
   const [ajuste, setAjuste] = useState({ sistema: "SAC", prazo: null, entrada: null, parcelaMaxima: null });
@@ -95,6 +96,11 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
   const minimo = useMemo(() => simular({ ...dados, ...ajuste, entrada: 0 }), [dados, ajuste]);
   const r = useMemo(() => (ajuste.entrada > minimo.entrada ? simular({ ...dados, ...ajuste }) : minimo), [dados, ajuste, minimo]);
 
+  const botaoPdf = r.ok && (
+    <button type="button" onClick={baixar} disabled={baixando} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gold-gradient px-6 text-sm font-bold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60 max-sm:w-full">
+      <Icon name="download" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Baixar resultado"}
+    </button>
+  );
   const acoes = (
     <div className="flex flex-wrap gap-3">
       <button type="button" onClick={onEditar} className={BOTAO}>Editar respostas</button>
@@ -143,7 +149,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
         </p>
       )}
 
-      <section className="relative overflow-hidden rounded-3xl">
+      <section className="relative overflow-hidden rounded-3xl border border-line">
         <CenaRecife className="absolute inset-0 size-full" />
         <div className="absolute inset-0 bg-linear-to-b from-[#081730]/70 via-[#081730]/45 to-[#081730]/55 lg:bg-linear-to-r lg:from-[#081730]/85 lg:via-[#081730]/30 lg:to-[#081730]/65" />
         <div className="relative flex flex-col gap-8 px-5 pt-6 sm:px-9 lg:flex-row lg:items-end lg:justify-between lg:pt-9">
@@ -151,9 +157,9 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
             <p className="text-sm text-[#dfe7f4]">{empreendimento ?? "Imóvel do cliente"}, {dados.cidade}</p>
             {r.ok ? (
               <>
-                <p className="mt-6 text-[15px] font-semibold text-white">Primeira parcela</p>
-                <p aria-live="polite" className="font-display text-[clamp(3rem,13.5vw,3.6rem)] font-semibold leading-[1.1] lining-nums tabular-nums text-white lg:text-[5.25rem]">{reais(seguro.primeiraParcela)}</p>
-                <p className="mt-2 text-[15px] text-[#dfe7f4]">
+                <p className="mt-6 text-[0.9375rem] font-semibold text-white">Primeira parcela</p>
+                <p aria-live="polite" className="text-[clamp(2.75rem,12.5vw,3.4rem)] font-extrabold leading-[1.1] tracking-[-0.045em] tabular-nums text-white lg:text-[4.75rem]">{reais(seguro.primeiraParcela)}</p>
+                <p className="mt-2 text-[0.9375rem] text-[#dfe7f4]">
                   A última é de <b className="font-bold text-white">{reais(seguro.ultimaParcela)}</b>, em {prazoEmAnos(r.prazo)}
                 </p>
               </>
@@ -177,16 +183,20 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
         </div>
       </section>
 
-      <section className={CARTAO}>
-        <h2 className="text-xl font-bold tracking-tight">Ajuste com o cliente</h2>
+      <section className={`${CARTAO} relative`}>
+        {/* Fica presa no topo enquanto o corretor mexe: dá para ver a parcela mudar sem rolar a tela. */}
+        <div className="sticky top-[68px] z-[5] -mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-t-2xl border-b border-line bg-[#10264a] px-5 py-3.5 sm:-mx-7 sm:-mt-7 sm:px-7 lg:top-[76px]">
+          <h2 className="text-lg font-bold tracking-tight sm:text-xl">Ajuste com o cliente</h2>
+          {r.ok && <p className="text-sm text-ink-2">1ª parcela <b className="ml-1 text-lg font-bold tabular-nums tracking-tight text-gold sm:text-xl">{reais(seguro.primeiraParcela)}</b></p>}
+        </div>
         <div className="mt-4 grid gap-x-10 gap-y-6 lg:grid-cols-2">
           <Ajuste rotulo="Entrada" htmlFor="sim-entrada"
             valor={<CampoMoeda id="sim-entrada" valor={ajuste.entrada ?? (r.ok ? r.entrada : null)} onChange={(v) => ajustar({ entrada: v })} className="max-w-48 border-line text-right font-bold focus:border-gold" />}>
             {minimo.ok && (
               <>
-                <input type="range" aria-label="Ajustar a entrada" min={Math.ceil(minimo.entrada)} max={Math.floor(entradaMaxima)} step="100"
-                  value={r.ok ? r.entrada : entradaMaxima} onChange={(e) => ajustar({ entrada: Number(e.target.value) })} className="mt-2 h-7 w-full cursor-pointer" />
-                <p className="text-[13px] text-ink-2">
+                <Faixa aria-label="Ajustar a entrada" min={Math.ceil(minimo.entrada)} max={Math.floor(entradaMaxima)} step="100"
+                  value={r.ok ? r.entrada : entradaMaxima} onChange={(e) => ajustar({ entrada: Number(e.target.value) })} className="mt-2" />
+                <p className="text-sm text-ink-2">
                   {ajuste.entrada != null && ajuste.entrada < minimo.entrada ? "Não dá para baixar mais: a" : "A"} menor entrada possível é {reais(minimo.entrada)}.
                 </p>
               </>
@@ -194,14 +204,14 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
           </Ajuste>
 
           <Ajuste rotulo="Prazo" htmlFor="sim-prazo" valor={<output htmlFor="sim-prazo" className="text-base font-bold tabular-nums">{prazo} meses</output>}>
-            <input id="sim-prazo" type="range" min={Math.min(60, inicial.prazoMaximo)} max={inicial.prazoMaximo} value={prazo}
-              onChange={(e) => ajustar({ prazo: Number(e.target.value) })} className="mt-2 h-7 w-full cursor-pointer" />
-            <p className="text-[13px] text-ink-2">{prazoEmAnos(prazo)}. O máximo para este cliente é {inicial.prazoMaximo} meses.</p>
+            <Faixa id="sim-prazo" min={Math.min(60, inicial.prazoMaximo)} max={inicial.prazoMaximo} value={prazo}
+              onChange={(e) => ajustar({ prazo: Number(e.target.value) })} className="mt-2" />
+            <p className="text-sm text-ink-2">{prazoEmAnos(prazo)}. O máximo para este cliente é {inicial.prazoMaximo} meses.</p>
           </Ajuste>
 
           <Ajuste rotulo="Parcela máxima que o cliente quer pagar" htmlFor="sim-parcela"
             valor={<CampoMoeda id="sim-parcela" valor={ajuste.parcelaMaxima} onChange={(v) => ajustar({ parcelaMaxima: v })} placeholder="Sem limite" className="max-w-48 border-line text-right font-bold focus:border-gold" />}>
-            <p className="text-[13px] text-ink-2">Pela renda, a parcela vai até {reais(dados.renda * 0.3)}.</p>
+            <p className="text-sm text-ink-2">Pela renda, a parcela vai até {reais(dados.renda * 0.3)}.</p>
           </Ajuste>
 
           {r.ok && (
@@ -222,8 +232,8 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
         {r.ok && morarBem.atende && (
           <label className="mt-7 flex cursor-pointer items-center justify-between gap-5 rounded-2xl bg-side px-5 py-4 has-focus-visible:outline-2 has-focus-visible:outline-gold">
             <span>
-              <span className="block text-[15px] font-bold">Aplicar Morar Bem: {reais(morarBem.valor)} na entrada</span>
-              <span className="mt-0.5 block text-[13px] text-ink-2">{AVISO_MORAR_BEM}</span>
+              <span className="block text-[0.9375rem] font-bold">Aplicar Morar Bem: {reais(morarBem.valor)} na entrada</span>
+              <span className="mt-0.5 block text-sm text-ink-2">{AVISO_MORAR_BEM}</span>
             </span>
             <input type="checkbox" checked={comMorarBem} onChange={(e) => setComMorarBem(e.target.checked)} className="peer sr-only" />
             <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#25b37c] peer-checked:after:translate-x-5" />
@@ -252,11 +262,7 @@ export function Resultado({ dados, empreendimento, onEditar, onNova }) {
       <p className="text-sm font-medium text-ink">{AVISO}</p>
       {erroPdf && <p role="alert" className="text-sm text-danger">{erroPdf}</p>}
       <div className="flex flex-wrap gap-3">
-        {r.ok && (
-          <button type="button" onClick={baixar} disabled={baixando} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gold-gradient px-6 text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60 max-sm:w-full">
-            <Icon name="download" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Baixar resultado"}
-          </button>
-        )}
+        {botaoPdf}
         {acoes}
       </div>
     </div>

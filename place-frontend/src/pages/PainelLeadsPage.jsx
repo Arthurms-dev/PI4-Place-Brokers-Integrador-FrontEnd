@@ -5,6 +5,8 @@ import { MensagemLead } from "@/components/leads/MensagemLead";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { useFotos } from "@/hooks/useFotos";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { tempoDesde } from "@/lib/atendimento";
@@ -23,24 +25,25 @@ function CotaDoDia({ pegos, limite }) {
           <span key={i} className={cn("size-2.5 rounded-full", i < pegos ? "bg-gold" : "border border-gold/50")} />
         ))}
       </span>
-      <span className="text-[13px] text-ink-2"><b className="font-semibold tabular-nums text-ink">{pegos} de {limite}</b> pegos hoje</span>
+      <span className="text-sm text-ink-2"><b className="font-semibold tabular-nums text-ink">{pegos} de {limite}</b> pegos hoje</span>
     </div>
   );
 }
 
-function LeadDoPainel({ lead, ehCorretor, semCota, ocupado, onPegar }) {
+function LeadDoPainel({ lead, foto, ehCorretor, semCota, ocupado, onPegar }) {
   const e = lead.empreendimento;
   return (
-    <li className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-4">
-      <div className="flex-1">
-        <h2 className="font-semibold leading-snug">{e?.nome ?? "Interesse geral"}</h2>
-        <p className="mt-0.5 text-[13px] text-ink-2">{e ? `${e.bairro}, ${e.cidade}` : "Sem empreendimento escolhido"}</p>
+    <li className="flex flex-col gap-3.5 rounded-2xl border border-line bg-card p-3.5 sm:p-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <FotoImovel src={foto} className="size-20" />
+        <div className="min-w-0">
+          <h2 className="truncate text-base font-bold leading-snug tracking-tight">{e?.nome ?? "Interesse geral"}</h2>
+          <p className="truncate text-sm text-ink-2">{e ? [e.bairro, e.cidade].filter(Boolean).join(", ") : "Sem empreendimento escolhido"}</p>
+          <p className="mt-1 text-sm font-semibold text-gold">Sem atendimento {tempoDesde(lead.paradoDesde)}</p>
+        </div>
       </div>
-      <p className="flex items-center gap-1.5 text-[13px] text-ink-3">
-        <Icon name="clock" className="size-3.5" /> Sem atendimento {tempoDesde(lead.paradoDesde)}
-      </p>
       {ehCorretor && (lead.eraSeu ? (
-        <p className="flex min-h-11 items-center justify-center rounded-xl border border-dashed border-line px-3 text-center text-[13px] text-ink-3">Estava com você</p>
+        <p className="flex min-h-11 items-center justify-center rounded-xl border border-dashed border-line px-3 text-center text-sm text-ink-3">Estava com você</p>
       ) : (
         <Button className="w-full" disabled={semCota || ocupado} onClick={() => onPegar(lead)}
           aria-label={`Peguei: ${e?.nome ?? "interesse geral"}, sem atendimento ${tempoDesde(lead.paradoDesde)}`}>
@@ -59,7 +62,7 @@ function LeadPego({ lead }) {
       <div>
         <p className="text-xs font-semibold text-gold">Agora é seu</p>
         <h2 className="mt-0.5 truncate font-semibold">{lead.nome}</h2>
-        <p className="truncate text-[13px] text-ink-2">{lead.empreendimento?.nome ?? "Interesse geral"}</p>
+        <p className="truncate text-sm text-ink-2">{lead.empreendimento?.nome ?? "Interesse geral"}</p>
       </div>
       <AtendimentoLead lead={lead} retorno={retorno} onRetorno={(_, r) => setRetorno(r)} />
       {lead.mensagem && <MensagemLead texto={lead.mensagem} />}
@@ -91,7 +94,7 @@ function Limites({ limites, onSalvo }) {
   }
 
   const campo = (nome, rotulo, max) => (
-    <label className="block text-[13px] text-ink-2">
+    <label className="block text-sm text-ink-2">
       {rotulo}
       <input type="number" inputMode="numeric" min={1} max={max} value={form[nome]} aria-invalid={Boolean(erros[nome])}
         onChange={(e) => { setForm((f) => ({ ...f, [nome]: e.target.value })); setAviso(""); }}
@@ -108,8 +111,8 @@ function Limites({ limites, onSalvo }) {
         {campo("corretor", "Leads que cada corretor pega por dia", 50)}
         <Button type="submit" disabled={salvando || !mudou} className="sm:mt-[1.625rem]">{salvando ? "Salvando..." : "Salvar limites"}</Button>
       </form>
-      {erros.geral && <p role="alert" className="mt-3 text-[13px] text-danger">{erros.geral}</p>}
-      {aviso && <p role="status" className="mt-3 text-[13px] text-ok">{aviso}</p>}
+      {erros.geral && <p role="alert" className="mt-3 text-sm text-danger">{erros.geral}</p>}
+      {aviso && <p role="status" className="mt-3 text-sm text-ok">{aviso}</p>}
     </Card>
   );
 }
@@ -118,6 +121,7 @@ function Limites({ limites, onSalvo }) {
 export default function PainelLeadsPage() {
   usePageTitle("Painel de leads");
   const ehCorretor = useOutletContext().user.cargo === "corretor";
+  const fotoDe = useFotos();
   const [painel, setPainel] = useState(null);
   const [pegos, setPegos] = useState([]);
   const [erro, setErro] = useState("");
@@ -162,9 +166,8 @@ export default function PainelLeadsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p>
-          <h1 className="text-xl font-semibold">Painel de leads</h1>
-          <p className="mt-1 max-w-[60ch] text-[13px] text-ink-2">
+          <h1 className="pb-page-title">Painel de leads</h1>
+          <p className="mt-1 max-w-[60ch] text-sm text-ink-2">
             Leads que ficaram 72 horas sem atendimento. {ehCorretor ? "Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Os corretores veem esta mesma lista, sem os dados do cliente."}
           </p>
         </div>
@@ -176,7 +179,7 @@ export default function PainelLeadsPage() {
       {pegos.length > 0 && (
         <section aria-label="Leads que você pegou agora" className="space-y-2">
           <ul className="grid gap-3 lg:grid-cols-2">{pegos.map((l) => <LeadPego key={l.id} lead={l} />)}</ul>
-          <Link to="/corretor/leads" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-gold hover:underline">
+          <Link to="/corretor/leads" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-gold hover:underline">
             Abrir em Meus leads <Icon name="arrowRight" className="size-3.5" />
           </Link>
         </section>
@@ -185,17 +188,17 @@ export default function PainelLeadsPage() {
       {!ehCorretor && <Limites limites={limites} onSalvo={(novos) => setPainel((p) => ({ ...p, limites: novos }))} />}
 
       <section aria-label="Leads no painel" className="space-y-3">
-        <p className="text-[13px] text-ink-2">
-          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b> · próximo lote {proximoLote(new Date(), painel.feriados)}
+        <p className="text-sm text-ink-2">
+          <b className="font-semibold text-ink">{leads.length === 1 ? "1 lead disponível" : `${leads.length} leads disponíveis`}</b>, próximo lote {proximoLote(new Date(), painel.feriados)}
         </p>
         {semCota && leads.length > 0 && (
-          <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-[13px] text-gold">Você já pegou os {limites.corretor} leads de hoje. Amanhã pode pegar de novo.</p>
+          <p className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">Você já pegou os {limites.corretor} leads de hoje. Amanhã pode pegar de novo.</p>
         )}
         {leads.length === 0 ? (
           <EmptyState>Nenhum lead no painel agora.</EmptyState>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {leads.map((l) => <LeadDoPainel key={l.id} lead={l} ehCorretor={ehCorretor} semCota={semCota} ocupado={ocupado} onPegar={pegar} />)}
+            {leads.map((l) => <LeadDoPainel key={l.id} lead={l} foto={fotoDe(l.empreendimento)} ehCorretor={ehCorretor} semCota={semCota} ocupado={ocupado} onPegar={pegar} />)}
           </ul>
         )}
       </section>

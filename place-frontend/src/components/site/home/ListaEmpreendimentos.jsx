@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { SEGMENTOS_HOME, ordenarCatalogo } from "@/lib/catalogoHome";
+import { abrirImovel } from "@/lib/transicao";
 import { BotaoFavorito, useFavoritos } from "../favoritos";
 import Reveal from "../Reveal";
 import { Etiquetas, Foto } from "./pecas";
@@ -14,6 +15,11 @@ const porPagina = () =>
 
 export function CartaoImovel({ p, i, onFalar }) {
   const destino = `/imoveis/${p.id}`;
+  const navigate = useNavigate();
+  const abrir = (evento) => abrirImovel(evento, navigate);
+  // Com o mouse em cima, o cartão mostra a segunda foto (só baixa nessa hora).
+  const [espiou, setEspiou] = useState(false);
+  const outraFoto = p.galeria?.find((url) => url !== p.image);
   const ehParcela = p.precoRotulo === "Parcelas a partir de";
   const temValor = p.precoMin != null || ehParcela;
   const fotos = (p.galeria?.length ?? 0) + (p.image ? 1 : 0);
@@ -21,18 +27,21 @@ export function CartaoImovel({ p, i, onFalar }) {
 
   return (
     <Reveal atraso={(i % 3) * 60}>
-      <article className="pb-home-imovel group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce4ed] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#c99e64] hover:shadow-xl">
+      <article data-imovel onMouseEnter={() => setEspiou(true)} className="pb-home-imovel group flex h-full min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#dce4ed] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#c99e64] hover:shadow-xl">
         <div className="relative overflow-hidden">
-          <Link to={destino} aria-label={`Ver detalhes de ${p.title}`} className="block aspect-[1.45] overflow-hidden">
+          <Link to={destino} onClick={abrir} aria-label={`Ver detalhes de ${p.title}`} className="relative block aspect-[1.45] overflow-hidden">
             <Foto p={p} className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            {espiou && outraFoto && (
+              <img src={outraFoto} alt="" decoding="async" onLoad={(e) => e.currentTarget.classList.add("pb-pronta")} className="pb-outra-foto absolute inset-0 size-full object-cover" />
+            )}
           </Link>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
           <div className="absolute left-3 top-3">
-            <Etiquetas p={p} comSegmento tamanho="text-[12px]" />
+            <Etiquetas p={p} comSegmento tamanho="text-xs" />
           </div>
           <BotaoFavorito id={p.id} titulo={p.title} className="absolute right-2 top-2 size-11!" />
           {fotos > 1 && (
-            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[#08152b]/75 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur">
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[#08152b]/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
               {fotos} fotos
             </span>
           )}
@@ -40,11 +49,12 @@ export function CartaoImovel({ p, i, onFalar }) {
 
         <div className="flex flex-1 flex-col p-4 sm:p-5">
           {p.construtora && (
-            <p className="text-[12px] font-bold uppercase tracking-[.12em] text-[#8f6129]">{p.construtora}</p>
+            <p className="text-xs font-bold uppercase tracking-[.12em] text-[#8f6129]">{p.construtora}</p>
           )}
           {/* Área de toque de 44 px sem mudar o espaço do título (padding compensado pela margem negativa). */}
           <Link
             to={destino}
+            onClick={abrir}
             className="-mb-2.5 mt-[-6px] block py-2.5 text-[19px] font-extrabold leading-snug tracking-tight text-[#102843] transition-colors hover:text-[#a27032]"
           >
             <span className="line-clamp-2">{p.title}</span>
@@ -58,13 +68,13 @@ export function CartaoImovel({ p, i, onFalar }) {
           <div className="h-4 shrink-0" aria-hidden="true" />
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#e6ebf1] pt-4">
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[#5b6e86]">{temValor ? p.precoRotulo : "Valores"}</p>
+              <p className="text-xs font-semibold text-[#5b6e86]">{temValor ? p.precoRotulo : "Valores"}</p>
               <p className="mt-0.5 truncate text-[22px] font-extrabold tracking-tight text-[#102843]">
                 {temValor ? (
                   ehParcela ? (
                     <>
                       {p.precoValor.replace("/mês", "")}
-                      <span className="ml-0.5 text-[13px] font-bold text-[#8f6129]">/mês</span>
+                      <span className="ml-0.5 text-sm font-bold text-[#8f6129]">/mês</span>
                     </>
                   ) : p.precoValor
                 ) : "Sob consulta"}
@@ -73,7 +83,7 @@ export function CartaoImovel({ p, i, onFalar }) {
             <button
               type="button"
               onClick={() => onFalar(p)}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#0c2846] px-3.5 text-[12px] font-bold text-white transition-colors hover:bg-[#163c61]"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[#0c2846] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#163c61]"
             >
               Quero saber mais
             </button>

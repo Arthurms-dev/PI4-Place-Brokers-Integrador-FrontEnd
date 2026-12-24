@@ -24,7 +24,7 @@ function Campo({ rotulo, erro, children }) {
     <label className="block text-xs text-ink-2">
       {rotulo}
       <div className="mt-1.5">{children}</div>
-      {erro && <span className="mt-1 block text-[13px] text-danger">{erro}</span>}
+      {erro && <span className="mt-1 block text-sm text-danger">{erro}</span>}
     </label>
   );
 }
@@ -158,20 +158,20 @@ export default function PerfilPage() {
         </button>
         <div className="min-w-0">
           <h1 className="truncate text-2xl font-semibold">{user.name}</h1>
-          <p className="text-[13px] text-ink-2">{user.role}</p>
-          <div className="mt-1.5 flex flex-wrap gap-x-3 text-[12px]">
+          <p className="text-sm text-ink-2">{user.role}</p>
+          <div className="mt-1.5 flex flex-wrap gap-x-3 text-xs">
             <button type="button" onClick={() => seletorFoto.current?.click()} disabled={enviandoFoto} className="inline-flex min-h-11 items-center text-gold hover:underline disabled:opacity-60">
               {enviandoFoto ? "Enviando..." : foto ? "Trocar foto" : "Adicionar foto"}
             </button>
             {foto && !enviandoFoto && <button type="button" onClick={tirarFoto} className="inline-flex min-h-11 items-center text-ink-3 hover:text-danger">Remover</button>}
           </div>
-          {erroFoto && <p role="alert" className="mt-1 text-[12px] text-danger">{erroFoto}</p>}
+          {erroFoto && <p role="alert" className="mt-1 text-xs text-danger">{erroFoto}</p>}
         </div>
         <input ref={seletorFoto} type="file" accept="image/jpeg,image/png,image/webp" onChange={escolherFoto} className="hidden" aria-hidden="true" tabIndex={-1} />
       </header>
 
       <form onSubmit={salvar} style={{ animationDelay: "70ms" }} className="animate-fade-up space-y-4 rounded-2xl border border-line bg-card p-5">
-        <h2 className="text-[15px] font-semibold">Dados da conta</h2>
+        <h2 className="text-[0.9375rem] font-semibold">Dados da conta</h2>
         <Campo rotulo="Nome"><input value={nome} onChange={(e) => setNome(e.target.value)} className={`${CAMPO} ${borda(false)}`} /></Campo>
         <Campo rotulo="WhatsApp" erro={erroTelefone}>
           <input type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(81) 99999-9999" value={telefone}
@@ -187,8 +187,8 @@ export default function PerfilPage() {
 
       <form onSubmit={trocarSenha} noValidate style={{ animationDelay: "140ms" }} className="animate-fade-up space-y-4 rounded-2xl border border-line bg-card p-5">
         <div>
-          <h2 className="text-[15px] font-semibold">Alterar senha</h2>
-          <p className="text-[12px] text-ink-3">Mínimo de 8 caracteres. Misturar letras, números e símbolos deixa a senha mais forte.</p>
+          <h2 className="text-[0.9375rem] font-semibold">Alterar senha</h2>
+          <p className="text-xs text-ink-3">Mínimo de 8 caracteres. Misturar letras, números e símbolos deixa a senha mais forte.</p>
         </div>
         <CampoSenha rotulo="Senha atual" valor={senha.senhaAtual} onChange={set("senhaAtual")} erro={errosSenha.senhaAtual} auto="current-password" />
         <div>

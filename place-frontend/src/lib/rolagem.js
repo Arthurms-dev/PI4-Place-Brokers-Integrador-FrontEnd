@@ -1,12 +1,12 @@
 // Rolagem do site público: abas do header, links com âncora (#vender) e troca de página.
 
-/** Home e modal do empreendimento são a mesma tela: abrir/fechar o modal não volta ao topo. */
+/** Home e página do imóvel são a mesma tela: a HomePage cuida da posição ao abrir e ao voltar. */
 const ehHome = (caminho) => caminho === "/" || caminho.startsWith("/imoveis/");
 
 /**
  * Ao trocar de página o site deve abrir no topo, como um site comum.
  * Exceções: voltar/avançar do navegador (ele mesmo devolve a posição), endereço com âncora (#vender),
- * pedido para rolar até uma seção (state.rolar) e abrir/fechar o modal do empreendimento sobre a home.
+ * pedido para rolar até uma seção (state.rolar) e abrir/fechar um imóvel a partir da home.
  */
 export function deveVoltarAoTopo({ anterior, atual, tipo, hash = "", rolar = null }) {
   if (anterior === atual) return false;

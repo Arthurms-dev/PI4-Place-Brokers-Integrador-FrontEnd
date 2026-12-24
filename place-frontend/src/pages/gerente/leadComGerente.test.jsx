@@ -10,6 +10,7 @@ const comGerente = {
   empreendimento: { id: "e1", nome: "Araçá Prime" }, corretor: null, atendidoAntes: true, comGerente: true,
 };
 const doCorretor = { ...comGerente, id: "l2", nome: "Davi Melo", criadoEm: "2026-12-20T12:00:00Z", corretor: { id: "c1", nome: "Bruno Lima" }, comGerente: false };
+vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 const membros = [{ id: "c1", nome: "Bruno Lima", ativo: true }, { id: "c2", nome: "Ana Reis", ativo: true }];
 
 describe("lead que ficou com o gerente", () => {
@@ -34,7 +35,7 @@ describe("lead que ficou com o gerente", () => {
     expect(atualizarLead).toHaveBeenCalled();
   });
 
-  it("lead já convertido em cliente não oferece passar para outro corretor", () => {
+  it("lead já convertido em cliente não oferece passar para outro corretor", async () => {
     const convertido = { ...doCorretor, status: "convertido" };
     render(
       <MemoryRouter>
@@ -42,14 +43,17 @@ describe("lead que ficou com o gerente", () => {
           reatribuir={vi.fn()} titulo="Leads" descricao={() => ""} />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Davi Melo")).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Davi Melo" }));
+    expect(screen.getByRole("dialog", { name: "Ficha de Davi Melo" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Reatribuir Davi Melo" })).not.toBeInTheDocument();
   });
 
   it("para o diretor, o aviso fala da diretoria", () => {
     render(
-      <LeadsDoTime membros={membros} leads={[comGerente]} carregando={false} erro="" atualizarLead={vi.fn()}
-        reatribuir={vi.fn()} escopo="diretoria" titulo="Leads" descricao={() => ""} />,
+      <MemoryRouter>
+        <LeadsDoTime membros={membros} leads={[comGerente]} carregando={false} erro="" atualizarLead={vi.fn()}
+          reatribuir={vi.fn()} escopo="diretoria" titulo="Leads" descricao={() => ""} />
+      </MemoryRouter>,
     );
     expect(screen.getByRole("status")).toHaveTextContent("1 lead está com você para distribuir: nenhum corretor da diretoria com foco");
     expect(screen.getByRole("combobox", { name: "Reatribuir Carla Souza" })).toBeInTheDocument();

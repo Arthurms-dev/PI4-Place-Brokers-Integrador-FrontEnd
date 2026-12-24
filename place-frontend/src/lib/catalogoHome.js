@@ -156,6 +156,16 @@ export function ordenarCatalogo(lista, ordem) {
   return copia;
 }
 
+/** Até 3 imóveis do mesmo segmento, com a mesma cidade na frente e o valor mais próximo primeiro. */
+export function imoveisParecidos(itens, item, quantos = 3) {
+  const valor = (i) => (mostraParcela(i) ? i.parcelaMin : i.precoMin) ?? Infinity;
+  const distancia = (i) => { const d = Math.abs(valor(i) - valor(item)); return Number.isFinite(d) ? d : Number.MAX_VALUE; };
+  return itens
+    .filter((i) => i.id !== item.id && i.segmento === item.segmento && i.disponivel !== false)
+    .sort((a, b) => Number(b.cidade === item.cidade) - Number(a.cidade === item.cidade) || distancia(a) - distancia(b))
+    .slice(0, quantos);
+}
+
 // ---- Acesso exclusivo (plantas, implantação, tabela e galeria completa) ----
 const CHAVE_ACESSO = "pb_acesso_exclusivo";
 export const FOTOS_LIVRES = 6;

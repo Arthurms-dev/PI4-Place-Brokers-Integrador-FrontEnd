@@ -38,7 +38,7 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
               overStatus === status.value ? "border-gold bg-gold/5" : "border-line",
             )}
           >
-            <header className="mb-3 flex items-center gap-2 px-1 text-[13px] font-medium">
+            <header className="mb-3 flex items-center gap-2 px-1 text-sm font-medium">
               <span className={cn("size-2 rounded-full", status.dot)} />
               {status.label}
               <span className="ml-auto rounded-full bg-white/8 px-2 py-px text-xs text-ink-2">{items.length}</span>
@@ -75,7 +75,7 @@ export function LeadsKanban({ leads, onSelect, onStatusChange }) {
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-[13px] font-medium">{lead.nome}</span>
+                    <span className="text-sm font-medium">{lead.nome}</span>
                     {needsAttention(lead) && <span title="Novo e sem corretor" className="mt-1 size-1.5 shrink-0 rounded-full bg-gold" />}
                   </div>
                   {!lead.empreendimento && lead.segmento && <div className="mt-1.5 truncate text-xs text-ink-2">{SEGMENTOS[lead.segmento]}</div>}

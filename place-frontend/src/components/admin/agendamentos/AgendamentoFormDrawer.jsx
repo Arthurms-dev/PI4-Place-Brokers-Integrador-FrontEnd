@@ -20,8 +20,8 @@ function Campo({ rotulo, erro, children }) {
   );
 }
 
-export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clientes = [], corretores = [], empreendimentos = [] }) {
-  const [form, setForm] = useState(VAZIO);
+export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clientes = [], corretores = [], empreendimentos = [], inicial, aviso = "" }) {
+  const [form, setForm] = useState({ ...VAZIO, ...inicial });
   const [erros, setErros] = useState({});
   const [enviando, setEnviando] = useState(false);
   const [erroGeral, setErroGeral] = useState("");
@@ -68,6 +68,7 @@ export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clie
   return (
     <AgendamentoDrawer titulo="Novo agendamento" onFechar={onFechar}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {aviso && <p role="status" className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">{aviso}</p>}
         {erroGeral && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erroGeral}</p>}
 
         <div className="grid grid-cols-2 gap-2">
@@ -77,7 +78,7 @@ export default function AgendamentoFormDrawer({ aberto, onFechar, onSalvar, clie
               type="button"
               onClick={() => setForm((f) => ({ ...f, tipo: t.value }))}
               aria-pressed={form.tipo === t.value}
-              className={`h-12 rounded-xl border text-[13px] font-medium transition-colors ${form.tipo === t.value ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}
+              className={`h-12 rounded-xl border text-sm font-medium transition-colors ${form.tipo === t.value ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}
             >
               {t.label}
             </button>

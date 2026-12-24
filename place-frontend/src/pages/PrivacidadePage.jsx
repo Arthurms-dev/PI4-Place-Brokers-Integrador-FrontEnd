@@ -50,26 +50,27 @@ const SECOES = [
 export default function PrivacidadePage() {
   usePageTitle("Política de privacidade");
   return (
-    <main className="pb-editorial-page mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-      <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">LGPD</p>
-      <h1 className="mt-3 font-sans text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Política de privacidade</h1>
-      <p className="mt-3 text-[14px] text-ink-3">Versão de {VERSAO_POLITICA.split("-").reverse().join("/")}</p>
+    <main className="pb-claro">
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-16">
+      <h1 className="font-sans text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Política de privacidade</h1>
+      <p className="mt-3 text-sm text-ink-3">Versão de {VERSAO_POLITICA.split("-").reverse().join("/")}</p>
 
       <div className="mt-10 space-y-8">
         {SECOES.map(([titulo, paragrafos]) => (
           <section key={titulo}>
             <h2 className="text-lg font-semibold">{titulo}</h2>
-            {paragrafos.map((p) => <p key={p} className="mt-2 text-[15px] leading-relaxed text-ink-2">{p}</p>)}
+            {paragrafos.map((p) => <p key={p} className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">{p}</p>)}
           </section>
         ))}
         <section>
           <h2 className="text-lg font-semibold">Como falar com a gente</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">
             O encarregado pelo tratamento de dados da Place é {ENCARREGADO.nome}. Para exercer seus direitos ou tirar dúvidas sobre seus dados, escreva para{" "}
             <a href={`mailto:${ENCARREGADO.email}`} className="text-gold underline underline-offset-2">{ENCARREGADO.email}</a>{" "}
             ou fale pelo <Link to="/contato" className="text-gold underline underline-offset-2">contato</Link>. Respondemos em até 15 dias.
           </p>
         </section>
+      </div>
       </div>
     </main>
   );

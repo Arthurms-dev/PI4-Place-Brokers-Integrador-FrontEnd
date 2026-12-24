@@ -97,9 +97,8 @@ export default function EquipePage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Gestão de pessoas</p>
-        <h1 className="text-xl font-semibold">Equipe</h1>
-        <p className="text-[13px] text-ink-2">Aprove cadastros, monte equipes por sede e diretoria, acompanhe os corretores e crie os acessos internos.</p>
+        <h1 className="pb-page-title">Equipe</h1>
+        <p className="text-sm text-ink-2">Aprove cadastros, monte equipes por sede e diretoria, acompanhe os corretores e crie os acessos internos.</p>
       </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}

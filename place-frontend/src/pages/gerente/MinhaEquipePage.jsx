@@ -20,9 +20,8 @@ export default function MinhaEquipePage() {
   return (
     <div className="space-y-5">
       <div className="animate-fade-up">
-        <p className="pb-eyebrow">Pessoas e desempenho</p>
-        <h1 className="text-xl font-semibold">Minha equipe</h1>
-        <p className="text-[13px] text-ink-2">Os corretores que respondem a você e como cada um está.</p>
+        <h1 className="pb-page-title">Minha equipe</h1>
+        <p className="text-sm text-ink-2">Os corretores que respondem a você e como cada um está.</p>
       </div>
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
@@ -34,10 +33,10 @@ export default function MinhaEquipePage() {
           return (
             <section key={eq.id} className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-[15px] font-semibold">{eq.nome}</h2>
+                <h2 className="text-[0.9375rem] font-semibold">{eq.nome}</h2>
                 {eq.sede && <Selo tom="ouro">{eq.sede}</Selo>}
                 {eq.diretoria && <Selo tom="azul">{eq.diretoria}</Selo>}
-                <span className="text-[12px] text-ink-3">{doTime.length} {doTime.length === 1 ? "corretor" : "corretores"}</span>
+                <span className="text-xs text-ink-3">{doTime.length} {doTime.length === 1 ? "corretor" : "corretores"}</span>
               </div>
               {doTime.length === 0 ? (
                 <Vazio>Nenhum corretor nesta equipe ainda. O admin move os corretores em Equipe.</Vazio>
@@ -59,7 +58,7 @@ export default function MinhaEquipePage() {
                           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gold/15 text-sm font-semibold text-gold">{iniciais(m.nome)}</span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-medium">{m.nome}</p>
-                            <p className="truncate text-xs text-ink-3">{m.email}{m.telefone ? ` · ${formatarTelefone(m.telefone)}` : ""}</p>
+                            <p className="truncate text-xs text-ink-3">{m.email}{m.telefone ? `, ${formatarTelefone(m.telefone)}` : ""}</p>
                           </div>
                           {!m.ativo && <Selo tom="perigo">Inativo</Selo>}
                         </div>

@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Icon } from "@/components/ui/Icon";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { LeadAtividadesToggle } from "@/components/leads/LeadAtividades";
-import { AtendimentoLead } from "@/components/leads/AtendimentoLead";
+import { Abas } from "@/components/ui/Abas";
+import { Ficha, ParteDaFicha } from "@/components/ui/Ficha";
+import { FotoImovel } from "@/components/ui/FotoImovel";
+import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
+import { useFotos } from "@/hooks/useFotos";
+import { filaDeLeads } from "@/lib/filaLeads";
+import { LeadAtividades } from "@/components/leads/LeadAtividades";
+import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
+import { CartaoLead } from "@/components/leads/CartaoLead";
 import { MensagemLead } from "@/components/leads/MensagemLead";
 import { AceiteLead } from "@/components/leads/AceiteLead";
 import { esperandoAceite } from "@/lib/aceite";
-import { formatarTelefone, linkWhatsApp } from "@/lib/atendimento";
+import { chegadaDoLead, formatarTelefone, linkWhatsApp, urgencia } from "@/lib/atendimento";
 import { listarRetornos } from "@/services/leadAtividades";
 import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarClientes, listarMeusLeads } from "@/services/meusLeads";
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
@@ -100,7 +107,7 @@ function CadastrarClienteModal({ onClose, onCriado }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Cadastrar cliente</h2>
-            <p className="mt-1 text-[13px] text-ink-2">O cliente entra na sua carteira e, depois que o seu gerente aprovar, já pode receber visita e venda.</p>
+            <p className="mt-1 text-sm text-ink-2">O cliente entra na sua carteira e, depois que o seu gerente aprovar, já pode receber visita e venda.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 hover:border-gold hover:text-ink">
             <Icon name="x" className="size-5" />
@@ -145,7 +152,7 @@ function VendasDoCliente({ vendas = [] }) {
       {vendas.map((v) => {
         const [cls, rotulo] = VENDA[v.status] ?? VENDA.pendente;
         return (
-          <span key={v.id} className={`rounded-full px-3 py-1 text-[12px] font-medium ${cls}`}>
+          <span key={v.id} className={`rounded-full px-3 py-1 text-xs font-medium ${cls}`}>
             {rotulo} · {brl(v.valor)}{v.empreendimento?.nome ? ` · ${v.empreendimento.nome}` : ""}
           </span>
         );
@@ -154,16 +161,93 @@ function VendasDoCliente({ vendas = [] }) {
   );
 }
 
+// Abas de leads e o que dizer quando elas estão vazias.
+const VAZIO = {
+  abertos: "Nenhum lead em aberto agora.",
+  convertido: "Nenhum lead convertido ainda.",
+  perdido: "Nenhum lead perdido.",
+  inicio: "Você ainda não tem leads. Quando a roleta ou o gerente te passar um contato, ele aparece aqui.",
+};
+
+const TOM_DA_ESPERA = { ok: "ok", atencao: "aviso", atrasado: "urgente" };
+
+function LeadNaLista({ lead, situacao, grupo, foto, onAbrir, onIniciarAtendimento }) {
+  const registrarContato = useContatoLead(lead, onIniciarAtendimento);
+  const tom = lead.status === "novo" ? TOM_DA_ESPERA[urgencia(chegadaDoLead(lead))] : grupo === "agora" ? "urgente" : grupo === "marcados" ? "aviso" : "neutro";
+  return (
+    <CartaoLead id={lead.id} foto={foto} nome={lead.nome} imovel={interesseDoLead(lead)} situacao={situacao.texto} tom={tom}
+      nota={lead.atendidoAntes ? "Já foi atendido antes" : undefined}
+      telefone={ATIVOS.includes(lead.status) ? lead.telefone : null} onAbrir={onAbrir} onContato={registrarContato} />
+  );
+}
+
+function FichaDoLead({ lead, foto, retorno, agendando, salvando, onFechar, onAgendar, onStatus, onRetorno }) {
+  const ativo = ATIVOS.includes(lead.status);
+  const acao = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60";
+  return (
+    <Ficha rotulo={`Ficha de ${lead.nome}`} foto={foto} titulo={lead.nome} detalhe={`${interesseDoLead(lead)}, desde ${dataCurta(lead.criadoEm)}`} selo={<Badge status={lead.status} />} onFechar={onFechar}>
+      {lead.vaiAoPainelEm && (
+        <p className="flex items-start gap-2.5 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm leading-snug">
+          <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
+          <span>
+            <b className="font-semibold">Vai para o painel a partir de {new Date(lead.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
+            Está há mais de 48 horas sem movimentação: fale com o cliente e registre o atendimento para ficar com ele.
+          </span>
+        </p>
+      )}
+      {lead.atendidoAntes && <p className="text-sm font-medium text-gold">Já foi atendido antes: veja o histórico.</p>}
+      {lead.saidaMotivo && <p className="text-sm text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}.</p>}
+
+      {ativo ? (
+        <AtendimentoLead lead={lead} retorno={retorno} onIniciarAtendimento={(l) => onStatus(l.id, "em_atendimento")} onRetorno={onRetorno} />
+      ) : (
+        lead.telefone && <p className="select-all text-lg font-semibold tabular-nums">{formatarTelefone(lead.telefone)}</p>
+      )}
+      {lead.mensagem && <MensagemLead texto={lead.mensagem} />}
+
+      {ativo && (
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => onAgendar(lead)} disabled={agendando} className={`${acao} border-gold/40 text-gold hover:bg-gold/10`}>
+            <Icon name="calendar" className="size-4.5" /> {agendando ? "Abrindo agenda..." : "Agendar visita"}
+          </button>
+          <Link to={`/corretor/simulador${lead.empreendimento?.id ? `?empreendimento=${lead.empreendimento.id}` : ""}`} className={`${acao} border-line text-ink-2 hover:border-gold hover:text-ink`}>
+            <Icon name="calculator" className="size-4.5" /> Simular
+          </Link>
+        </div>
+      )}
+      {(lead.email || (lead.status !== "convertido" && !lead.saidaMotivo)) && (
+        <div className="space-y-3">
+          {lead.email && <p className="flex items-center gap-2 text-sm text-ink-2"><Icon name="mail" className="size-4 shrink-0 text-gold" /> <span className="truncate">{lead.email}</span></p>}
+          {lead.status !== "convertido" && !lead.saidaMotivo && (
+            <label className="flex items-center justify-between gap-3 text-sm text-ink-2">
+              Situação do lead
+              <select value={lead.status} disabled={salvando} onChange={(e) => onStatus(lead.id, e.target.value)} aria-label={`Status de ${lead.nome}`}
+                className="h-11 rounded-xl border border-line bg-card-2 px-3 text-sm text-ink outline-none focus:border-gold scheme-dark">
+                {OPCOES_CORRETOR.map((st) => <option key={st} value={st}>{STATUS[st].label}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      <ParteDaFicha titulo="Histórico"><LeadAtividades leadId={lead.id} /></ParteDaFicha>
+    </Ficha>
+  );
+}
+
 export default function MeusLeadsPage({ abrirCadastro = false }) {
   usePageTitle("Meus leads");
-  const [aba, setAba] = useState("leads");
+  const [params] = useSearchParams();
+  const [aba, setAba] = useState(params.get("cliente") ? "clientes" : "abertos");
+  // Cliente escolhido na busca do topo: abre a carteira, com ele em primeiro.
+  const clienteBuscado = params.get("cliente");
+  useEffect(() => { if (clienteBuscado) setAba("clientes"); }, [clienteBuscado]);
+  const agora = useAgora();
+  const fotoDe = useFotos();
   const [leads, setLeads] = useState([]);
   const [clientes, setClientes] = useState([]);
   const [vendas, setVendas] = useState([]);
   const [perdidas, setPerdidas] = useState([]);
   const [retornos, setRetornos] = useState({});
-  const [filtro, setFiltro] = useState("ativos");
-  const [aberto, setAberto] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const navigate = useNavigate();
@@ -175,6 +259,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     setModal(false);
     if (abrirCadastro) navigate("/corretor/leads", { replace: true });
   }, [abrirCadastro, navigate]);
+  const ficha = useFichaNoEndereco(leads);
   const [salvando, setSalvando] = useState(null);
   const [agendando, setAgendando] = useState(null);
 
@@ -236,7 +321,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
   }, []);
 
   // Lead aceito volta com o contato; lead que venceu e foi para outro corretor sai da lista.
-  const aceitou = useCallback((lead) => setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l))), []);
+  const abrirFicha = ficha.abrir;
+  const aceitou = useCallback((lead) => {
+    setLeads((lista) => lista.map((l) => (l.id === lead.id ? lead : l)));
+    abrirFicha(lead);
+  }, [abrirFicha]);
   const perdeu = useCallback((lead, mensagem) => {
     setLeads((lista) => lista.filter((l) => l.id !== lead.id));
     setErro(mensagem);
@@ -248,139 +337,77 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     return mapa;
   }, [vendas]);
 
-  // Leads novos primeiro (o que espera há mais tempo no topo): quem retorna primeiro leva o cliente.
-  const visiveis = useMemo(() => {
-    const lista = leads.filter((l) => (filtro === "ativos" ? ATIVOS.includes(l.status) : !filtro || l.status === filtro));
-    const novos = lista.filter((l) => l.status === "novo").sort((a, b) => new Date(a.atribuidoEm ?? a.criadoEm) - new Date(b.atribuidoEm ?? b.criadoEm));
-    return [...novos, ...lista.filter((l) => l.status !== "novo")];
-  }, [leads, filtro]);
-
-  const contagem = (k) => (k === "ativos" ? leads.filter((l) => ATIVOS.includes(l.status)).length : k ? leads.filter((l) => l.status === k).length : leads.length);
+  const abertos = leads.filter((l) => ATIVOS.includes(l.status));
+  const paraAceitar = abertos.filter(esperandoAceite);
+  const abas = [
+    ["abertos", "Em aberto", abertos.length],
+    ["clientes", "Carteira", clientes.length],
+    ["convertido", "Convertidos", leads.filter((l) => l.status === "convertido").length],
+    ["perdido", "Perdidos", leads.filter((l) => l.status === "perdido").length],
+    ...(perdidas.length ? [["perdidas", "Vendidos por outro", perdidas.length]] : []),
+  ];
+  // Em aberto vem na ordem do que fazer; os encerrados, do jeito que a API manda (mais recentes primeiro).
+  const grupos = aba === "abertos"
+    ? filaDeLeads(abertos.filter((l) => !esperandoAceite(l)), retornos, agora)
+    : [{ id: aba, itens: leads.filter((l) => l.status === aba).map((lead) => ({ lead, situacao: { texto: lead.saidaMotivo ? MOTIVOS_SAIDA[lead.saidaMotivo] : `Chegou em ${dataCurta(lead.criadoEm)}` } })) }];
+  const temLeads = grupos.some((g) => g.itens.length);
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="pb-eyebrow">Relacionamento</p>
-          <h1 className="text-xl font-semibold">Meus leads</h1>
-          <p className="text-[13px] text-ink-2">Leads que chegaram para você e a sua carteira de clientes.</p>
-        </div>
+        <h1 className="pb-page-title">Meus leads</h1>
         <button type="button" onClick={() => setModal(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110">
           <Icon name="userPlus" className="size-4.5" /> Cadastrar cliente
         </button>
       </div>
 
-      <div className="flex gap-2" role="tablist">
-        {[["leads", `Leads (${leads.length})`], ["clientes", `Clientes (${clientes.length})`], ...(perdidas.length ? [["perdidas", `Vendidos por outro (${perdidas.length})`]] : [])].map(([id, rotulo]) => (
-          <button key={id} type="button" role="tab" aria-selected={aba === id} onClick={() => setAba(id)}
-            className={`h-11 flex-1 rounded-xl border text-sm transition-colors sm:flex-none sm:px-6 ${aba === id ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-            {rotulo}
-          </button>
-        ))}
-      </div>
+      <Abas itens={abas} ativa={aba} onEscolher={setAba} rotulo="Meus leads" />
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
-      {carregando && <p className="py-8 text-center text-sm text-ink-2">Carregando...</p>}
+      {carregando && (
+        <div className="grid gap-3 lg:grid-cols-2" aria-busy="true" aria-label="Carregando">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-card" />)}
+        </div>
+      )}
 
-      {!carregando && aba === "leads" && (
-        <>
-          <div className="flex flex-wrap gap-2">
-            {[["ativos", "Ativos"], ...Object.entries(STATUS).map(([k, v]) => [k, v.label]), ["", "Todos"]].map(([k, rotulo]) => (
-              <button key={k} type="button" onClick={() => setFiltro(k)} aria-pressed={filtro === k}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-[13px] ${filtro === k ? "border-gold bg-gold/15 text-gold" : "border-line text-ink-2 hover:text-ink"}`}>
-                {rotulo} <span className="text-ink-3">{contagem(k)}</span>
-              </button>
-            ))}
-          </div>
-
-          {visiveis.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink-2">
-              {leads.length === 0 ? "Você ainda não tem leads. Quando a roleta ou o gerente te passar um contato, ele aparece aqui." : filtro === "ativos" ? "Nenhum lead em aberto agora." : "Nenhum lead com esse status."}
+      {!carregando && paraAceitar.map((l) => (
+        <section key={l.id} aria-label="Novo lead da roleta" className="animate-fade-up grid gap-4 rounded-2xl border border-gold/60 bg-gold/10 p-4 sm:grid-cols-[minmax(0,1fr)_22rem] sm:items-center sm:p-5">
+          <div className="flex min-w-0 items-center gap-4">
+            <FotoImovel src={fotoDe(l.empreendimento)} className="size-20" />
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold tracking-tight">Novo lead da roleta</h2>
+              <p className="truncate text-sm text-ink-2">{interesseDoLead(l)}</p>
+              {l.atendidoAntes && <p className="mt-0.5 text-sm font-medium text-gold">Já foi atendido antes</p>}
             </div>
-          ) : (
-            <ul className="grid gap-3 lg:grid-cols-2">
-              {visiveis.map((l) => esperandoAceite(l) ? (
-                <li key={l.id} className="space-y-3 rounded-2xl border border-gold/50 bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-semibold">Novo lead da roleta</h3>
-                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)}</p>
-                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes</p>}
-                    </div>
-                    <span className="rounded-full bg-gold/15 px-2.5 py-1 text-xs font-medium text-gold">Aguardando aceite</span>
-                  </div>
-                  <AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} />
-                </li>
-              ) : (
-                <li key={l.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate font-semibold">{l.nome}</h3>
-                      <p className="truncate text-[13px] text-ink-2">{interesseDoLead(l)} · {dataCurta(l.criadoEm)}</p>
-                      {l.atendidoAntes && <p className="mt-0.5 text-[12px] font-medium text-gold">Já foi atendido antes · veja o histórico</p>}
-                    </div>
-                    <Badge status={l.status} />
-                  </div>
-                  {l.saidaMotivo && <p className="text-[13px] text-ink-2">Saída marcada pelo gerente: {MOTIVOS_SAIDA[l.saidaMotivo].toLowerCase()}.</p>}
-                  {l.vaiAoPainelEm && (
-                    <p className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2.5 text-[13px] leading-snug text-ink">
-                      <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
-                      <span>
-                        <b className="font-semibold">Vai para o painel a partir de {new Date(l.vaiAoPainelEm).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.</b>{" "}
-                        Está há mais de 48 horas sem movimentação: fale com o cliente e registre o atendimento para ficar com ele.
-                      </span>
-                    </p>
-                  )}
-                  {l.status !== "convertido" && l.status !== "perdido" ? (
-                    <AtendimentoLead
-                      lead={l}
-                      retorno={retornos[l.id]}
-                      onIniciarAtendimento={(lead) => mudarStatus(lead.id, "em_atendimento")}
-                      onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
-                    />
-                  ) : (
-                    l.telefone && <p className="select-all text-[14px] tabular-nums text-ink-2">{formatarTelefone(l.telefone)}</p>
-                  )}
-                  {l.mensagem && <MensagemLead texto={l.mensagem} />}
-                  <div className="flex flex-wrap gap-2">
-                    {ATIVOS.includes(l.status) && (
-                      <button type="button" onClick={() => agendarVisita(l)} disabled={agendando === l.id}
-                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-gold/40 px-3.5 text-[13px] font-medium text-gold transition-colors hover:bg-gold/10 disabled:opacity-60">
-                        <Icon name="calendar" className="size-4" /> {agendando === l.id ? "Abrindo agenda..." : "Agendar visita"}
-                      </button>
-                    )}
-                    {ATIVOS.includes(l.status) && (
-                      <Link to={`/corretor/simulador${l.empreendimento?.id ? `?empreendimento=${l.empreendimento.id}` : ""}`} className="inline-flex h-11 items-center gap-2 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                        <Icon name="calculator" className="size-4" /> Simular
-                      </Link>
-                    )}
-                    <button type="button" onClick={() => setAberto((v) => (v === l.id ? null : l.id))} aria-expanded={aberto === l.id}
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
-                      Mais <Icon name="chevronDown" className={`size-4 transition-transform ${aberto === l.id ? "rotate-180" : ""}`} />
-                    </button>
-                  </div>
-                  {aberto === l.id && (
-                    <div className="space-y-3 border-t border-line-soft pt-3">
-                      {l.email && <p className="truncate text-[13px] text-ink-3">{l.email}</p>}
-                      {l.status === "convertido" ? (
-                        <p className="text-[13px] text-ink-3">Convertido em cliente</p>
-                      ) : l.saidaMotivo ? null : (
-                        <label className="flex items-center gap-2 text-[13px] text-ink-2">
-                          Status
-                          <select value={l.status} disabled={salvando === l.id} onChange={(e) => mudarStatus(l.id, e.target.value)} aria-label={`Status de ${l.nome}`}
-                            className="h-11 rounded-xl border border-line bg-card-2 px-3 text-sm text-ink outline-none focus:border-gold scheme-dark">
-                            {OPCOES_CORRETOR.map((st) => <option key={st} value={st}>{STATUS[st].label}</option>)}
-                          </select>
-                        </label>
-                      )}
-                      <LeadAtividadesToggle leadId={l.id} />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+          </div>
+          <AceiteLead lead={l} onAceito={aceitou} onPerdido={perdeu} />
+        </section>
+      ))}
+
+      {!carregando && aba in VAZIO && (temLeads ? grupos.map((g) => (
+        <section key={g.id} aria-label={g.titulo} className="space-y-3">
+          {g.titulo && <h2 className="text-base font-bold tracking-tight">{g.titulo} <span className="font-semibold text-ink-3">{g.itens.length}</span></h2>}
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {g.itens.map(({ lead, situacao }) => (
+              <LeadNaLista key={lead.id} lead={lead} situacao={situacao} grupo={g.id} foto={fotoDe(lead.empreendimento)}
+                onAbrir={() => ficha.abrir(lead)} onIniciarAtendimento={(l) => mudarStatus(l.id, "em_atendimento")} />
+            ))}
+          </ul>
+        </section>
+      )) : paraAceitar.length === 0 && <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink-2">{leads.length === 0 ? VAZIO.inicio : VAZIO[aba]}</p>)}
+
+      {ficha.aberto && !esperandoAceite(ficha.aberto) && (
+        <FichaDoLead
+          lead={ficha.aberto}
+          foto={fotoDe(ficha.aberto.empreendimento)}
+          retorno={retornos[ficha.aberto.id]}
+          agendando={agendando === ficha.aberto.id}
+          salvando={salvando === ficha.aberto.id}
+          onFechar={ficha.fechar}
+          onAgendar={agendarVisita}
+          onStatus={mudarStatus}
+          onRetorno={(lead, r) => setRetornos((m) => ({ ...m, [lead.id]: r }))}
+        />
       )}
 
       {!carregando && aba === "clientes" && (
@@ -391,16 +418,16 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
           </div>
         ) : (
           <ul className="grid gap-3 lg:grid-cols-2">
-            {clientes.map((c) => (
-              <li key={c.id} className="space-y-3 rounded-2xl border border-line bg-card p-4">
+            {[...clientes].sort((a, b) => Number(String(b.id) === clienteBuscado) - Number(String(a.id) === clienteBuscado)).map((c) => (
+              <li key={c.id} className={`space-y-3 rounded-2xl border bg-card p-4 ${String(c.id) === clienteBuscado ? "border-gold" : "border-line"}`}>
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="truncate font-semibold">{c.nome}</h3>
                   {c.aguardaAprovacao
                     ? <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">Aguardando o gerente</span>
-                    : <span className="shrink-0 text-[12px] text-ink-3">desde {dataCurta(c.criadoEm)}</span>}
+                    : <span className="shrink-0 text-xs text-ink-3">desde {dataCurta(c.criadoEm)}</span>}
                 </div>
-                <p className="text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
-                {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{c.observacoes}</p>}
+                <p className="text-sm text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
+                {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-sm text-ink-2">{c.observacoes}</p>}
                 <VendasDoCliente vendas={vendasPorCliente.get(c.id)} />
                 <div className="flex flex-wrap gap-2">
                   {c.telefone && <BotaoZap telefone={c.telefone} />}
@@ -425,10 +452,10 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
             <li key={p.id} className="space-y-1.5 rounded-2xl border border-line bg-card p-4">
               <div className="flex items-start justify-between gap-3">
                 <h3 className="truncate font-semibold">{p.cliente ?? "Cliente"}</h3>
-                <span className="shrink-0 text-[12px] text-ink-3">{dataCurta(/^\d{4}-\d{2}-\d{2}$/.test(p.dataVenda) ? `${p.dataVenda}T12:00:00` : p.dataVenda)}</span>
+                <span className="shrink-0 text-xs text-ink-3">{dataCurta(/^\d{4}-\d{2}-\d{2}$/.test(p.dataVenda) ? `${p.dataVenda}T12:00:00` : p.dataVenda)}</span>
               </div>
-              {p.empreendimento && <p className="truncate text-[13px] text-ink-2">{p.empreendimento}</p>}
-              <p className="text-[13px] text-ink-2">Vendido por <b className="font-medium text-ink">{p.vendidoPor}</b>{p.gerente ? `, gerente ${p.gerente}` : ""}</p>
+              {p.empreendimento && <p className="truncate text-sm text-ink-2">{p.empreendimento}</p>}
+              <p className="text-sm text-ink-2">Vendido por <b className="font-medium text-ink">{p.vendidoPor}</b>{p.gerente ? `, gerente ${p.gerente}` : ""}</p>
             </li>
           ))}
         </ul>

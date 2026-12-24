@@ -29,13 +29,13 @@ export default function AcessoExclusivo({ opcoes }) {
             <Icon name="star" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="pb-d-exclusivo-curto" className="text-[16px]! font-extrabold leading-tight">Acesso liberado</h2>
-            <p className="mt-0.5 text-[13px] leading-snug text-white/75">Galeria completa, plantas e condições em cada empreendimento.</p>
+            <h2 id="pb-d-exclusivo-curto" className="text-base! font-extrabold leading-tight">Acesso liberado</h2>
+            <p className="mt-0.5 text-sm leading-snug text-white/75">Galeria completa, plantas e condições em cada empreendimento.</p>
           </div>
           <button
             type="button"
             onClick={() => rolarAteSecao("lista")}
-            className="min-h-11 shrink-0 rounded-full bg-gold-gradient px-4 text-[13px] font-bold text-[#1a1408]"
+            className="min-h-11 shrink-0 rounded-full bg-gold-gradient px-4 text-sm font-bold text-[#1a1408]"
           >
             Ver imóveis
           </button>
@@ -54,7 +54,7 @@ export default function AcessoExclusivo({ opcoes }) {
               <h2 id="pb-d-exclusivo" className="mt-4 text-[28px] font-extrabold leading-tight tracking-tight sm:text-[40px]">
                 O material completo fica com quem <span className="text-gold-gradient">se cadastra.</span>
               </h2>
-              <p className="mt-3 max-w-lg text-[15px] leading-7 text-white/75">
+              <p className="mt-3 max-w-lg text-[0.9375rem] leading-7 text-white/75">
                 Cadastro rápido e gratuito. Um especialista da Place tira suas dúvidas e você acessa tudo que os portais não mostram.
               </p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -64,7 +64,7 @@ export default function AcessoExclusivo({ opcoes }) {
                       <Icon name={icone} className="size-5" />
                     </span>
                     <span>
-                      <strong className="block text-[14px]">{titulo}</strong>
+                      <strong className="block text-sm">{titulo}</strong>
                       <span className="text-[12.5px] leading-5 text-white/65">{texto}</span>
                     </span>
                   </li>
@@ -86,7 +86,7 @@ export default function AcessoExclusivo({ opcoes }) {
               ) : (
                 <>
                   <h3 className="text-xl font-extrabold">Liberar meu acesso</h3>
-                  <p className="mb-4 mt-1 text-[13px] text-[#516783]">Leva menos de 1 minuto.</p>
+                  <p className="mb-4 mt-1 text-sm text-[#516783]">Leva menos de 1 minuto.</p>
                   <FormularioContato opcoes={opcoes} canal="home - acesso exclusivo" textoBotao="Quero ver o material completo" />
                 </>
               )}

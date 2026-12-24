@@ -4,51 +4,38 @@ import Reveal from "@/components/site/Reveal";
 import { Icon } from "@/components/ui/Icon";
 import { useEmpreendimentosPublicos } from "@/data/empreendimentosPublicos";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import fotoDoTime from "@/assets/instagram/time-place.webp";
 
 export default function ContatoPage() {
   usePageTitle("Contato");
   const { itens } = useEmpreendimentosPublicos();
-  const canais = [
-    ["messageCircle", "Como funciona", "Você envia seus dados e um especialista retorna para você", null],
-    ["clock", "Horário de atendimento", CONTATO.horario, null],
-    ["mapPin", "Escritório (ver no mapa)", CONTATO.endereco, CONTATO.mapa],
-  ];
   return (
-    <main className="pb-editorial-page mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24">
-      <Reveal>
-        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-gold">Contato</p>
-        <h1 className="mt-3 max-w-2xl font-sans text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Vamos conversar sobre o seu próximo imóvel</h1>
-      </Reveal>
+    <main className="pb-claro">
+      <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-8 px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_1.05fr]">
+        <Reveal className="min-w-0 self-end">
+          <h1 className="font-sans text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">Vamos conversar sobre o seu próximo imóvel</h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-2">Deixe seus dados e um corretor da Place fala com você pelo WhatsApp ou por telefone.</p>
+        </Reveal>
 
-      <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
-        <div className="min-w-0 space-y-3">
-          {canais.map(([icone, rotulo, valor, link], i) => {
-            const miolo = (
-              <>
-                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-gold/15 text-gold"><Icon name={icone} className="size-6" /></span>
-                <span className="min-w-0">
-                  <span className="block text-[12px] uppercase tracking-wide text-ink-3">{rotulo}</span>
-                  <span className="block text-[15px] font-medium leading-snug break-words">{valor}</span>
-                </span>
-              </>
-            );
-            return (
-              <Reveal key={rotulo} atraso={i * 80}>
-                {link ? (
-                  <a href={link} target={link.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4 transition-colors hover:border-gold/60">{miolo}</a>
-                ) : (
-                  <div className="flex items-center gap-4 rounded-2xl border border-line bg-card p-4">{miolo}</div>
-                )}
-              </Reveal>
-            );
-          })}
-        </div>
-
-        <Reveal atraso={120} className="min-w-0">
-          <div className="rounded-3xl border border-gold/40 bg-card p-6 shadow-xl shadow-black/30 sm:p-8">
-            <h2 className="text-xl font-semibold">Deixe seus dados</h2>
-            <p className="mb-5 mt-1 text-[13px] text-ink-2">Um especialista entra em contato para ajudar você a escolher.</p>
+        {/* No celular o formulário vem logo depois do título; a foto e o endereço ficam embaixo. */}
+        <Reveal atraso={100} className="min-w-0 lg:row-span-2">
+          <div className="rounded-3xl border border-line bg-card p-5 shadow-[0_30px_70px_-45px_rgba(8,21,43,.5)] sm:p-8">
+            <h2 className="mb-5 text-xl font-bold tracking-tight">Deixe seus dados</h2>
             <FormularioContato opcoes={itens} canal="página de contato" />
+          </div>
+        </Reveal>
+
+        <Reveal atraso={160} className="min-w-0">
+          <div className="overflow-hidden rounded-3xl border border-line bg-card">
+            <img src={fotoDoTime} alt="Time da Place Brokers no escritório" width="1024" height="768" loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
+            <div className="p-5 sm:p-6">
+              <h2 className="text-lg font-bold tracking-tight">Nosso escritório</h2>
+              <p className="mt-2 flex items-start gap-2.5 text-[0.9375rem] leading-snug text-ink-2"><Icon name="mapPin" className="mt-0.5 size-4.5 shrink-0 text-gold" /> {CONTATO.endereco}</p>
+              <p className="mt-2 flex items-start gap-2.5 text-[0.9375rem] leading-snug text-ink-2"><Icon name="clock" className="mt-0.5 size-4.5 shrink-0 text-gold" /> {CONTATO.horario}</p>
+              <a href={CONTATO.mapa} target="_blank" rel="noreferrer" className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0b203b] px-5 text-sm font-bold text-white transition hover:bg-[#13315a] max-sm:w-full">
+                <Icon name="map" className="size-4.5" /> Como chegar
+              </a>
+            </div>
           </div>
         </Reveal>
       </div>

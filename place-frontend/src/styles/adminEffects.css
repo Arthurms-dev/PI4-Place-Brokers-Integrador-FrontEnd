@@ -42,3 +42,10 @@
   .pb-workspace .pb-painel-animado a:hover.rounded-xl.border { transform: none; }
 
 }
+
+/* Início do admin: o VGV é o número da casa. */
+.pb-main .pb-vgv-destaque {
+  background: radial-gradient(120% 160% at 100% 0%, rgb(233 173 90 / .22), transparent 60%), linear-gradient(160deg, #17335c, #0b1d39) !important;
+  border-color: rgb(233 173 90 / .34) !important;
+}
+@media (min-width: 2200px) { .pb-main > .pb-painel-animado { zoom: 1.15; } }

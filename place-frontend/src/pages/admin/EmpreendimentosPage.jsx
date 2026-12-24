@@ -3,7 +3,9 @@ import { Icon } from "@/components/ui/Icon";
 import EmpreendimentoForm from "@/components/admin/empreendimentos/EmpreendimentoForm";
 import PendenciasDrivePanel from "@/components/admin/empreendimentos/PendenciasDrivePanel";
 import { listarDocumentosAdmin } from "@/services/documentosComerciaisAdmin";
-import { CAMPO, Selo, Vazio } from "@/components/admin/equipe/ui";
+import { useSearchParams } from "react-router-dom";
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
+import { Selo, Vazio } from "@/components/admin/equipe/ui";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { listarConstrutoras } from "@/services/construtoras";
 import {
@@ -66,7 +68,7 @@ function Chave({ ativo, rotulo, onClick, ocupado }) {
       aria-checked={ativo}
       disabled={ocupado}
       onClick={onClick}
-      className="flex h-11 flex-1 items-center justify-between gap-2 rounded-xl border border-line px-3 text-[13px] text-ink-2 transition-colors hover:border-gold/60 disabled:opacity-50"
+      className="flex h-11 min-w-0 flex-1 items-center justify-between gap-1.5 rounded-xl border border-line px-2 text-[0.8125rem] text-ink-2 transition-colors hover:border-gold/60 disabled:opacity-50 sm:px-3 sm:text-sm"
     >
       <span className="truncate">{rotulo}</span>
       <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${ativo ? "bg-emerald-500/80" : "bg-white/15"}`}>
@@ -118,17 +120,19 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
     e.preco_min != null ? `a partir de ${brl(e.preco_min)}` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
   return (
     <li
       style={{ animationDelay: `${Math.min(indice, 6) * 55}ms` }}
       className="animate-fade-up overflow-hidden rounded-2xl border border-line bg-card transition-colors hover:border-gold/40"
     >
-      <div className="relative aspect-16/9 bg-card-2">
+      {/* Celular: foto pequena ao lado do nome, para caberem mais imóveis na tela. */}
+      <div className="max-sm:flex max-sm:gap-3.5 max-sm:p-3.5 max-sm:pb-0">
+      <div className="relative bg-card-2 max-sm:h-24 max-sm:w-28 max-sm:shrink-0 max-sm:overflow-hidden max-sm:rounded-xl sm:aspect-16/9">
         {e.capa_url ? (
           <img
-            src={e.capa_url}
+            src={e.capa_miniatura_url || e.capa_url}
             alt=""
             loading="lazy"
             decoding="async"
@@ -139,32 +143,28 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
             <Icon name="building" className="size-10" />
           </div>
         )}
-        <div className="absolute left-3 top-3 flex gap-1.5 [&>*]:bg-page/90 [&>*]:backdrop-blur">
+        <div className="absolute left-3 top-3 hidden gap-1.5 sm:flex [&>*]:bg-page/90 [&>*]:backdrop-blur">
           <Selo tom={TOM_STATUS[e.status] ?? "neutro"}>
             {STATUS[e.status]?.label ?? e.status}
           </Selo>
         </div>
-        <div className="absolute right-3 top-3 [&>*]:bg-page/90 [&>*]:backdrop-blur">
+        <div className="absolute right-3 top-3 hidden sm:block [&>*]:bg-page/90 [&>*]:backdrop-blur">
           <Selo tom={e.publicado ? "ok" : "alerta"}>
             {e.publicado ? "Publicado" : "Rascunho"}
           </Selo>
         </div>
       </div>
 
-      <div className="space-y-3 p-4">
-        <div>
-          <h3 className="truncate font-semibold">{e.nome}</h3>
-          <p className="truncate text-[13px] text-ink-2">
-            {e.bairro} · {e.cidade}/{e.uf}
-          </p>
-          {e.construtora?.nome && (
-            <p className="truncate text-[12px] text-ink-3">
-              {e.construtora.nome}
-            </p>
-          )}
+        <div className="min-w-0 max-sm:flex-1 sm:px-4 sm:pt-4">
+          <h3 className="truncate text-base font-bold tracking-tight">{e.nome}</h3>
+          <p className="truncate text-sm text-ink-2">{[e.bairro, e.cidade].filter(Boolean).join(", ")}</p>
+          {e.construtora?.nome && <p className="truncate text-xs text-ink-2">{e.construtora.nome}</p>}
+          <p className="mt-1 truncate text-xs font-semibold sm:hidden">{STATUS[e.status]?.label ?? e.status}, <span className={e.publicado ? "text-ok" : "text-gold"}>{e.publicado ? "publicado" : "rascunho"}</span></p>
         </div>
+      </div>
 
-        <p className="text-[13px] text-ink-2">
+      <div className="space-y-3 p-3.5 sm:p-4 sm:pt-3">
+        <p className="truncate text-sm text-ink-2">
           {caracteristicas || (plantas.length > 0
             ? "Características disponíveis nas plantas cadastradas"
             : "Sem características preenchidas")}
@@ -172,10 +172,11 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
 
         <div className="flex flex-wrap gap-1.5 text-xs">
           {plantas.length > 0 && (
-            <Selo tom="neutro">
-              {plantas.length}{" "}
-              {plantas.length === 1 ? "planta cadastrada" : "plantas cadastradas"}
-            </Selo>
+            <span className="max-sm:hidden">
+              <Selo tom="neutro">
+                {plantas.length} {plantas.length === 1 ? "planta" : "plantas"}
+              </Selo>
+            </span>
           )}
           <Selo tom={book ? "ok" : "neutro"}>
             {book ? "Book ✓" : docsComerciais === undefined || docsComerciais === null ? "Book: verificar" : "Sem book"}
@@ -190,16 +191,16 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
 
         {confirmando && (
           <div role="alertdialog" aria-label={CONFIRMAR_DESLIGAR[confirmando].pergunta} className="animate-fade-in space-y-2 rounded-xl border border-danger/40 bg-danger/10 p-3">
-            <p className="text-[13px]"><b className="text-ink">{CONFIRMAR_DESLIGAR[confirmando].pergunta}</b> <span className="text-ink-2">{CONFIRMAR_DESLIGAR[confirmando].detalhe}</span></p>
+            <p className="text-sm"><b className="text-ink">{CONFIRMAR_DESLIGAR[confirmando].pergunta}</b> <span className="text-ink-2">{CONFIRMAR_DESLIGAR[confirmando].detalhe}</span></p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setConfirmando(null)} className="h-11 rounded-xl border border-line text-[13px] text-ink-2">Cancelar</button>
-              <button type="button" disabled={ocupado} onClick={() => alternar(confirmando)} className="h-11 rounded-xl bg-danger text-[13px] font-semibold text-white disabled:opacity-60">
+              <button type="button" onClick={() => setConfirmando(null)} className="h-11 rounded-xl border border-line text-sm text-ink-2">Cancelar</button>
+              <button type="button" disabled={ocupado} onClick={() => alternar(confirmando)} className="h-11 rounded-xl bg-danger text-sm font-semibold text-white disabled:opacity-60">
                 {CONFIRMAR_DESLIGAR[confirmando].botao}
               </button>
             </div>
           </div>
         )}
-        <div className="flex gap-2">
+        <div className="flex gap-2 sm:flex-wrap">
           <Chave
             ativo={e.publicado}
             rotulo="No site"
@@ -212,14 +213,14 @@ function Cartao({ e, indice, onEditar, onMudar, docsComerciais }) {
             ocupado={ocupado}
             onClick={() => alternar("disponivel")}
           />
+          <button
+            type="button"
+            onClick={() => onEditar(e)}
+            className="h-11 rounded-xl border border-gold/40 px-3 text-sm text-gold transition-colors hover:bg-gold/10 sm:w-full"
+          >
+            Editar
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => onEditar(e)}
-          className="h-11 w-full rounded-xl border border-line text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink"
-        >
-          Editar
-        </button>
       </div>
     </li>
   );
@@ -235,7 +236,11 @@ export default function EmpreendimentosPage() {
   const [construtoras, setConstrutoras] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
-  const [busca, setBusca] = useState("");
+  // A busca do topo abre esta tela já com o nome do imóvel.
+  const [params] = useSearchParams();
+  const buscaDoTopo = params.get("busca") ?? "";
+  const [busca, setBusca] = useState(buscaDoTopo);
+  useEffect(() => { if (buscaDoTopo) setBusca(buscaDoTopo); }, [buscaDoTopo]);
   const [status, setStatus] = useState("");
   const [publicacao, setPublicacao] = useState("");
   useEffect(() => setLimite(POR_PAGINA), [busca, status, publicacao]);
@@ -313,11 +318,10 @@ export default function EmpreendimentosPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Portfólio imobiliário</p>
-          <h1 className="text-xl font-semibold">Empreendimentos</h1>
-          <p className="text-[13px] text-ink-2">
-            {total} cadastrados · {publicados} publicados
-            {semMapa ? ` · ${semMapa} sem coordenadas` : ""}
+          <h1 className="pb-page-title">Empreendimentos</h1>
+          <p className="text-sm text-ink-2">
+            {total} cadastrados, {publicados} publicados
+            {semMapa ? `, ${semMapa} sem coordenadas` : ""}
           </p>
         </div>
         <button
@@ -345,38 +349,17 @@ export default function EmpreendimentosPage() {
         }}
       />
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_11rem_11rem]">
-        <input
-          value={busca}
-          onChange={(evento) => setBusca(evento.target.value)}
-          placeholder="Buscar por nome, cidade ou bairro"
-          aria-label="Buscar"
-          className={`${CAMPO} border-line focus:border-gold`}
-        />
-        <select
-          value={status}
-          onChange={(evento) => setStatus(evento.target.value)}
-          aria-label="Fase"
-          className={`${CAMPO} border-line`}
-        >
+      <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, cidade ou bairro" ativos={[status, publicacao].filter(Boolean).length}>
+        <select value={status} onChange={(evento) => setStatus(evento.target.value)} aria-label="Fase" className={FILTRO}>
           <option value="">Todas as fases</option>
-          {Object.entries(STATUS).map(([chave, valor]) => (
-            <option key={chave} value={chave}>
-              {valor.label}
-            </option>
-          ))}
+          {Object.entries(STATUS).map(([chave, valor]) => <option key={chave} value={chave}>{valor.label}</option>)}
         </select>
-        <select
-          value={publicacao}
-          onChange={(evento) => setPublicacao(evento.target.value)}
-          aria-label="Publicação"
-          className={`${CAMPO} border-line`}
-        >
+        <select value={publicacao} onChange={(evento) => setPublicacao(evento.target.value)} aria-label="Publicação" className={FILTRO}>
           <option value="">Site e rascunhos</option>
           <option value="publicado">Só publicados</option>
           <option value="rascunho">Só rascunhos</option>
         </select>
-      </div>
+      </BarraDeFiltros>
 
       {carregando ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true">

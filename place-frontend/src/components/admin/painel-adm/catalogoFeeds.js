@@ -35,6 +35,7 @@ export function criarFeedsDoCatalogo({ data, loading, error }) {
     .map(({ e, faltas }) => ({
       id: `pendencia-${e.id}`,
       title: e.nome,
+      imagem: e.capa_miniatura_url || e.capa_url || null,
       description: `Faltando: ${faltas.join(', ')}.`,
       date: dataDe(e),
       tagLabel: `${faltas.length} ${faltas.length === 1 ? 'item' : 'itens'}`,
@@ -48,7 +49,8 @@ export function criarFeedsDoCatalogo({ data, loading, error }) {
     .map((e) => ({
       id: `atualizacao-${e.id}`,
       title: e.nome,
-      description: `${e.cidade ?? 'Localidade não informada'}/${e.uf ?? '—'} · ${e.publicado ? 'Publicado' : 'Rascunho'}. Última alteração cadastral registrada.`,
+      imagem: e.capa_miniatura_url || e.capa_url || null,
+      description: `${e.cidade ?? 'Localidade não informada'}/${e.uf ?? '—'}. Última alteração cadastral.`,
       date: dataDe(e),
       tagLabel: e.publicado ? 'Publicado' : 'Rascunho',
       tagTone: e.publicado ? 'ok' : 'neutral',

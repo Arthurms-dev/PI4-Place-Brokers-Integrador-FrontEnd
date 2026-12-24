@@ -30,7 +30,7 @@ export function SeletorPeriodo({ filtro, onMudar, comTudo = false }) {
 
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
-      <div className="pb-period-selector flex flex-wrap rounded-xl border border-line bg-card-2 p-1" role="group" aria-label="Período">
+      <div className={`pb-period-selector flex flex-wrap rounded-xl border border-line bg-card-2 p-1 ${comTudo ? "max-sm:grid max-sm:w-full max-sm:grid-cols-3" : ""}`} role="group" aria-label="Período">
         {PERIODOS.map(([d, r]) => (
           <button key={d} type="button" onClick={() => { setModo("dias"); aplicar({ tipo: "dias", dias: d }); }}
             aria-pressed={modo === "dias" && filtro.dias === d} className={botao(modo === "dias" && filtro.dias === d)}>

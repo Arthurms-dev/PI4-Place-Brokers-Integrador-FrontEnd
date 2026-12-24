@@ -71,7 +71,7 @@ export function VendaDaBase({ onClose, onRegistrada }) {
             <div key={r} className="flex justify-between gap-4 py-2.5 text-sm"><dt className="text-ink-3">{r}</dt><dd className="min-w-0 break-words text-right font-medium">{v}</dd></div>
           ))}
         </dl>
-        <p className="mt-3 text-[13px] text-ink-2">A venda entra confirmada e já soma no VGV. Depois de registrada, ela não pode ser alterada.</p>
+        <p className="mt-3 text-sm text-ink-2">A venda entra confirmada e já soma no VGV. Depois de registrada, ela não pode ser alterada.</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setConferindo(false)} className="h-12 rounded-xl border border-line text-sm text-ink-2">Corrigir</button>
           <button type="button" disabled={enviando} onClick={registrar} className="h-12 rounded-xl bg-gold-gradient text-sm font-semibold text-[#1a1408] transition hover:brightness-110 disabled:opacity-60">
@@ -85,7 +85,7 @@ export function VendaDaBase({ onClose, onRegistrada }) {
   return (
     <Folha titulo="Venda de cliente da base" onClose={onClose}>
       <form onSubmit={conferir} noValidate className="space-y-3.5">
-        <p className="text-[13px] text-ink-2">O sistema acha o cliente pelo telefone, mesmo que esteja com um corretor de outra equipe, e passa para quem vendeu.</p>
+        <p className="text-sm text-ink-2">O sistema acha o cliente pelo telefone, mesmo que esteja com um corretor de outra equipe, e passa para quem vendeu.</p>
         <Campo rotulo="Nome completo do cliente" erro={erros.nome}><input value={f.nome} onChange={set("nome")} className={classe("nome")} /></Campo>
         <Campo rotulo="Telefone (com DDD)" erro={erros.telefone}><input type="tel" value={f.telefone} onChange={set("telefone")} placeholder="(81) 99999-9999" className={classe("telefone")} /></Campo>
         <Campo rotulo="Empreendimento" erro={erros.empreendimentoId}>

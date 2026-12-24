@@ -24,9 +24,9 @@ export default function PendenciasDrivePanel({ onAbrirEmpreendimento }) {
 
   if (!carregando && !erro && dados.itens.length === 0) {
     return (
-      <section role="status" aria-label="Pendências do Google Drive" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-card px-4 py-2">
+      <section role="status" aria-label="Pendências do Google Drive" className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-card px-4 py-2">
         <p className="text-xs text-ink-2">Google Drive: nenhum PDF aguardando conferência.</p>
-        <button type="button" onClick={consultar} className="h-11 rounded-xl px-3 text-xs text-gold hover:underline">Atualizar</button>
+        <button type="button" onClick={consultar} className="h-11 shrink-0 whitespace-nowrap rounded-xl px-3 text-sm text-gold hover:underline">Atualizar</button>
       </section>
     );
   }

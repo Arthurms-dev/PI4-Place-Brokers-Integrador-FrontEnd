@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { BarraDeFiltros, FILTRO } from "@/components/ui/BarraDeFiltros";
 import { Icon } from "@/components/ui/Icon";
+import { Numeros } from "@/components/ui/Numeros";
 import { CAMPO, Campo, Folha, Selo, Vazio } from "@/components/admin/equipe/ui";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -74,7 +77,11 @@ export default function ClientesPage() {
   const [corretores, setCorretores] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
-  const [busca, setBusca] = useState("");
+  // A busca do topo abre esta tela já com o nome do cliente.
+  const [params] = useSearchParams();
+  const buscaDoTopo = params.get("busca") ?? "";
+  const [busca, setBusca] = useState(buscaDoTopo);
+  useEffect(() => { if (buscaDoTopo) setBusca(buscaDoTopo); }, [buscaDoTopo]);
   const [corretorId, setCorretorId] = useState("");
   const [novo, setNovo] = useState(false);
 
@@ -119,7 +126,7 @@ export default function ClientesPage() {
     const linhas = [["Nome", "Telefone", "E-mail", "Corretor", "Cadastrado em", "Vendas confirmadas (R$)"]];
     for (const c of visiveis) {
       const total = (vendasDoCliente.get(c.id) ?? []).filter((v) => v.status === "confirmada").reduce((t, v) => t + Number(v.valor), 0);
-      linhas.push([c.nome, c.telefone ?? "", c.email ?? "", nomeDoCorretor(c.corretorId), new Date(c.criadoEm).toLocaleDateString("pt-BR"), total.toFixed(2).replace(".", ",")]);
+      linhas.push([c.nome, c.telefone ?? "", c.email ?? "", nomeDoCorretor(c), new Date(c.criadoEm).toLocaleDateString("pt-BR"), total.toFixed(2).replace(".", ",")]);
     }
     const csv = "\uFEFF" + linhas.map((l) => l.map((x) => `"${String(x).replaceAll('"', '""')}"`).join(";")).join("\r\n");
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "clientes.csv" });
@@ -131,12 +138,10 @@ export default function ClientesPage() {
     <div className="space-y-5">
       <div className="animate-fade-up flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="pb-eyebrow">Relacionamento</p>
-          <h1 className="text-xl font-semibold">Clientes</h1>
-          <p className="text-[13px] text-ink-2">Carteira de todos os corretores.</p>
+          <h1 className="pb-page-title">Clientes</h1>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={exportar} disabled={!visiveis.length} className="h-11 rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:opacity-40">Exportar CSV</button>
+          <button type="button" onClick={exportar} disabled={!visiveis.length} className="h-11 rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink disabled:opacity-40">Baixar planilha</button>
           <button type="button" onClick={() => setNovo(true)} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gold-gradient px-5 text-sm font-semibold text-[#1a1408] transition hover:brightness-110"><Icon name="userPlus" className="size-4.5" /> Cadastrar cliente</button>
         </div>
       </div>
@@ -145,22 +150,14 @@ export default function ClientesPage() {
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
 
-      <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1 sm:grid-cols-3">
-        {[["Clientes", clientes.length], ["Com venda confirmada", comVenda], ["Novos no mês", novosNoMes]].map(([r, n], i) => (
-          <div key={r} style={{ animationDelay: `${i * 70}ms` }} className="animate-fade-up rounded-2xl border border-line bg-card p-4">
-            <p className="text-[12px] text-ink-3">{r}</p>
-            <p className="mt-1 text-2xl font-semibold">{n}</p>
-          </div>
-        ))}
-      </div>
+      <Numeros itens={[{ rotulo: "Clientes", valor: clientes.length }, { rotulo: "Com venda confirmada", valor: comVenda }, { rotulo: "Novos no mês", valor: novosNoMes }]} />
 
-      <div className="grid gap-2 sm:grid-cols-[1fr_16rem]">
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar" className={`${CAMPO} border-line focus:border-gold`} />
-        <select value={corretorId} onChange={(e) => setCorretorId(e.target.value)} aria-label="Corretor" className={`${CAMPO} border-line`}>
+      <BarraDeFiltros busca={busca} onBusca={setBusca} placeholder="Nome, e-mail ou telefone" ativos={corretorId ? 1 : 0}>
+        <select value={corretorId} onChange={(e) => setCorretorId(e.target.value)} aria-label="Corretor" className={FILTRO}>
           <option value="">Todos os corretores</option>
           {corretores.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
-      </div>
+      </BarraDeFiltros>
 
       {carregando ? (
         <div className="grid gap-3 lg:grid-cols-2" aria-busy="true">{[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl bg-card" />)}</div>
@@ -174,24 +171,23 @@ export default function ClientesPage() {
               <li key={c.id} style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }} className="animate-fade-up space-y-3 rounded-2xl border border-line bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate font-semibold">{c.nome}</h3>
-                    <p className="truncate text-[13px] text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? ` · ${c.email}` : ""}</p>
+                    <h3 className="truncate text-base font-bold tracking-tight">{c.nome}</h3>
+                    <p className="truncate text-sm text-ink-2">{mascarar(c.telefone ?? "")}{c.email ? `, ${c.email}` : ""}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-[12px] text-ink-3">{dataCurta(c.criadoEm)}</span>
                     {c.telefone && (
                       <a href={zap(c.telefone, c.nome)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${c.nome}`} title="Abrir WhatsApp"
-                        className="grid size-11 place-items-center rounded-full border border-[#25D366]/40 text-[#25D366] transition-colors hover:bg-[#25D366]/10">
+                        className="grid size-11 place-items-center rounded-xl bg-[#25D366] text-[#06210f] transition hover:brightness-110">
                         <Icon name="messageCircle" className="size-4.5" />
                       </a>
                     )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Selo tom="azul">Corretor: {nomeDoCorretor(c)}</Selo>
-                  {confirmadas.length > 0 && <Selo tom="ok">{confirmadas.length} {confirmadas.length === 1 ? "venda" : "vendas"} · {brl(confirmadas.reduce((t, v) => t + Number(v.valor), 0))}</Selo>}
+                  <span className="text-sm text-ink-2">Com {nomeDoCorretor(c)}, desde {dataCurta(c.criadoEm)}</span>
+                  {confirmadas.length > 0 && <Selo tom="ok">{confirmadas.length} {confirmadas.length === 1 ? "venda" : "vendas"}, {brl(confirmadas.reduce((t, v) => t + Number(v.valor), 0))}</Selo>}
                 </div>
-                {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-[13px] text-ink-2">{c.observacoes}</p>}
+                {c.observacoes && <p className="rounded-xl bg-card-2 px-3 py-2 text-sm text-ink-2">{c.observacoes}</p>}
               </li>
             );
           })}

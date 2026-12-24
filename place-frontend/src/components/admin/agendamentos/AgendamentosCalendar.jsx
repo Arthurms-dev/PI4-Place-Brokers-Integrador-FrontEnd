@@ -34,8 +34,8 @@ export default function AgendamentosCalendar({ agendamentos = [], semanaBase, on
           <Icon name="chevronLeft" className="size-5" />
         </button>
         <div className="flex flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1">
-          <p className="text-sm font-medium">{curto(inicio)} — {curto(dias[6])}</p>
-          <button type="button" onClick={irParaHoje} className="h-11 rounded-full border border-line px-4 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
+          <p className="text-sm font-medium">{curto(inicio)} a {curto(dias[6])}</p>
+          <button type="button" onClick={irParaHoje} className="h-11 rounded-full border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
             Hoje
           </button>
         </div>
@@ -46,7 +46,7 @@ export default function AgendamentosCalendar({ agendamentos = [], semanaBase, on
 
       {/* Semana sem nada: um aviso em vez de 7 colunas vazias. */}
       {!dias.some((dia) => agendamentos.some((a) => mesmoDia(new Date(a.dataHora), dia))) && (
-        <p className="border-b border-line-soft px-4 py-3 text-center text-[13px] text-ink-2">Nenhum compromisso nesta semana. Use as setas para ver outras semanas ou "Novo agendamento".</p>
+        <p className="border-b border-line-soft px-4 py-3 text-center text-sm text-ink-2">Nenhum compromisso nesta semana. Use as setas para ver outras semanas ou "Novo agendamento".</p>
       )}
       <div key={inicio.getTime()} className="animate-fade-in grid grid-cols-1 divide-y divide-line-soft md:grid-cols-7 md:divide-x md:divide-y-0">
         {dias.map((dia, i) => {
@@ -56,14 +56,13 @@ export default function AgendamentosCalendar({ agendamentos = [], semanaBase, on
           const ehHoje = mesmoDia(dia, hoje);
 
           return (
-            <div key={dia.toISOString()} className="p-3 md:min-h-[260px] md:p-2">
+            <div key={dia.toISOString()} className={`p-3 md:min-h-[260px] md:p-2 ${doDia.length ? "" : "max-md:hidden"}`}>
               <p className="mb-2 flex md:justify-center">
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ehHoje ? "bg-gold/15 text-gold" : "text-ink-3"}`}>
                   {DIAS_SEMANA[i]} {dia.getDate()}
                 </span>
               </p>
               <div className="space-y-1.5">
-                {doDia.length === 0 && <p className="text-[12px] text-ink-3 md:hidden">Sem compromissos</p>}
                 {doDia.map((a) => (
                   <button
                     key={a.id}

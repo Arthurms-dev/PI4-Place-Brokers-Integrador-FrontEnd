@@ -27,9 +27,10 @@ export default function AprovacoesTab({ pendentes, onMudar }) {
             <Avatar nome={m.nome} src={m.avatar_url} />
             <div className="min-w-0 flex-1">
               <h3 className="truncate font-semibold">{m.nome}</h3>
-              <p className="truncate text-[13px] text-ink-2">{m.email}{m.telefone ? ` · ${formatarTelefone(m.telefone)}` : ""}</p>
+              <p className="truncate text-sm text-ink-2">{m.email}</p>
+              {m.telefone && <p className="text-sm text-ink-2">{formatarTelefone(m.telefone)}</p>}
             </div>
-            <span className="shrink-0 text-[12px] text-ink-3">{dataCurta(m.criado_em)}</span>
+            <span className="shrink-0 text-xs text-ink-3">{dataCurta(m.criado_em)}</span>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -37,7 +38,7 @@ export default function AprovacoesTab({ pendentes, onMudar }) {
             {m.cargo === "corretor" && <Selo tom={m.vinculo === "externo" ? "alerta" : "ouro"}>{m.vinculo === "externo" ? "Autônomo" : "Place"}</Selo>}
             {m.creci ? <Selo>CRECI {m.creci}</Selo> : m.vinculo === "externo" && <Selo tom="perigo">Sem CRECI</Selo>}
           </div>
-          {m.vinculo === "externo" && <p className="text-[12px] text-ink-3">Confira o CRECI no conselho antes de aprovar.</p>}
+          {m.vinculo === "externo" && <p className="text-xs text-ink-3">Confira o CRECI no conselho antes de aprovar.</p>}
 
           {recusando === m.id ? (
             <div className="animate-fade-in flex justify-end gap-2">

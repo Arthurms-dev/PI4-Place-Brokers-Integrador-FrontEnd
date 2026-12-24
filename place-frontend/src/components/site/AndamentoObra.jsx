@@ -10,8 +10,8 @@ export default function AndamentoObra({ andamento, interno = false }) {
   return (
     <section aria-labelledby="titulo-andamento" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="titulo-andamento" className="text-[13px] font-semibold uppercase tracking-wide text-gold">Andamento da obra</h2>
-        <span className={`text-[12px] ${interno && andamento.desatualizado ? "font-semibold text-danger" : "text-ink-3"}`}>
+        <h2 id="titulo-andamento" className="text-sm font-semibold text-gold">Andamento da obra</h2>
+        <span className={`text-xs ${interno && andamento.desatualizado ? "font-semibold text-danger" : "text-ink-3"}`}>
           {andamento.mes ? `Medição de ${andamento.mes}` : "Sem mês da medição"}
           {interno && andamento.desatualizado && andamento.dias != null ? ` · desatualizado há ${andamento.dias} dias` : ""}
         </span>
@@ -19,7 +19,7 @@ export default function AndamentoObra({ andamento, interno = false }) {
       <ul className="space-y-3">
         {andamento.modulos.map((m) => (
           <li key={m.modulo}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[14px]">
+            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium">{m.modulo}</span>
               <strong className="tabular-nums">{textoPercentual(m.percentual)}</strong>
             </div>
@@ -37,7 +37,7 @@ export default function AndamentoObra({ andamento, interno = false }) {
         ))}
       </ul>
       {interno && andamento.fonte && (
-        <a href={andamento.fonte} target="_blank" rel="noreferrer" className="inline-block text-[12px] text-gold underline">Ver na página da construtora</a>
+        <a href={andamento.fonte} target="_blank" rel="noreferrer" className="inline-block text-xs text-gold underline">Ver na página da construtora</a>
       )}
       {!interno && <p className="text-xs text-ink-3">Percentual informado pela construtora.</p>}
     </section>

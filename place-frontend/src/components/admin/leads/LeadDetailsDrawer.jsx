@@ -14,12 +14,12 @@ import { SEGMENTOS } from "@/lib/precoCatalogo";
 const selectClass =
   "h-11 w-full rounded-lg border border-line bg-card-2 px-3 text-xs text-ink outline-none scheme-dark focus:border-gold";
 const linkButton =
-  "inline-flex h-11 items-center gap-2 rounded-md border border-line px-3.5 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink";
+  "inline-flex h-11 items-center gap-2 rounded-md border border-line px-3.5 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink";
 
 function Section({ title, children }) {
   return (
     <section className="border-t border-line-soft px-5 py-4">
-      <h3 className="mb-2.5 text-xs uppercase tracking-wide text-ink-3">{title}</h3>
+      <h3 className="mb-2.5 text-[0.9375rem] font-semibold">{title}</h3>
       {children}
     </section>
   );
@@ -53,19 +53,19 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
         type="button"
         aria-label="Fechar detalhes"
         onClick={onClose}
-        className="fixed inset-0 z-40 cursor-default bg-black/55"
+        className="animate-fade-in fixed inset-0 z-40 m-0 cursor-default bg-black/55"
       />
 
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={`Detalhes do lead ${lead.nome}`}
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col overflow-y-auto border-l border-line bg-side shadow-2xl"
+        className="animate-slide-left fixed inset-y-0 right-0 z-50 m-0 flex w-full max-w-md flex-col overflow-y-auto border-l border-line bg-side shadow-2xl"
       >
         <header className="flex items-start gap-3 px-5 py-5">
           <Avatar name={lead.nome} className="size-10 text-sm" />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-medium">{lead.nome}</h2>
+            <h2 className="truncate text-lg font-bold tracking-tight">{lead.nome}</h2>
             <div className="mt-1">
               <LeadStatusBadge status={lead.status} />
             </div>
@@ -82,7 +82,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
         </header>
 
         <Section title="Contato">
-          <dl className="space-y-1 text-xs">
+          <dl className="space-y-1 text-sm">
             <div className="flex gap-2">
               <dt className="w-16 text-ink-3">Telefone</dt>
               <dd>{formatPhone(lead.telefone) || "—"}</dd>
@@ -94,7 +94,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
           </dl>
           <div className="mt-3 flex flex-wrap gap-2">
             {whatsapp && (
-              <a href={whatsapp} target="_blank" rel="noreferrer" className={linkButton}>
+              <a href={whatsapp} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-md bg-[#25D366] px-3.5 text-sm font-semibold text-[#06210f] transition hover:brightness-110">
                 <Icon name="messageCircle" className="size-3.5" /> WhatsApp
               </a>
             )}
@@ -113,7 +113,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
 
         <Section title="Interesse">
           {lead.empreendimento ? (
-            <div className="flex items-start gap-2 text-xs">
+            <div className="flex items-start gap-2 text-sm">
               <Icon name="mapPin" className="mt-0.5 size-3.5 text-gold" />
               <div>
                 <div className="font-medium">{lead.empreendimento.nome}</div>
@@ -121,15 +121,15 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
               </div>
             </div>
           ) : (
-            <p className="text-xs text-ink-3">{SEGMENTOS[lead.segmento] ? `${SEGMENTOS[lead.segmento]} (ainda não escolheu o empreendimento)` : "Nenhum empreendimento associado."}</p>
+            <p className="text-sm text-ink-2">{SEGMENTOS[lead.segmento] ? `${SEGMENTOS[lead.segmento]} (ainda não escolheu o empreendimento)` : "Nenhum empreendimento associado."}</p>
           )}
-          <p className="mt-2 text-xs text-ink-3">
+          <p className="mt-2 text-sm text-ink-2">
             Recebido em {formatDateTime(lead.criadoEm)} · origem: {lead.origem}
           </p>
         </Section>
 
         <Section title="Mensagem do cliente">
-          <p className="whitespace-pre-wrap text-xs leading-relaxed text-ink-2">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-2">
             {lead.mensagem || "O cliente não deixou mensagem."}
           </p>
         </Section>
@@ -170,7 +170,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
                 ))}
               </select>
               {corretores.length === 0 && (
-                <span className="mt-1 block text-xs text-ink-3">Nenhum corretor cadastrado ainda.</span>
+                <span className="mt-1 block text-sm text-ink-2">Nenhum corretor cadastrado ainda.</span>
               )}
             </label>
             {assignNotice && (
@@ -197,7 +197,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
                 >
                   Confirmar conversão
                 </Button>
-                <button type="button" onClick={() => setConfirmingConvert(false)} className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-line px-4 text-[13px] text-ink-2 transition-colors hover:border-gold hover:text-ink">
+                <button type="button" onClick={() => setConfirmingConvert(false)} className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-line px-4 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink">
                   Cancelar
                 </button>
               </div>
@@ -207,7 +207,7 @@ export function LeadDetailsDrawer({ lead, corretores, assignNotice = "", onClose
               {lead.status !== "convertido" && (
                 <Button onClick={() => setConfirmingConvert(true)}>Converter em cliente</Button>
               )}
-              <Link to={`/admin/agendamentos?lead=${lead.id}`} className={linkButton}>
+              <Link to="/admin/agendamentos" state={{ lead: { nome: lead.nome, telefone: lead.telefone, corretorId: lead.corretor?.id, empreendimentoId: lead.empreendimento?.id } }} className={linkButton}>
                 <Icon name="calendar" className="size-3.5" /> Agendar visita
               </Link>
             </div>

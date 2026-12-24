@@ -12,6 +12,7 @@ vi.mock("@/services/admin/leads", () => ({
   assignLead: vi.fn(),
   convertLeadToCliente: vi.fn(),
 }));
+vi.mock("@/services/empreendimentos", () => ({ listarEmpreendimentos: vi.fn().mockResolvedValue([]) }));
 // O histórico do lead busca na API por conta própria; não faz parte do que se testa aqui.
 vi.mock("@/components/leads/LeadAtividades", () => ({ LeadAtividades: () => null }));
 
@@ -102,7 +103,7 @@ describe("lead sem empreendimento", () => {
     getLeads.mockResolvedValue([{ ...lead, segmento: "mcmv" }]);
     await abrirLead();
     expect(screen.getByRole("cell", { name: "Minha Casa Minha Vida" })).toBeInTheDocument();
-    expect(screen.getByText(/^Minha Casa Minha Vida · /)).toBeInTheDocument();
+    expect(screen.getAllByText("Minha Casa Minha Vida").length).toBeGreaterThan(1);
     expect(screen.getByText("Minha Casa Minha Vida (ainda não escolheu o empreendimento)")).toBeInTheDocument();
   });
 });

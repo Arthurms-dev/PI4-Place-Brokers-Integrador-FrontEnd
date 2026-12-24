@@ -70,7 +70,7 @@ export function SinoLeads() {
         <>
           <button type="button" aria-label="Fechar avisos" onClick={fechar} className="fixed inset-0 z-20" />
           <div role="dialog" aria-label="Leads aguardando retorno" className="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-card shadow-xl">
-            <p className="border-b border-line-soft px-4 py-3 text-[13px] font-semibold">
+            <p className="border-b border-line-soft px-4 py-3 text-sm font-semibold">
               {total ? `${total} ${total === 1 ? "lead aguardando" : "leads aguardando"} retorno` : "Nenhum lead aguardando"}
             </p>
             <ul className="max-h-80 overflow-auto">
@@ -79,26 +79,26 @@ export function SinoLeads() {
                   <Link to="/corretor/leads" onClick={fechar} className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/5">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><Icon name="user" className="size-4" /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-ink">{esperandoAceite(l) ? "Novo lead: aceite agora" : nomeDoLead(l)}</span>
+                      <span className="block truncate text-sm font-medium text-ink">{esperandoAceite(l) ? "Novo lead: aceite agora" : nomeDoLead(l)}</span>
                       <span className="block truncate text-xs text-ink-3">{l.empreendimento?.nome ?? "Sem empreendimento"} · {tempoDesde(l.atribuidoEm ?? l.criadoEm)}</span>
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link to="/corretor/leads" onClick={fechar} className="block border-t border-line-soft px-4 py-3 text-center text-[13px] font-semibold text-gold hover:bg-white/5">Ver meus leads</Link>
+            <Link to="/corretor/leads" onClick={fechar} className="block border-t border-line-soft px-4 py-3 text-center text-sm font-semibold text-gold hover:bg-white/5">Ver meus leads</Link>
           </div>
         </>
       )}
 
-      <div aria-live="assertive" className="pointer-events-none fixed bottom-4 right-4 z-[70] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+      <div aria-live="assertive" className="pointer-events-none fixed bottom-4 right-4 max-lg:bottom-24 z-[70] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
         {avisos.map((l) => (
           <Link key={l.id} to="/corretor/leads" onClick={() => setAvisos((a) => a.filter((x) => x.id !== l.id))}
             className="animate-slide-up pointer-events-auto flex items-center gap-3 rounded-2xl border border-gold/50 bg-card p-3.5 shadow-2xl">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-gradient text-[#1a1408]"><Icon name="bell" className="size-5" /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold text-ink">{esperandoAceite(l) ? "Novo lead: aceite em Meus leads" : `Lead novo: ${nomeDoLead(l)}`}</span>
-              <span className="block truncate text-[12px] text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>
+              <span className="block text-sm font-semibold text-ink">{esperandoAceite(l) ? "Novo lead: aceite em Meus leads" : `Lead novo: ${nomeDoLead(l)}`}</span>
+              <span className="block truncate text-xs text-ink-2">{l.empreendimento?.nome ? `${l.empreendimento.nome} · ` : ""}{esperandoAceite(l) ? "Os dados aparecem depois do aceite" : "Ligue agora"}</span>
             </span>
           </Link>
         ))}

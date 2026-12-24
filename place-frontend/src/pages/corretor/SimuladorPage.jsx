@@ -49,9 +49,9 @@ export default function SimuladorPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold">Simulador de financiamento</h1>
+        <h1 className="pb-page-title">Simulador de financiamento</h1>
         <p className="mt-1.5 text-sm text-ink-2">Minha Casa, Minha Vida para imóvel novo em Pernambuco. Os dados do cliente não são salvos.</p>
       </div>
       {pronto ? (
