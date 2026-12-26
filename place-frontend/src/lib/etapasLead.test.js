@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caminhoDaVenda, passosQueFaltam, respostaDaConversa } from "./etapasLead";
+import { caminhoDaVenda, passosQueFaltam, quadroDeLeads, respostaDaConversa } from "./etapasLead";
 
 describe("etapas do lead", () => {
   it("diz só o que ainda falta", () => {
@@ -30,5 +30,18 @@ describe("etapas do lead", () => {
     const [conversando] = caminhoDaVenda([lead("sem"), lead("depois", "2026-12-28T12:00:00Z"), lead("antes", "2026-12-26T12:00:00Z")]);
     expect(conversando.leads.map((l) => l.id)).toEqual(["antes", "depois", "sem"]);
     expect(conversando.passo).toBe("ofereça simulação ou visita");
+  });
+});
+
+describe("quadro do corretor", () => {
+  const item = (id, status, etapas) => ({ lead: { id, status, etapas }, situacao: {} });
+
+  it("cada lead aparece uma vez, na etapa mais adiantada, e a ordem da fila continua", () => {
+    const colunas = quadroDeLeads([
+      item("n", "novo"), item("c2", "em_atendimento"), item("c1", "em_atendimento", []),
+      item("i", "em_atendimento", ["interesse"]), item("d", "em_atendimento", ["interesse", "documentos"]),
+      item("vm", "em_atendimento", ["visita_marcada"]), item("vr", "em_atendimento", ["visita_marcada", "visita_realizada"]),
+    ]);
+    expect(colunas.map((c) => c.itens.map((i) => i.lead.id))).toEqual([["n"], ["c2", "c1"], ["i"], ["d"], ["vm", "vr"]]);
   });
 });

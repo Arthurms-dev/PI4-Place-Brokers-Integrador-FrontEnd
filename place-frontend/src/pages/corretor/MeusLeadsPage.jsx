@@ -8,11 +8,12 @@ import { FotoImovel } from "@/components/ui/FotoImovel";
 import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { SIMULADOR_LIBERADO } from "@/lib/areas";
-import { passosQueFaltam } from "@/lib/etapasLead";
+import { passosQueFaltam, quadroDeLeads } from "@/lib/etapasLead";
 import { filaDeLeads, prazoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
 import { CartaoLead } from "@/components/leads/CartaoLead";
+import { QuadroLeads } from "@/components/leads/QuadroLeads";
 import { MensagemLead } from "@/components/leads/MensagemLead";
 import { AceiteLead } from "@/components/leads/AceiteLead";
 import { esperandoAceite } from "@/lib/aceite";
@@ -237,6 +238,10 @@ function FichaDoLead({ lead, foto, retorno, agendando, onFechar, onAgendar, onSt
   );
 }
 
+// Lista ou quadro: a escolha fica guardada neste navegador.
+const CHAVE_QUADRO = "placebrokers_leads_quadro";
+const lerQuadro = () => { try { return localStorage.getItem(CHAVE_QUADRO) === "1"; } catch { return false; } };
+
 export default function MeusLeadsPage({ abrirCadastro = false }) {
   usePageTitle("Meus leads");
   const [params] = useSearchParams();
@@ -244,6 +249,7 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
   // Cliente escolhido na busca do topo: abre a carteira, com ele em primeiro.
   const clienteBuscado = params.get("cliente");
   useEffect(() => { if (clienteBuscado) setAba("clientes"); }, [clienteBuscado]);
+  const [quadro, setQuadro] = useState(lerQuadro);
   const agora = useAgora();
   const fotoDe = useFotos();
   const [leads, setLeads] = useState([]);
@@ -362,6 +368,11 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     ? filaDeLeads(abertos.filter((l) => !esperandoAceite(l)), retornos, agora)
     : [{ id: aba, itens: leads.filter((l) => l.status === aba).map((lead) => ({ lead, situacao: { texto: `Chegou em ${dataCurta(lead.criadoEm)}` } })) }];
   const temLeads = grupos.some((g) => g.itens.length);
+  const noQuadro = quadro && aba === "abertos" && !carregando && temLeads;
+  const trocarVista = (valor) => {
+    setQuadro(valor);
+    try { localStorage.setItem(CHAVE_QUADRO, valor ? "1" : "0"); } catch { /* sem armazenamento: vale só até sair da tela */ }
+  };
 
   return (
     <div className="space-y-5">
@@ -372,7 +383,19 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
         </button>
       </div>
 
-      <Abas itens={abas} ativa={aba} onEscolher={setAba} rotulo="Meus leads" />
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 flex-1"><Abas itens={abas} ativa={aba} onEscolher={setAba} rotulo="Meus leads" /></div>
+        {aba === "abertos" && (
+          <div role="group" aria-label="Como ver os leads" className="hidden shrink-0 rounded-xl border border-line bg-card-2 p-0.5 xl:flex">
+            {[[false, "list", "Lista"], [true, "columns", "Quadro"]].map(([valor, icone, rotulo]) => (
+              <button key={rotulo} type="button" aria-pressed={quadro === valor} onClick={() => trocarVista(valor)}
+                className={`inline-flex h-10 items-center gap-2 rounded-[0.65rem] px-3.5 text-sm transition-colors ${quadro === valor ? "bg-gold/15 font-semibold text-gold" : "text-ink-2 hover:text-ink"}`}>
+                <Icon name={icone} className="size-4" /> {rotulo}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {erro && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erro}</p>}
       {aviso && <p role="status" className="animate-fade-in rounded-xl border border-ok/40 bg-ok/10 px-4 py-3 text-sm">{aviso}</p>}
@@ -396,8 +419,13 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
         </section>
       ))}
 
+      {noQuadro && (
+        <div className="hidden xl:block">
+          <QuadroLeads colunas={quadroDeLeads(grupos.flatMap((g) => g.itens))} fotoDe={fotoDe} onAbrir={ficha.abrir} onIniciarAtendimento={(l) => mudarStatus(l.id, "em_atendimento")} />
+        </div>
+      )}
       {!carregando && aba in VAZIO && (temLeads ? grupos.map((g) => (
-        <section key={g.id} aria-label={g.titulo} className="space-y-3">
+        <section key={g.id} aria-label={g.titulo} className={`space-y-3 ${noQuadro ? "xl:hidden" : ""}`}>
           {g.titulo && <h2 className="text-base font-bold tracking-tight">{g.titulo} <span className="font-semibold text-ink-3">{g.itens.length}</span></h2>}
           <ul className="grid gap-3 lg:grid-cols-2">
             {g.itens.map(({ lead, situacao }) => (

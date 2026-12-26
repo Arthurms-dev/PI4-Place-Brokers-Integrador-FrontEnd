@@ -35,6 +35,25 @@ const CAMINHO = [
 const prazo = (l) => (l.vaiAoPainelEm ? new Date(l.vaiAoPainelEm).getTime() : Infinity);
 const porPrazo = (a, b) => (prazo(a) === prazo(b) ? 0 : prazo(a) - prazo(b));
 
+// Colunas do quadro do corretor e as etapas do caminho que entram em cada uma.
+const COLUNAS = [
+  ["novos", "Novos", "Fale agora", []],
+  ["conversa", "Conversando", "Ofereça a simulação", ["conversa"]],
+  ["interesse", "Com interesse", "Marque a visita", ["interesse"]],
+  ["documentos", "Documentos", "Cobre os documentos", ["documentos"]],
+  ["visita", "Visita", "Faça a proposta", ["visita_marcada", "visita_realizada"]],
+];
+
+/** Quadro do corretor: os itens da fila separados por etapa, na mesma ordem de urgência da lista. */
+export function quadroDeLeads(itens = []) {
+  const etapas = caminhoDaVenda(itens.map((i) => i.lead));
+  const etapaDe = new Map(etapas.flatMap((e) => e.leads.map((l) => [l.id, e.id])));
+  return COLUNAS.map(([id, titulo, passo, dela]) => ({
+    id, titulo, passo,
+    itens: itens.filter(({ lead }) => (lead.status === "novo" ? id === "novos" : dela.includes(etapaDe.get(lead.id)))),
+  }));
+}
+
 /** Leads em atendimento em cada etapa (cada um conta na mais adiantada) e o próximo passo para levar à seguinte. */
 export function caminhoDaVenda(leads = []) {
   const ativos = leads.filter((l) => l.status === "em_atendimento").sort(porPrazo).map((lead) => ({
