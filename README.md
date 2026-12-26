@@ -73,6 +73,7 @@ Os menus laterais de corretor, gerente, viabilizador, RH, recepção, diretor e 
 - **Compartilhar pelo corretor:** no catálogo, "Enviar pelo WhatsApp" monta a mensagem com o link público (sem book nem tabela) e "Copiar link" copia só o endereço.
 - **LGPD:** o formulário de contato pede a autorização (obrigatória) e pergunta à parte se a pessoa quer receber lançamentos. As duas respostas e a versão da política vão na mensagem do lead. A política fica em `/privacidade` (`src/pages/PrivacidadePage.jsx`); a Place deve revisar o texto com o jurídico e indicar o encarregado (DPO) antes de ir para o domínio oficial.
 - **Fotos leves:** os cards usam a miniatura de 640 px da capa (`capa_miniatura_url`), gerada pela API no upload. Para as capas antigas, rode uma vez no back: `node scripts/gerar-miniaturas.cjs`.
+- **Cache dos arquivos do site:** tudo em `/assets/` fica 1 ano no navegador (`vercel.json`), porque o nome do arquivo muda quando o conteúdo muda. O que não existe mais cai em `api/arquivo-antigo.js`, para o erro 404 não ficar guardado também.
 
 - **CRECI e endereço:** o rodapé mostra o CRECI 18303-J e o endereço do escritório, como o COFECI exige em toda publicidade (Resolução 1.065/2007). Os dados ficam em `CONTATO`, no `SiteFooter.jsx`.
 - **Pronto para morar:** a home tem uma vitrine própria para os imóveis prontos, onde depois também entram os usados. Os endereços antigos do WordPress (`/imoveis` e `/imoveis/nome-do-imovel/`) caem nessa lista, e `/fale-conosco` vai para `/contato`.
