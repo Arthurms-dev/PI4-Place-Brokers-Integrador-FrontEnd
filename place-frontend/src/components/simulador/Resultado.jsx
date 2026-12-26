@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { AteAsChaves } from "@/components/simulador/AteAsChaves";
 import { CampoMoeda } from "@/components/simulador/CampoMoeda";
 import { CampoPorcento } from "@/components/simulador/CampoPorcento";
 import { CenaRecife } from "@/components/simulador/CenaRecife";
+import { Dobra } from "@/components/simulador/Dobra";
 import { Escolha } from "@/components/simulador/Escolha";
 import { Faixa } from "@/components/simulador/Faixa";
 import { Linhas } from "@/components/simulador/Linhas";
@@ -11,11 +11,10 @@ import { OutrosImoveis } from "@/components/simulador/OutrosImoveis";
 import { ParcelaPorAno } from "@/components/simulador/ParcelaPorAno";
 import { PredioDoValor } from "@/components/simulador/PredioDoValor";
 import { Icon } from "@/components/ui/Icon";
-import { lerAndamento } from "@/lib/andamentoObra";
-import { encargosDaObra, hojeISO, mesesAteAsChaves, rendaNecessaria, simular } from "@/lib/simulador/calculo";
+import { hojeISO, rendaNecessaria, simular } from "@/lib/simulador/calculo";
 import { construtoraCostumaPagar, custoDaDocumentacao } from "@/lib/simulador/documentacao";
 import { avaliarMorarBem } from "@/lib/simulador/morarBem";
-import { regrasEm, segurosDaLinha } from "@/lib/simulador/regras";
+import { regrasEm } from "@/lib/simulador/regras";
 import { AVISO_MORAR_BEM, avisoDaLinha, avisosDasRegras, composicao, dataBR, explicar, LINHAS, nomeDaLinha, porcento, prazoEmAnos, reais, reaisInteiros } from "@/lib/simulador/texto";
 
 const CARTAO = "rounded-2xl border border-line bg-card p-5 sm:p-7";
@@ -34,9 +33,8 @@ function Linha({ rotulo, children }) {
 function Parcelas({ parcelas }) {
   const [lista, setLista] = useState(false);
   return (
-    <section className={CARTAO}>
-      <h2 className="text-xl font-bold tracking-tight">Como a parcela anda até o fim</h2>
-      <div className="mt-5"><ParcelaPorAno parcelas={parcelas} /></div>
+    <div>
+      <ParcelaPorAno parcelas={parcelas} />
       <p className="mt-4 text-sm text-ink-2">Aqui o seguro segue a idade em cada vencimento. Por isso a primeira parcela pode ter centavos de diferença do resumo.</p>
       <button type="button" onClick={() => setLista((v) => !v)} aria-expanded={lista} className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-2 underline decoration-line underline-offset-4 hover:text-ink">
         {lista ? "Esconder a lista" : `Ver as ${parcelas.length} parcelas em lista`}
@@ -73,7 +71,7 @@ function Parcelas({ parcelas }) {
           </div>
         </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -88,12 +86,6 @@ function Ajuste({ rotulo, htmlFor, valor, children }) {
       {children}
     </div>
   );
-}
-
-/** Quanto da obra já está feito, em %, na última medição do cadastro. */
-function obraFeita(empreendimento) {
-  const modulos = lerAndamento(empreendimento)?.modulos;
-  return modulos ? Math.round(modulos.reduce((soma, m) => soma + m.percentual, 0) / modulos.length / 5) * 5 : 0;
 }
 
 const SISTEMAS = [["SAC", "Parcela diminui", "SAC"], ["PRICE", "Prestação fixa", "Price"]];
@@ -112,7 +104,7 @@ function Documentacao({ custo, cidade, construtoraPaga, onQuemPaga, valor, onVal
           <p className="mt-0.5 text-sm text-ink-2">ITBI e cartório, uma vez só. Quem paga?</p>
         </div>
         <Escolha total={2} escolhida={construtoraPaga ? 0 : 1} role="group" aria-label="Quem paga a documentação" className="w-full border border-line bg-side sm:w-72">
-          {[[true, "Construtora"], [false, "Cliente"]].map(([quem, rotulo]) => (
+          {[[true, "Construtora"], [false, "Comprador"]].map(([quem, rotulo]) => (
             <button key={rotulo} type="button" aria-pressed={construtoraPaga === quem} onClick={() => onQuemPaga(quem)} className={`${opcao(construtoraPaga === quem)} font-bold`}>{rotulo}</button>
           ))}
         </Escolha>
@@ -131,68 +123,64 @@ function Documentacao({ custo, cidade, construtoraPaga, onQuemPaga, valor, onVal
   );
 }
 
-/** De onde sai a entrada: programa do Estado, FGTS do cliente e o que sobra para combinar com a construtora. */
+/** De onde sai a entrada: programa do Estado, FGTS e o que sobra para combinar com a construtora. */
 function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, cotista, fgts, onFgts, vezes, onVezes, documentacao, custoDocumentacao }) {
   const daEntrada = partes.filter((p) => ["entrada", "fgts", "morar_bem"].includes(p.id));
   const cor = (id) => <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[2px] transition-colors duration-300" style={{ background: daEntrada.find((p) => p.id === id)?.cor ?? "#33517d" }} />;
 
   return (
-    <section className={CARTAO}>
-      <h2 className="text-xl font-bold tracking-tight">Como fechar a entrada</h2>
-      <div className="mt-5 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="divide-y divide-line-soft">
-          {morarBem.atende && (
-            <label className="flex cursor-pointer items-center justify-between gap-5 pb-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-gold">
-              <span>
-                <span className="block text-[0.9375rem] font-bold">{cor("morar_bem")}Morar Bem: {reais(morarBem.valor)}</span>
-                <span className="mt-0.5 block text-sm text-ink-2">{AVISO_MORAR_BEM}</span>
-              </span>
-              <input type="checkbox" checked={comMorarBem} onChange={(e) => onMorarBem(e.target.checked)} className="peer sr-only" />
-              <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#25b37c] peer-checked:after:translate-x-5" />
+    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="divide-y divide-line-soft">
+        {morarBem.atende && (
+          <label className="flex cursor-pointer items-center justify-between gap-5 pb-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-gold">
+            <span>
+              <span className="block text-[0.9375rem] font-bold">{cor("morar_bem")}Morar Bem: {reais(morarBem.valor)}</span>
+              <span className="mt-0.5 block text-sm text-ink-2">{AVISO_MORAR_BEM}</span>
+            </span>
+            <input type="checkbox" checked={comMorarBem} onChange={(e) => onMorarBem(e.target.checked)} className="peer sr-only" />
+            <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[#25b37c] peer-checked:after:translate-x-5" />
+          </label>
+        )}
+        {cotista && (
+          <div className="flex items-center justify-between gap-5 py-4 first:pt-0">
+            <label htmlFor="sim-fgts">
+              <span className="block text-[0.9375rem] font-bold">{cor("fgts")}FGTS</span>
+              <span className="mt-0.5 block text-sm text-ink-2">Veja no aplicativo FGTS. A Caixa confere na análise.</span>
             </label>
-          )}
-          {cotista && (
-            <div className="flex items-center justify-between gap-5 py-4 first:pt-0">
-              <label htmlFor="sim-fgts">
-                <span className="block text-[0.9375rem] font-bold">{cor("fgts")}FGTS do cliente</span>
-                <span className="mt-0.5 block text-sm text-ink-2">Veja no aplicativo FGTS. A Caixa confere na análise.</span>
-              </label>
-              <CampoMoeda id="sim-fgts" valor={fgts} onChange={onFgts} className="max-w-36 border-line text-right font-bold focus:border-gold sm:max-w-48" />
-            </div>
-          )}
-          {documentacao}
-          <div className="pt-4">
-            <div className="flex items-center justify-between gap-5">
-              <label htmlFor="sim-vezes" className="text-[0.9375rem] font-bold">Dividir com a construtora</label>
-              <output htmlFor="sim-vezes" className="text-base font-bold tabular-nums">{vezes === 1 ? "À vista" : `${vezes} vezes`}</output>
-            </div>
-            <Faixa id="sim-vezes" min={1} max={60} value={vezes} onChange={(e) => onVezes(Number(e.target.value))} />
-            <p className="text-sm text-ink-2">Só a conta da divisão, sem correção. O número de vezes depende da construtora.</p>
+            <CampoMoeda id="sim-fgts" valor={fgts} onChange={onFgts} className="max-w-36 border-line text-right font-bold focus:border-gold sm:max-w-48" />
           </div>
-        </div>
-        <div className="flex flex-col justify-center rounded-2xl bg-side px-6 py-5" aria-live="polite">
-          <div aria-hidden="true" className="mb-5 flex h-3 overflow-hidden rounded-full bg-white/5">
-            {["entrada", "fgts", "morar_bem"].map((id) => {
-              const parte = daEntrada.find((p) => p.id === id);
-              return <span key={id} className="h-full transition-[width] duration-500 ease-out" style={{ width: `${((parte?.valor ?? 0) / entrada) * 100}%`, background: parte?.cor }} />;
-            })}
+        )}
+        {documentacao}
+        <div className="pt-4">
+          <div className="flex items-center justify-between gap-5">
+            <label htmlFor="sim-vezes" className="text-[0.9375rem] font-bold">Dividir com a construtora</label>
+            <output htmlFor="sim-vezes" className="text-base font-bold tabular-nums">{vezes === 1 ? "À vista" : `${vezes} vezes`}</output>
           </div>
-          <p className="text-sm text-ink-2">{cor("entrada")}{resto < entrada ? "Falta para a entrada" : "Entrada"}</p>
-          <p className="text-3xl font-bold tabular-nums tracking-tight"><NumeroVivo valor={resto} /></p>
-          {vezes > 1 && resto > 0 && <p className="mt-1 text-[0.9375rem] text-ink-2">{vezes} vezes de <b className="font-bold tabular-nums text-gold"><NumeroVivo valor={resto / vezes} /></b></p>}
-          {custoDocumentacao > 0 && <p className="mt-3 border-t border-line pt-3 text-sm text-ink-2">Com a documentação: <b className="font-bold tabular-nums text-ink"><NumeroVivo valor={resto + custoDocumentacao} /></b></p>}
+          <Faixa id="sim-vezes" min={1} max={60} value={vezes} onChange={(e) => onVezes(Number(e.target.value))} />
+          <p className="text-sm text-ink-2">Só a conta da divisão, sem correção. O número de vezes depende da construtora.</p>
         </div>
       </div>
-    </section>
+      <div className="flex flex-col justify-center rounded-2xl bg-side px-6 py-5" aria-live="polite">
+        <div aria-hidden="true" className="mb-5 flex h-3 overflow-hidden rounded-full bg-white/5">
+          {["entrada", "fgts", "morar_bem"].map((id) => {
+            const parte = daEntrada.find((p) => p.id === id);
+            return <span key={id} className="h-full transition-[width] duration-500 ease-out" style={{ width: `${((parte?.valor ?? 0) / entrada) * 100}%`, background: parte?.cor }} />;
+          })}
+        </div>
+        <p className="text-sm text-ink-2">{cor("entrada")}{resto < entrada ? "Falta para a entrada" : "Entrada"}</p>
+        <p className="text-3xl font-bold tabular-nums tracking-tight"><NumeroVivo valor={resto} /></p>
+        {vezes > 1 && resto > 0 && <p className="mt-1 text-[0.9375rem] text-ink-2">{vezes} vezes de <b className="font-bold tabular-nums text-gold"><NumeroVivo valor={resto / vezes} /></b></p>}
+        {custoDocumentacao > 0 && <p className="mt-3 border-t border-line pt-3 text-sm text-ink-2">Com a documentação: <b className="font-bold tabular-nums text-ink"><NumeroVivo valor={resto + custoDocumentacao} /></b></p>}
+      </div>
+    </div>
   );
 }
 
-export function Resultado({ dados: respostas, empreendimento, empreendimentos, onEditar, onNova, onTrocarImovel }) {
+export function Resultado({ dados: respostas, empreendimento, empreendimentos, corretor, onEditar, onNova, onTrocarImovel }) {
   const [ajuste, setAjuste] = useState({ sistema: "SAC", prazo: null, entrada: null, parcelaMaxima: null });
   const [linhaEscolhida, setLinhaEscolhida] = useState(null);
   const [jurosEfetivos, setJurosEfetivos] = useState(() => regrasEm(hojeISO()).linhas.sbpe.jurosEfetivos);
   const [obraCaixa, setObraCaixa] = useState(true);
-  const [obra, setObra] = useState({ meses: null, pronto: null });
   const [doc, setDoc] = useState({ construtoraPaga: null, valor: null });
   const [seguroId, setSeguroId] = useState(null);
   const [comMorarBem, setComMorarBem] = useState(false);
@@ -200,6 +188,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const [vezes, setVezes] = useState(1);
   const [baixando, setBaixando] = useState(false);
   const [erroPdf, setErroPdf] = useState("");
+  const [cliente, setCliente] = useState({ nome: "", unidade: "" });
   const ajustar = (mudanca) => setAjuste((a) => ({ ...a, ...mudanca }));
 
   // `entra`: se o cliente pode usar a linha. `valores`: a menor entrada e a parcela com os ajustes de agora.
@@ -229,17 +218,17 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
     <>
       {enviar && (
         <button type="button" onClick={() => gerarPdf("enviarPdf")} disabled={baixando} className={BOTAO_OURO}>
-          <Icon name="share" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Enviar para o cliente"}
+          <Icon name="share" className="size-4.5" /> {baixando ? "Gerando PDF..." : "Enviar PDF"}
         </button>
       )}
       <button type="button" onClick={() => gerarPdf("baixarPdf")} disabled={baixando} className={enviar ? BOTAO : BOTAO_OURO}>
-        <Icon name="download" className="size-4.5" /> {baixando && !enviar ? "Gerando PDF..." : "Baixar resultado"}
+        <Icon name="download" className="size-4.5" /> {baixando && !enviar ? "Gerando PDF..." : "Baixar PDF"}
       </button>
     </>
   );
   const outros = (
     <OutrosImoveis dados={dados} empreendimentos={empreendimentos} sistema={ajuste.sistema} parcelaMaxima={ajuste.parcelaMaxima}
-      onEscolher={(e) => { ajustar({ entrada: null }); setObra({ meses: null, pronto: null }); setDoc({ construtoraPaga: null, valor: null }); onTrocarImovel(e); }} />
+      onEscolher={(e) => { ajustar({ entrada: null }); setDoc({ construtoraPaga: null, valor: null }); onTrocarImovel(e); }} />
   );
   const acoes = (
     <div className="flex flex-wrap gap-3">
@@ -277,19 +266,13 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const custo = r.ok && custoDaDocumentacao({ ...dados, financiamento: r.financiamento, primeiraCompra: !dados.temOutroImovel && !dados.temFinanciamento });
   const construtoraPaga = doc.construtoraPaga ?? construtoraCostumaPagar(linha, empreendimento);
   const custoDocumentacao = r.ok && !construtoraPaga ? doc.valor ?? custo.total : 0;
-  const meses = obra.meses ?? mesesAteAsChaves(empreendimento);
-  const pronto = obra.pronto ?? obraFeita(empreendimento);
-  const encargos = r.ok ? encargosDaObra({
-    financiamento: r.financiamento, juros: r.jurosNominais, taxaAdministracao: r.taxaAdministracao, nascimento: dados.nascimento, meses, pronto: pronto / 100,
-    seguro: segurosDaLinha(linha, regrasEm(hojeISO())).find((s) => s.id === seguro.id),
-  }) : [];
 
   async function gerarPdf(acao) {
     setErroPdf("");
     setBaixando(true);
     try {
       const pdf = await import("@/lib/simulador/pdf");
-      await pdf[acao]({ resultado: r, seguro, obra: encargos, documentacao: custoDocumentacao, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento: empreendimento?.nome });
+      await pdf[acao]({ resultado: r, seguro, dados, corretor, cliente, vezes, documentacao: custoDocumentacao, morarBem: valorMorarBem, fgts: valorFgts, empreendimento: empreendimento?.nome });
     } catch {
       setErroPdf("Não deu para gerar o PDF. Tente de novo.");
     } finally {
@@ -299,7 +282,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
 
   return (
     <div className="space-y-5">
-      {avisosDasRegras(inicial, dados.cidade).map((aviso) => (
+      {avisosDasRegras(inicial).map((aviso) => (
         <p key={aviso} role="alert" className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-ink">{aviso}</p>
       ))}
 
@@ -308,7 +291,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
         <div className="absolute inset-0 bg-linear-to-b from-[#081730]/70 via-[#081730]/45 to-[#081730]/55 lg:bg-linear-to-r lg:from-[#081730]/85 lg:via-[#081730]/30 lg:to-[#081730]/65" />
         <div className="relative flex flex-col gap-8 px-5 pt-6 sm:px-9 lg:flex-row lg:items-end lg:justify-between lg:pt-9">
           <div className="lg:self-start lg:pb-16">
-            <p className="text-sm text-[#dfe7f4]">{empreendimento?.nome ?? "Imóvel do cliente"}, {dados.cidade}</p>
+            <p className="text-sm text-[#dfe7f4]">{empreendimento?.nome ?? "Imóvel escolhido"}, {dados.cidade}</p>
             {r.ok ? (
               <>
                 <p className="mt-6 text-[0.9375rem] font-semibold text-white">Primeira parcela</p>
@@ -342,7 +325,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
       <section className={`${CARTAO} relative`}>
         {/* Fica presa no topo enquanto o corretor mexe: dá para ver a parcela mudar sem rolar a tela. */}
         <div className="sticky top-[68px] z-[5] -mx-5 -mt-5 mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-t-2xl border-b border-line bg-[#10264a] px-5 py-3.5 sm:-mx-7 sm:-mt-7 sm:px-7 lg:top-[76px]">
-          <h2 className="text-lg font-bold tracking-tight sm:text-xl">Ajuste com o cliente</h2>
+          <h2 className="text-lg font-bold tracking-tight sm:text-xl">Ajuste do seu jeito</h2>
           {r.ok && <p className="text-sm text-ink-2">1ª parcela <b className="ml-1 text-lg font-bold tabular-nums tracking-tight text-gold sm:text-xl"><NumeroVivo valor={seguro.primeiraParcela} /></b></p>}
         </div>
         <div className="mt-4 grid gap-x-10 gap-y-6 lg:grid-cols-2">
@@ -363,18 +346,22 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
           <Ajuste rotulo="Prazo" htmlFor="sim-prazo" valor={<output htmlFor="sim-prazo" className="text-base font-bold tabular-nums">{prazo} meses</output>}>
             <Faixa id="sim-prazo" min={Math.min(60, inicial.prazoMaximo)} max={inicial.prazoMaximo} value={prazo}
               onChange={(e) => ajustar({ prazo: Number(e.target.value) })} className="mt-2" />
-            <p className="text-sm text-ink-2">{prazoEmAnos(prazo)}. O máximo para este cliente é {inicial.prazoMaximo} meses.</p>
+            <p className="text-sm text-ink-2">{prazoEmAnos(prazo)}. O máximo neste caso é {inicial.prazoMaximo} meses.</p>
           </Ajuste>
 
-          <Ajuste rotulo="Parcela máxima que o cliente quer pagar" htmlFor="sim-parcela"
+          <Ajuste rotulo="Até quanto quer pagar por mês" htmlFor="sim-parcela"
             valor={<CampoMoeda id="sim-parcela" valor={ajuste.parcelaMaxima} onChange={(v) => ajustar({ parcelaMaxima: v })} placeholder="Sem limite" className="max-w-48 border-line text-right font-bold focus:border-gold" />}>
-            <p className="text-sm text-ink-2">Pela renda, a parcela vai até {reais(dados.renda * 0.3)}.</p>
+            <p className="text-sm text-ink-2">
+              {linha === "sbpe" && ajuste.sistema === "PRICE"
+                ? `No SBPE, a renda é medida pela parcela que diminui, mesmo na prestação fixa. Ela pode ir até ${reais(dados.renda * 0.3)}.`
+                : `Pela renda, a parcela vai até ${reais(dados.renda * 0.3)}.`}
+            </p>
           </Ajuste>
 
           {linha === "sbpe" && (
             <Ajuste rotulo="Juros do banco ao ano" htmlFor="sim-juros"
               valor={<CampoPorcento id="sim-juros" valor={jurosEfetivos} onChange={setJurosEfetivos} className="max-w-48 border-line text-right font-bold focus:border-gold" />}>
-              <p className="text-sm text-ink-2">Troque pela taxa efetiva que o banco passou para o cliente.</p>
+              <p className="text-sm text-ink-2">Se o banco passou outra taxa efetiva, troque aqui.</p>
             </Ajuste>
           )}
 
@@ -386,7 +373,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
                   <button key={rotulo} type="button" aria-pressed={obraCaixa === valor} onClick={() => { setObraCaixa(valor); ajustar({ entrada: null }); }} className={`${opcao(obraCaixa === valor)} font-bold`}>{rotulo}</button>
                 ))}
               </Escolha>
-              <p className="mt-2 text-sm text-ink-2">Confirme com a construtora: com outro banco, a entrada é maior.</p>
+              <p className="mt-2 text-sm text-ink-2">Com outro banco, a entrada é maior.</p>
             </fieldset>
           )}
 
@@ -406,50 +393,61 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
         </div>
       </section>
 
-      {r.ok && r.entrada > 0 && (
-        <Entrada partes={partes} entrada={r.entrada} resto={resto}
-          morarBem={morarBem} comMorarBem={comMorarBem} onMorarBem={setComMorarBem}
-          cotista={usaFgts} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} custoDocumentacao={custoDocumentacao}
-          documentacao={(
-            <Documentacao custo={custo} cidade={dados.cidade} construtoraPaga={construtoraPaga} onQuemPaga={(v) => setDoc((d) => ({ ...d, construtoraPaga: v }))}
-              valor={doc.valor ?? custo.total} onValor={(v) => setDoc((d) => ({ ...d, valor: v }))}
-              dica={empreendimento?.status === "pronto" ? "Em imóvel pronto, quase sempre é o cliente quem paga." : "Confirme com a construtora se ela paga neste empreendimento."} />
-          )} />
-      )}
-
       {r.ok && (
-        <AteAsChaves meses={meses} pronto={pronto} vezes={vezes} entradaPorMes={vezes > 1 ? resto / vezes : 0}
-          encargos={encargos} primeiraParcela={seguro.primeiraParcela} linha={linha}
-          onMeses={(v) => setObra((o) => ({ ...o, meses: v }))} onPronto={(v) => setObra((o) => ({ ...o, pronto: v }))} />
+        <div className="divide-y divide-line-soft rounded-2xl border border-line bg-card px-5 py-1.5 sm:px-7">
+          {r.entrada > 0 && (
+            <Dobra titulo="Como fechar a entrada" resumo={vezes > 1 && resto > 0 ? `${vezes} vezes de ${reais(resto / vezes)}` : reais(resto)}>
+              <Entrada partes={partes} entrada={r.entrada} resto={resto}
+                morarBem={morarBem} comMorarBem={comMorarBem} onMorarBem={setComMorarBem}
+                cotista={usaFgts} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} custoDocumentacao={custoDocumentacao}
+                documentacao={(
+                  <Documentacao custo={custo} cidade={dados.cidade} construtoraPaga={construtoraPaga} onQuemPaga={(v) => setDoc((d) => ({ ...d, construtoraPaga: v }))}
+                    valor={doc.valor ?? custo.total} onValor={(v) => setDoc((d) => ({ ...d, valor: v }))}
+                    dica={empreendimento?.status === "pronto" ? "Em imóvel pronto, quase sempre é o comprador quem paga." : "A construtora confirma se paga neste empreendimento."} />
+                )} />
+            </Dobra>
+          )}
+          <Dobra titulo="Parcela ano a ano" resumo={`Total de ${reaisInteiros(seguro.total)} em ${prazoEmAnos(r.prazo)}`}>
+            <Parcelas parcelas={seguro.parcelas} />
+          </Dobra>
+          <Dobra titulo="Juros e condições" resumo={`${porcento(r.jurosEfetivos)} ao ano`}>
+            <dl className="grid sm:grid-cols-2 sm:gap-x-10">
+              <Linha rotulo="Linha de crédito">{nomeDaLinha(r.linha)}</Linha>
+              <Linha rotulo="Juros nominais">{porcento(r.jurosNominais)} ao ano</Linha>
+              <Linha rotulo="Juros efetivos">{porcento(r.jurosEfetivos)} ao ano</Linha>
+              <Linha rotulo="Cota máxima">{porcento(r.cota * 100)}</Linha>
+              <Linha rotulo="Prazo máximo">{r.prazoMaximo} meses</Linha>
+              <Linha rotulo="Custo total com tudo (CET)">{porcento(seguro.cet)} ao ano</Linha>
+              <Linha rotulo="Custo dos seguros (CESH)">{porcento(seguro.cesh)}</Linha>
+              <Linha rotulo="Soma das parcelas">{reais(seguro.total)}</Linha>
+              <Linha rotulo="Correção do saldo">TR, não incluída nas parcelas</Linha>
+            </dl>
+          </Dobra>
+        </div>
       )}
 
       <p className="text-sm font-medium text-ink">{avisoDaLinha(linha)}</p>
-      {erroPdf && <p role="alert" className="text-sm text-danger">{erroPdf}</p>}
-      <div className="flex flex-wrap gap-3 pb-1">
-        {botaoPdf}
-        {acoes}
-      </div>
-
-      {outros}
-
-      {r.ok && <Parcelas parcelas={seguro.parcelas} />}
 
       {r.ok && (
         <section className={CARTAO}>
-          <h2 className="text-xl font-bold tracking-tight">Condições do financiamento</h2>
-          <dl className="mt-2 grid sm:grid-cols-2 sm:gap-x-10">
-            <Linha rotulo="Linha de crédito">{nomeDaLinha(r.linha)}</Linha>
-            <Linha rotulo="Juros nominais">{porcento(r.jurosNominais)} ao ano</Linha>
-            <Linha rotulo="Juros efetivos">{porcento(r.jurosEfetivos)} ao ano</Linha>
-            <Linha rotulo="Cota máxima">{porcento(r.cota * 100)}</Linha>
-            <Linha rotulo="Prazo máximo do cliente">{r.prazoMaximo} meses</Linha>
-            <Linha rotulo="Custo total com tudo (CET)">{porcento(seguro.cet)} ao ano</Linha>
-            <Linha rotulo="Custo dos seguros (CESH)">{porcento(seguro.cesh)}</Linha>
-            <Linha rotulo="Soma das parcelas">{reais(seguro.total)}</Linha>
-            <Linha rotulo="Correção do saldo">TR, não incluída nas parcelas</Linha>
-          </dl>
+          <h2 className="text-xl font-bold tracking-tight">PDF da simulação</h2>
+          <p className="mt-1 text-sm text-ink-2">Sai com os valores e as respostas, pronto para a construtora.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            {[["nome", "Nome do cliente"], ["unidade", "Unidade"]].map(([campo, rotulo]) => (
+              <label key={campo} className="block text-sm text-ink-2">
+                {rotulo} <span className="text-ink-3">(opcional)</span>
+                <input value={cliente[campo]} onChange={(e) => setCliente((c) => ({ ...c, [campo]: e.target.value }))} maxLength={60} autoComplete="off"
+                  className="mt-1.5 h-12 w-full rounded-xl border border-line bg-card-2 px-3.5 text-base text-ink outline-none focus:border-gold sm:text-sm" />
+              </label>
+            ))}
+            <div className="flex flex-wrap gap-3 sm:col-span-2 lg:col-span-1">{botaoPdf}</div>
+          </div>
+          {erroPdf && <p role="alert" className="mt-3 text-sm text-danger">{erroPdf}</p>}
         </section>
       )}
+      {acoes}
+
+      {outros}
     </div>
   );
 }

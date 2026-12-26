@@ -38,12 +38,11 @@ export function porQueNao({ motivo, teto }) {
   }[motivo] ?? "Não cabe com estes ajustes";
 }
 
-/** O que conferir nas regras antes de passar o valor ao cliente. */
-export function avisosDasRegras(r, cidade) {
+/** O que conferir nas regras antes de contar com o valor. O cliente vê a tela junto com o corretor. */
+export function avisosDasRegras(r) {
   return [
-    !r.regrasConferidas && "As taxas e os tetos deste simulador precisam de uma nova conferência. Confira na Caixa antes de passar valores ao cliente.",
-    r.subsidioSemNorma && "Os juros e os tetos já são os de 2027. O subsídio ainda segue a conta de 2026, até o governo publicar a nova. Confira na Caixa antes de prometer esse valor.",
-    r.tetoSemNorma && `O teto do imóvel em ${cidade} ainda é o de 2026.`,
+    !r.regrasConferidas && "As taxas e os tetos deste simulador estão em conferência. Confirme os valores na Caixa.",
+    r.subsidioSemNorma && "Os juros e os tetos já são os de 2027. O subsídio ainda segue a conta de 2026, até o governo publicar a nova. Confirme esse valor na Caixa.",
   ].filter(Boolean);
 }
 
@@ -61,14 +60,14 @@ export function explicar({ motivo, teto }) {
 /** R$ 1.235 */
 export const reaisInteiros = (n) => Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
-/** Quem paga cada parte do imóvel, de baixo para cima no prédio. O Morar Bem e o FGTS do cliente saem da entrada. */
+/** Quem paga cada parte do imóvel, de baixo para cima no prédio. O Morar Bem e o FGTS saem da entrada. */
 export function composicao(r, morarBem = 0, fgts = 0) {
   const doEstado = Math.min(morarBem, r.entrada);
   const doFgts = Math.min(fgts, r.entrada - doEstado);
   return [
     { id: "financiamento", rotulo: "Financiamento", valor: r.financiamento, cor: "#e9ad5a" },
     { id: "entrada", rotulo: doEstado || doFgts ? "Entrada a negociar" : "Entrada", valor: r.entrada - doEstado - doFgts, cor: "#3f8fe0" },
-    { id: "fgts", rotulo: "FGTS do cliente", valor: doFgts, cor: "#8b7ff0" },
+    { id: "fgts", rotulo: "FGTS", valor: doFgts, cor: "#8b7ff0" },
     { id: "morar_bem", rotulo: "Morar Bem", valor: doEstado, cor: "#e6ecf7" },
     { id: "subsidio", rotulo: "Subsídio do FGTS", valor: r.subsidio, cor: "#25b37c" },
   ].filter((p) => p.valor > 0);

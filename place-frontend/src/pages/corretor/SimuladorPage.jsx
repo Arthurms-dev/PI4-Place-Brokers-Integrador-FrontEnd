@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import { Perguntas } from "@/components/simulador/Perguntas";
 import { Resultado } from "@/components/simulador/Resultado";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -15,6 +15,7 @@ const VAZIO = {
 export default function SimuladorPage() {
   usePageTitle("Simulador");
   const [params] = useSearchParams();
+  const corretor = useOutletContext()?.user?.name;
   const [empreendimentos, setEmpreendimentos] = useState([]);
   const [dados, setDados] = useState(VAZIO);
   const [pronto, setPronto] = useState(false);
@@ -57,13 +58,14 @@ export default function SimuladorPage() {
     <div className="space-y-5">
       <div>
         <h1 className="pb-page-title">Simulador de financiamento</h1>
-        <p className="mt-1.5 text-sm text-ink-2">Minha Casa, Minha Vida, Pró-Cotista e SBPE para imóvel novo em Pernambuco. Os dados do cliente não são salvos.</p>
+        <p className="mt-1.5 text-sm text-ink-2">Para imóvel novo em Pernambuco. Os dados não são salvos.</p>
       </div>
       {pronto ? (
         <Resultado
           dados={dados}
           empreendimento={empreendimentos.find((e) => String(e.id) === dados.empreendimentoId)}
           empreendimentos={empreendimentos}
+          corretor={corretor}
           onTrocarImovel={trocarImovel}
           onEditar={() => trocarTela(false)}
           onNova={() => { setDados(VAZIO); trocarTela(false); }}

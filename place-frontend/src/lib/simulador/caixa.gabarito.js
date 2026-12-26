@@ -226,7 +226,7 @@ export const CAIXA = [
   },
 ];
 
-// Mais sete, de 24/12/2026, fora do Minha Casa, Minha Vida. Só a última é sem obra financiada na Caixa.
+// Mais oito, de 24 e 25/12/2026, fora do Minha Casa, Minha Vida. As duas últimas são sem obra financiada na Caixa.
 // Imóvel novo no Recife, com dados de teste. Mesmo formato de parcelas.
 export const CAIXA_LINHAS = [
   {
@@ -343,6 +343,22 @@ export const CAIXA_LINHAS = [
       [363, 1309.79, 159.23, 1523.72, 48858.18],
       [419, 872.76, 2.8, 930.26, 858.34],
       [420, 864.96, 0.0, 889.96, 0.0],
+    ],
+  },
+  {
+    nome: "SBPE, Price, no limite da renda", linha: "sbpe", sistema: "PRICE", dados: { renda: 8000, obraCaixa: false, unipessoal: true, data: "2026-12-25" }, prazo: 360, entrada: 254466.74, financiamento: 195533.26, juros: 10.9259, jurosEfetivos: 11.49,
+    primeiraParcela: 1928.55, ultimaParcela: 1873.63, total: 717920.08, cet: 12.36, cesh: 5.29, noLimite: true,
+    parcelas: [
+      [1, 1851.17, 22.67, 1928.54, 195462.4],
+      [2, 1851.17, 22.67, 1928.54, 195390.9],
+      [3, 1851.17, 30.08, 1935.95, 195318.75],
+      [63, 1851.17, 47.76, 1953.63, 189540.5],
+      [123, 1851.17, 69.32, 1975.19, 179587.06],
+      [183, 1851.17, 109.81, 2015.68, 162441.42],
+      [243, 1851.17, 203.75, 2109.62, 132906.76],
+      [303, 1851.17, 224.03, 2129.9, 82030.91],
+      [359, 1851.17, 5, 1910.87, 1831.95],
+      [360, 1848.63, 0.0, 1873.63, 0.0],
     ],
   },
 ];

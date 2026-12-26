@@ -188,7 +188,7 @@ function condicoesDaLinha(dados, municipio, regras) {
   if (valorImovel > l.tetoImovel) return naoAtende("teto", { teto: l.tetoImovel });
   // No SBPE a tarifa de avaliação é um valor fixo, em reais, e só existe quando a Caixa não financia a obra.
   return linha === "sbpe"
-    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: (dados.obraCaixa ? l.cotaObraCaixa : l.cota)[sistema], prazoMaximo: l.prazoMaximo[sistema], tarifaAvaliacao: dados.obraCaixa ? 0 : l.tarifaAvaliacao }
+    ? { ok: true, juros: nominal(dados.jurosEfetivos || l.jurosEfetivos), cota: (dados.obraCaixa ? l.cotaObraCaixa : l.cota)[sistema], prazoMaximo: l.prazoMaximo[sistema], rendaPeloSac: true, tarifaAvaliacao: dados.obraCaixa ? 0 : l.tarifaAvaliacao }
     : { ok: true, juros: l.juros, cota: l.cota[sistema] };
 }
 
@@ -220,11 +220,13 @@ export function simular(dados) {
   const taxaAdministracao = mcmv && renda <= regras.rendaSemTaxaAdministracao && !dados.jaTeveSubsidio ? 0 : regras.taxaAdministracao;
 
   const opcoesDeSeguro = segurosDaLinha(linha, regras);
-  // Quanto cabe na renda: a 1ª parcela com o seguro mais caro não passa do limite.
-  const limiteParcela = Math.min(renda * regras.comprometimento, parcelaMaxima || Infinity);
-  const fator = fatorPrimeiraPrestacao(sistema, juros / 1200, prazo);
+  // Quanto cabe em uma 1ª parcela, com o seguro mais caro. No SBPE, a renda é medida pela parcela do SAC mesmo na Price.
+  const cabeEm = (limite, tipo) => Math.min(...opcoesDeSeguro.map((s) => (
+    (limite - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fatorPrimeiraPrestacao(tipo, juros / 1200, prazo) + taxaMip(s, idade))
+  )));
   const pelaRenda = Math.min(
-    ...opcoesDeSeguro.map((s) => (limiteParcela - taxaAdministracao - centavos((valorImovel * s.dfi) / 100)) / (fator + taxaMip(s, idade))),
+    cabeEm(renda * regras.comprometimento, condicoes.rendaPeloSac ? "SAC" : sistema),
+    parcelaMaxima ? cabeEm(parcelaMaxima, sistema) : Infinity,
   );
   const pelaCota = valorImovel * cota;
   const pelaEntrada = valorImovel - subsidio - entrada;
@@ -257,7 +259,6 @@ export function simular(dados) {
     regrasConferidas: data <= regras.conferidoAte,
     // O que ainda está com o número de 2026 e precisa de confirmação.
     subsidioSemNorma: Boolean(regras.subsidioSemNorma) && subsidio > 0,
-    tetoSemNorma: mcmv && renda <= regras.tetoImovel.rendaDoMunicipioAte && Boolean(regras.tetoPorPorte) && !tetoNovo(municipio, regras),
   };
 }
 
@@ -275,33 +276,6 @@ export function rendaNecessaria(dados, entradaDesejada = 0) {
     if (!s.limitadoPelaRenda || s.entrada <= entradaDesejada) return { renda, entrada: s.entrada };
   }
   return null;
-}
-
-/** Juros e TR do mês sobre o que o banco já liberou para a obra. Taxas em %: juros ao ano, TR ao mês. */
-export function jurosDaObra(liberado, juros, tr) {
-  const correcao = (liberado * tr) / 100;
-  return correcao + ((liberado + correcao) * juros) / 1200;
-}
-
-/**
- * Encargo de cada mês até as chaves: juros e TR, seguro de vida e taxa. Não abate a dívida.
- * O terreno é liberado na assinatura; o resto sobe por igual, do que está pronto hoje até a obra inteira no último mês.
- */
-export function encargosDaObra({ financiamento, juros, taxaAdministracao, seguro, nascimento, meses, pronto = 0, data = hojeISO() }) {
-  const { tr, terreno } = regrasEm(data).obra;
-  return Array.from({ length: meses }, (_, k) => {
-    const feito = pronto + ((1 - pronto) * (k + 1)) / meses;
-    const liberado = financiamento * (terreno + (1 - terreno) * feito);
-    const mip = liberado * taxaMip(seguro, idadeEm(nascimento, somarMeses(data, k + 1)));
-    return centavos(jurosDaObra(liberado, juros, tr) + mip + taxaAdministracao);
-  });
-}
-
-/** Meses que faltam para a entrega prevista; 0 para imóvel pronto ou sem previsão. */
-export function mesesAteAsChaves(empreendimento, data = hojeISO()) {
-  const entrega = empreendimento?.previsao_entrega;
-  if (!entrega || empreendimento.status === "pronto") return 0;
-  return Math.min(60, Math.max(0, idadeEmMeses(`${data.slice(0, 7)}-01`, `${entrega.slice(0, 7)}-01`)));
 }
 
 /** Os empreendimentos que este cliente consegue comprar nesta linha, da menor entrada para a maior. */

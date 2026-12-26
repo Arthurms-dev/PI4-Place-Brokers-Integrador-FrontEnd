@@ -23,7 +23,10 @@ describe("documentação", () => {
     ["Caruaru", { linha: "sbpe" }, 4400],
     ["Igarassu", {}, 1320],
     ["Camaragibe", {}, 1760],
-    ["Paulista", {}, 4400],
+    ["Paulista", {}, 2640],
+    ["Olinda", {}, 3520], // acima de R$ 150 mil financiados, 1,5%
+    ["Olinda", { financiamento: 140000 }, 3000],
+    ["Olinda", { primeiraCompra: false }, 4400],
   ])("ITBI de %s %o: %d", (cidade, mudanca, esperado) => {
     expect(Math.abs(custoDaDocumentacao({ ...CASO, cidade, ...mudanca }).itbi - esperado)).toBeLessThan(1);
   });
@@ -31,6 +34,8 @@ describe("documentação", () => {
   it("avisa quando o ITBI da cidade não foi confirmado na lei", () => {
     expect(custoDaDocumentacao(CASO).itbiConfirmado).toBe(true);
     expect(custoDaDocumentacao({ ...CASO, cidade: "Gravatá" }).itbiConfirmado).toBe(false);
+    expect(custoDaDocumentacao({ ...CASO, cidade: "Paulista" }).itbiConfirmado).toBe(false);
+    expect(custoDaDocumentacao({ ...CASO, cidade: "Olinda" }).itbiConfirmado).toBe(false);
   });
 
   it("a construtora só vem marcada no Minha Casa, Minha Vida, fora dos prontos", () => {

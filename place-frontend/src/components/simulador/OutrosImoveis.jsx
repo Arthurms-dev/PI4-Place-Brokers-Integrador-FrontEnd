@@ -14,7 +14,7 @@ export function OutrosImoveis({ dados, empreendimentos, sistema, parcelaMaxima, 
 
   return (
     <section aria-labelledby="sim-outros" className="rounded-2xl border border-line bg-card p-5 sm:p-7">
-      <h2 id="sim-outros" className="text-xl font-bold tracking-tight">{dados.empreendimentoId ? "Também cabe para este cliente" : "Cabe para este cliente"}</h2>
+      <h2 id="sim-outros" className="text-xl font-bold tracking-tight">{dados.empreendimentoId ? "Outros imóveis que cabem" : "Imóveis que cabem"}</h2>
       <p className="mt-1 text-sm text-ink-2">
         {cabem.length === 1 ? "1 imóvel da Place" : `${cabem.length} imóveis da Place`}, da menor entrada para a maior, pelo preço da unidade mais barata.
       </p>

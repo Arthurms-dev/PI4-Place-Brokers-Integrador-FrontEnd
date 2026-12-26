@@ -1,4 +1,5 @@
-// PDF do resultado, gerado no próprio aparelho. Não leva nome, CPF, telefone, nascimento nem renda.
+// PDF do resultado, gerado no próprio aparelho e enviado à construtora quando o cliente gosta. Leva as respostas da simulação e,
+// se o corretor escrever, o nome e a unidade. CPF e telefone não entram: vão com os documentos.
 import { jsPDF } from "jspdf";
 import logo from "@/assets/logo-texto-escuro.svg";
 import { hojeISO } from "./calculo";
@@ -24,7 +25,7 @@ async function logoEmPng() {
   return tela.toDataURL("image/png");
 }
 
-export function montarPdf({ resultado: r, seguro, obra = [], documentacao = 0, morarBem, fgts, cidade, empreendimento }, imagemLogo) {
+export function montarPdf({ resultado: r, seguro, dados, corretor, cliente = {}, vezes = 1, documentacao = 0, morarBem, fgts, empreendimento }, imagemLogo) {
   const doc = new jsPDF({ compress: true });
   const hoje = dataBR(hojeISO());
   const texto = (t, x, y, { tamanho = 10, cor = AZUL, forte = false, alinhar = "left", largura } = {}) => {
@@ -36,11 +37,11 @@ export function montarPdf({ resultado: r, seguro, obra = [], documentacao = 0, m
 
   if (imagemLogo) doc.addImage(imagemLogo, "PNG", MARGEM, 12, 32, 21.8);
   texto("Simulação de financiamento", DIREITA, 21, { tamanho: 15, forte: true, alinhar: "right" });
-  texto(`Feita em ${hoje}`, DIREITA, 27.5, { cor: CINZA, alinhar: "right" });
+  texto(`Feita em ${hoje}${corretor ? ` por ${corretor}` : ""}`, DIREITA, 27.5, { cor: CINZA, alinhar: "right" });
   risco(40);
 
   texto(empreendimento ?? "Imóvel residencial novo", MARGEM, 50, { tamanho: 13, forte: true });
-  texto(`${cidade}, PE. Valor do imóvel: ${reais(r.valorImovel)}`, MARGEM, 56, { cor: CINZA });
+  texto(`${cliente.unidade ? `${cliente.unidade}. ` : ""}${dados.cidade}, PE. Valor do imóvel: ${reais(r.valorImovel)}`, MARGEM, 56, { cor: CINZA });
 
   texto("Primeira parcela", MARGEM, 70, { cor: CINZA });
   texto(reais(seguro.primeiraParcela), MARGEM, 81, { tamanho: 28, forte: true, cor: OURO });
@@ -67,27 +68,44 @@ export function montarPdf({ resultado: r, seguro, obra = [], documentacao = 0, m
     y += 6;
   }
 
-  y += 6;
-  texto("Condições", MARGEM, y, { tamanho: 12, forte: true });
-  const condicoes = [
+  // Duas colunas de rótulo e valor, como uma ficha.
+  const MEIO = 105;
+  const ficha = (titulo, itens) => {
+    y += 7;
+    texto(titulo, MARGEM, y, { tamanho: 12, forte: true });
+    y += 3;
+    itens.forEach(([rotulo, valor], i) => {
+      const [de, ate] = i % 2 ? [MEIO + 4, DIREITA] : [MARGEM, MEIO - 4];
+      doc.setDrawColor(LINHA).setLineWidth(0.25).line(de, y, ate, y);
+      texto(rotulo, de, y + 5, { tamanho: 9, cor: CINZA });
+      texto(valor, ate, y + 5, { tamanho: 9, alinhar: "right" });
+      if (i % 2 || i === itens.length - 1) y += 7.5;
+    });
+  };
+  const doCliente = r.entrada - Math.min(r.entrada, (morarBem || 0) + (fgts || 0));
+  const simNao = (v) => (v ? "Sim" : "Não");
+  ficha("Condições", [
     ["Linha de crédito", nomeDaLinha(r.linha)],
+    ["Seguro considerado", seguro.rotulo],
     ["Juros nominais", `${porcento(r.jurosNominais)} ao ano`],
     ["Juros efetivos", `${porcento(r.jurosEfetivos)} ao ano`],
-    ["Seguro considerado", seguro.rotulo],
-    ["Custo efetivo total (CET)", `${porcento(seguro.cet)} ao ano`],
+    ["Custo total (CET)", `${porcento(seguro.cet)} ao ano`],
     ["Custo dos seguros (CESH)", porcento(seguro.cesh)],
     ["Soma das parcelas", reais(seguro.total)],
-    ["Correção do saldo", "TR, não incluída nas parcelas"],
-    ...(obra.length ? [["Durante a obra, por mês (estimativa)", `de ${reais(obra[0])} até ${reais(obra.at(-1))}`]] : []),
-    ...(documentacao ? [["Documentação: ITBI e cartório (estimativa)", reais(documentacao)]] : []),
-  ];
-  y += 3;
-  for (const [rotulo, valor] of condicoes) {
-    risco(y);
-    texto(rotulo, MARGEM, y + 5.2, { cor: CINZA });
-    texto(valor, DIREITA, y + 5.2, { alinhar: "right" });
-    y += 8;
-  }
+    ["Correção do saldo", "TR, fora das parcelas"],
+    ...(vezes > 1 && doCliente > 0 ? [["Entrada dividida", `${vezes} vezes de ${reais(doCliente / vezes)}`]] : []),
+    ...(documentacao ? [["ITBI e cartório (estimativa)", reais(documentacao)]] : []),
+  ]);
+  ficha("Comprador", [
+    ...(cliente.nome ? [["Nome", cliente.nome]] : []),
+    ["Renda bruta da família", reais(dados.renda)],
+    ["Nascimento (o mais velho)", dataBR(dados.nascimento)],
+    ["3 anos ou mais de FGTS", simNao(dados.cotista)],
+    ["Mais de um comprador ou dependente", simNao(!dados.unipessoal)],
+    ["Já recebeu subsídio", simNao(dados.jaTeveSubsidio)],
+    ["Tem imóvel na cidade", simNao(dados.temOutroImovel)],
+    ["Tem financiamento ativo", simNao(dados.temFinanciamento)],
+  ]);
   if (r.linha === "sbpe") texto(AVISO_SBPE, MARGEM, 257, { tamanho: 8.5, cor: CINZA });
   doc.setFillColor("#fbf3e6").rect(MARGEM, 262, DIREITA - MARGEM, 14, "F");
   texto(avisoDaLinha(r.linha), MARGEM + 5, 270.4, { tamanho: 10.5, forte: true });

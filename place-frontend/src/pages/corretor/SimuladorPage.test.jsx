@@ -16,6 +16,8 @@ const abrir = (endereco = "/corretor/simulador") => render(<MemoryRouter initial
 const limpo = (s) => s.replace(/\s/g, " ");
 const temTexto = (t) => expect(limpo(document.body.textContent)).toContain(t);
 
+const abrirParte = (u, nome) => u.click(screen.getByRole("button", { name: nome }));
+
 async function responder(u, { nascimento = "10012001", financiamento = "Não", renda = "310000" } = {}) {
   await u.type(screen.getByLabelText("Renda bruta da família"), renda);
   const data = screen.getByLabelText("Data de nascimento");
@@ -49,17 +51,19 @@ describe("simulador do corretor", () => {
     temTexto("R$ 887,98");
     expect(limpo(screen.getByLabelText("Entrada").value)).toBe("R$ 37.127,00");
 
+    expect(screen.queryByRole("checkbox", { name: /Morar Bem/ })).toBeNull(); // fechado, mostra só o valor
+    await abrirParte(u, /Como fechar a entrada/);
     await u.click(screen.getByRole("checkbox", { name: /Morar Bem/ }));
     temTexto("Entrada a negociarR$ 17.127,00");
   });
 
-  it("o FGTS do cliente sai da entrada e o que falta pode ser dividido", async () => {
+  it("o FGTS sai da entrada e o que falta pode ser dividido", async () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=7");
     await screen.findByDisplayValue("Residencial Teste");
     await responder(u);
     await u.click(screen.getByRole("button", { name: /Prestação fixa/ }));
-    await u.type(screen.getByLabelText(/FGTS do cliente/), "712700");
+    await u.type(screen.getByLabelText(/^FGTS/), "712700");
     fireEvent.change(screen.getByLabelText("Dividir com a construtora"), { target: { value: "30" } });
     temTexto("Falta para a entradaR$ 30.000,00");
     temTexto("30 vezes de R$ 1.000,00");
@@ -71,9 +75,10 @@ describe("simulador do corretor", () => {
     await screen.findByDisplayValue("Residencial Teste");
     await responder(u);
     temTexto("Com renda de R$");
+    await abrirParte(u, /Como fechar a entrada/);
     expect(screen.getByRole("button", { name: "Construtora" })).toHaveAttribute("aria-pressed", "true");
     expect(document.body.textContent).not.toContain("Com a documentação");
-    await u.click(screen.getByRole("button", { name: "Cliente" }));
+    await u.click(screen.getByRole("button", { name: "Comprador" }));
     temTexto("Com a documentação");
     expect(limpo(screen.getByLabelText("Custo da documentação").value)).toMatch(/^R\$ \d\.\d{3},\d{2}$/);
   });
@@ -96,15 +101,15 @@ describe("simulador do corretor", () => {
     expect(screen.getAllByText("Escolha uma opção.")).toHaveLength(5);
   });
 
-  it("fora do Minha Casa, Minha Vida, mostra Pró-Cotista e SBPE e a parcela até as chaves", async () => {
+  it("fora do Minha Casa, Minha Vida, mostra Pró-Cotista e SBPE", async () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=9");
     await screen.findByDisplayValue("Edifício Alto");
     await responder(u, { renda: "3000000" });
     expect(screen.getByRole("button", { name: /Minha Casa, Minha Vida.*Renda acima de/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^Pró-Cotista/ })).toHaveAttribute("aria-pressed", "true");
-    temTexto("Falta para a entrega1 ano e 6 meses");
-    temTexto("Por mês, durante a obra");
+    expect(document.body.textContent).not.toMatch(/durante a obra/i); // isso o corretor fala na mesa
+    expect(screen.getByLabelText(/Nome do cliente/)).toBeInTheDocument();
 
     await u.click(screen.getByRole("button", { name: /^SBPE/ }));
     temTexto("11,49% ao ano");
@@ -135,7 +140,7 @@ describe("simulador do corretor", () => {
     await responder(u, { financiamento: "Sim" });
     expect(screen.getByRole("button", { name: /^SBPE/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getAllByText("Já tem financiamento ativo")).toHaveLength(2);
-    expect(screen.queryByLabelText(/FGTS do cliente/)).toBeNull();
+    expect(screen.queryByLabelText(/^FGTS/)).toBeNull();
   });
 
   it("comprador acima de 60 anos também vê as parcelas, em qualquer seguro", async () => {
@@ -143,6 +148,7 @@ describe("simulador do corretor", () => {
     abrir("/corretor/simulador?empreendimento=7");
     await screen.findByDisplayValue("Residencial Teste");
     await responder(u, { nascimento: "10051960" });
+    await abrirParte(u, /Parcela ano a ano/);
     for (const seguro of [/Seguro A/, /Seguro B/, /Seguro C/]) {
       await u.click(screen.getByRole("button", { name: seguro }));
       expect(screen.getByRole("button", { name: /Ver as \d+ parcelas/ })).toBeInTheDocument();

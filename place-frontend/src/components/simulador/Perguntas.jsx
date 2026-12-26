@@ -70,7 +70,7 @@ function Painel({ dados, empreendimento, passo }) {
             <span className="lg:hidden">Pergunta {passo + 1} de {PERGUNTAS.length}</span>
             <span className="max-lg:hidden">{respondidas} de {PERGUNTAS.length} respostas</span>
           </p>
-          <p className="text-lg font-bold leading-snug tracking-tight text-white lg:text-xl">{empreendimento?.nome ?? "Imóvel do cliente"}</p>
+          <p className="text-lg font-bold leading-snug tracking-tight text-white lg:text-xl">{empreendimento?.nome ?? "Imóvel escolhido"}</p>
           {dados.valorImovel && <p className="text-sm tabular-nums text-[#dfe7f4]">{reais(dados.valorImovel)}</p>}
         </div>
         <Predio corDa={(n) => (n < acesas ? "#e9ad5a" : null)} className="absolute bottom-0 right-6 h-28 w-auto lg:inset-x-0 lg:mx-auto lg:h-64" />
@@ -214,7 +214,7 @@ export function Perguntas({ dados, onMudar, empreendimentos, onSimular }) {
                         {imovel && (
                           <div className="animate-fade-in flex items-center gap-3.5 lg:col-span-3">
                             <FotoImovel src={imovel.capa_miniatura_url || imovel.capa_url} className="h-16 w-24" />
-                            <p className="text-sm text-ink-2">Este é o preço da unidade mais barata. Troque pelo da unidade do cliente.</p>
+                            <p className="text-sm text-ink-2">Este é o preço da unidade mais barata. Troque pelo da unidade escolhida.</p>
                           </div>
                         )}
                       </div>

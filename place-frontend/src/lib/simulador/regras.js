@@ -9,12 +9,11 @@
 // [5] Caixa, perguntas frequentes do crédito imobiliário: idade + prazo até 80 anos e 6 meses (a última parcela vence até essa data).
 // [6] Cehab, "Morar Bem - Entrada Garantida", consultada em 23/12/2026.
 // [7] Resolução CCFGTS nº 1.171, de 17/12/2026 (DOU de 24/12/2026), em vigor em 04/01/2027.
-// [8] Ministério do Trabalho, 17/12/2026: tetos novos por população e tipo de município, e juros da Faixa 3.
+// [8] Ministério do Trabalho, 17/12/2026: juros da Faixa 3.
 // [9] Pró-Cotista: 8,66% ao ano (Ministério das Cidades, 28/10/2026); teto de R$ 1 milhão e cotas da Caixa desde 05/10/2026.
 // [10] SBPE: 80% no SAC e 70% na Price (Caixa, 2026); teto do SFH da Resolução CMN nº 5.255/2025.
-// [11] Fase de obra: cartilha "Juros na fase de obras" da Caixa (juros e TR sobre o valor já liberado, seguro de vida e taxa).
-//      O terreno sai na assinatura (fgts.gov.br, Financiamentos). TR: Banco Central, série 7811, consultada em 24/12/2026.
-// [12] Simulador da Caixa, 24/12/2026: Pró-Cotista e SBPE com taxa de balcão, com e sem obra financiada na Caixa.
+// [11] A parcela durante a obra não entra: a Caixa só mostra no dia da assinatura, e a conversa é na mesa.
+// [12] Simulador da Caixa, 24 e 25/12/2026: Pró-Cotista e SBPE com taxa de balcão, com e sem obra financiada na Caixa.
 
 const VIGENCIAS = [
   {
@@ -45,10 +44,10 @@ const VIGENCIAS = [
     tarifaAvaliacao: 0.015, // [4] sobre o valor financiado; entra só no CET
     descontoCeshMensal: 0.008005, // [4] deduzido: com ele, o CESH das dez simulações bate
 
-    // [12] Fora do Minha Casa, Minha Vida, conferido com sete simulações da Caixa.
+    // [12] Fora do Minha Casa, Minha Vida, conferido com oito simulações da Caixa.
     linhas: {
       pro_cotista: { juros: 8.66, cota: { SAC: 0.8, PRICE: 0.6 }, tetoImovel: 1000000 }, // [9]
-      // `cotaObraCaixa`: prédio com obra financiada pela Caixa. `cota`: os outros; na Price, a cota vem de [10], ainda sem simulação para conferir.
+      // `cotaObraCaixa`: prédio com obra financiada pela Caixa. `cota`: os outros.
       sbpe: { jurosEfetivos: 11.49, cota: { SAC: 0.8, PRICE: 0.7 }, cotaObraCaixa: { SAC: 0.9, PRICE: 0.8 }, prazoMaximo: { PRICE: 360 }, tarifaAvaliacao: 841.44, tetoImovel: 2250000 },
     },
     // Seguro dessas linhas, nas mesmas medidas de `seguros`.
@@ -61,9 +60,6 @@ const VIGENCIAS = [
         ],
       },
     ],
-
-    // [11] `tr`: % ao mês, a mais comum em 2026. `terreno`: parte do financiamento liberada na assinatura. Varia por obra: 10% é suposição.
-    obra: { tr: 0.17, terreno: 0.1 },
 
     // [2] arts. 53 e 54
     subsidio: {
@@ -125,9 +121,9 @@ VIGENCIAS.push({
     { rendaAte: 11600, cotista: 9.0, naoCotista: 9.0 },
     { rendaAte: 13000, cotista: 10.0, naoCotista: 10.0 },
   ],
-  // [8] Teto das Faixas 1 e 2 por recorte e porte do município. Falta achar o do recorte D, porte 3: fica o de 2026.
+  // [7] Teto das Faixas 1 e 2 por recorte e porte do município.
   tetoPorPorte: {
-    A: [290000, 280000, 260000, 245000], B: [280000, 270000, 255000, 240000], C: [275000, 265000, 250000, 235000], D: [null, 245000, null, 225000],
+    A: [290000, 280000, 260000, 245000], B: [280000, 270000, 255000, 240000], C: [275000, 265000, 250000, 235000], D: [null, 245000, 240000, 225000],
   },
   // O Ministério das Cidades ainda vai regulamentar [7]. Até lá o subsídio segue a conta de 2026.
   subsidioSemNorma: true,

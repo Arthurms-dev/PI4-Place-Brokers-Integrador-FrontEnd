@@ -6,6 +6,9 @@
 // Jaboatão: Lei 155/1991, art. 82, com o limite de 2023, o último que achei. São Lourenço da Mata: LC 3/2022, art. 125.
 // Caruaru: LC 15/2009, art. 332, e Lei 7.034/2023 (isenção na primeira compra pelo Minha Casa, Minha Vida).
 // Igarassu: Lei 2.393/2001, art. 247. Camaragibe: Lei 266/2005, no texto de 2008.
+// `confirmar`: o texto da lei que achei é antigo, então a tela pede para conferir na prefeitura.
+// Paulista: Lei 3.472/1997, art. 57, no texto de 2004. Olinda: LC 3/1997, art. 105, no texto de 2021: a taxa do financiado sobe acima de
+// R$ 150 mil, e os 2% seguem confirmados pela prefeitura (Refis 2026).
 const ITBI = {
   Recife: { resto: 3, financiado: 1, limite: 1036600.71 },
   "Jaboatão dos Guararapes": { resto: 2, financiado: 1, limite: 242693.89 },
@@ -13,6 +16,8 @@ const ITBI = {
   Caruaru: { resto: 2, financiado: 0.5, soMcmv: true, isentaPrimeiraMcmv: true },
   Igarassu: { resto: 1, financiado: 0.5 },
   Camaragibe: { resto: 2, financiado: 0.5 },
+  Paulista: { resto: 2, financiado: 1, confirmar: true },
+  Olinda: { resto: 2, financiado: 1, acimaDe: { valor: 150000, taxa: 1.5 }, soUnicoImovel: true, confirmar: true },
 };
 // Nas outras cidades falta achar a lei: 2% é a taxa mais comum na região.
 const ITBI_SEM_LEI = { resto: 2 };
@@ -30,7 +35,8 @@ function itbi({ cidade, valorImovel, financiamento, linha, primeiraCompra }) {
   if (regra.isentaPrimeiraMcmv && linha === "mcmv" && primeiraCompra) return 0;
   const temReducao = regra.financiado && (!regra.soMcmv || linha === "mcmv") && (!regra.soUnicoImovel || primeiraCompra);
   const reduzido = temReducao ? Math.min(financiamento, regra.limite ?? Infinity) : 0;
-  return centavos((reduzido * (regra.financiado ?? 0) + (valorImovel - reduzido) * regra.resto) / 100);
+  const taxa = financiamento > regra.acimaDe?.valor ? regra.acimaDe.taxa : regra.financiado ?? 0;
+  return centavos((reduzido * taxa + (valorImovel - reduzido) * regra.resto) / 100);
 }
 
 /** Registro de um ato. `financiado`: a parte do valor que tem os 50% de desconto da primeira compra (Lei 6.015/1973, art. 290). */
@@ -47,7 +53,7 @@ export function custoDaDocumentacao({ cidade, valorImovel, financiamento, linha,
   const imposto = itbi({ cidade, valorImovel, financiamento, linha, primeiraCompra });
   const comDesconto = primeiraCompra ? financiamento : 0;
   const cartorio = centavos(registro(valorImovel, comDesconto) + registro(financiamento, comDesconto) + CERTIDAO);
-  return { itbi: imposto, cartorio, total: centavos(imposto + cartorio), itbiConfirmado: cidade in ITBI };
+  return { itbi: imposto, cartorio, total: centavos(imposto + cartorio), itbiConfirmado: cidade in ITBI && !ITBI[cidade].confirmar };
 }
 
 /** Quem costuma pagar: na planta e no Minha Casa, Minha Vida, a construtora; em imóvel pronto e nos outros, o cliente. */
