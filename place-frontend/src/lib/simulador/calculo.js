@@ -230,11 +230,12 @@ export function simular(dados) {
   const pelaEntrada = valorImovel - subsidio - entrada;
   const financiamento = Math.floor(Math.min(pelaRenda, pelaCota, pelaEntrada) * 100 + 1e-6) / 100;
   if (financiamento <= 0) return naoAtende("sem_financiamento");
+  const limitadoPelaRenda = pelaRenda < Math.min(pelaCota, pelaEntrada);
 
   const contrato = { financiamento, valorImovel, juros, prazo, sistema, nascimento, data, taxaAdministracao, subsidio, tarifaAvaliacao };
   // `resumo`: só entrada e primeira parcela, para comparar muitos imóveis sem montar as parcelas de cada um.
   if (dados.resumo) {
-    return { ok: true, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...opcoesDeSeguro.map((s) => primeiraParcela(s, contrato))) };
+    return { ok: true, limitadoPelaRenda, entrada: centavos(valorImovel - subsidio - financiamento), parcela: Math.min(...opcoesDeSeguro.map((s) => primeiraParcela(s, contrato))) };
   }
   const seguros = opcoesDeSeguro.map((seguro) => detalharSeguro(seguro, contrato, regras));
 
@@ -258,6 +259,22 @@ export function simular(dados) {
     subsidioSemNorma: Boolean(regras.subsidioSemNorma) && subsidio > 0,
     tetoSemNorma: mcmv && renda <= regras.tetoImovel.rendaDoMunicipioAte && Boolean(regras.tetoPorPorte) && !tetoNovo(municipio, regras),
   };
+}
+
+const PASSO_DA_RENDA = 50;
+const MAIOR_RENDA = 100000;
+
+/**
+ * Menor renda, de R$ 50 em R$ 50, que chega na entrada desejada ou, sem entrada desejada, na menor que a linha permite.
+ * Testa renda por renda porque os juros e o subsídio mudam no caminho. `null`: nessa linha não dá.
+ */
+export function rendaNecessaria(dados, entradaDesejada = 0) {
+  for (let renda = Math.ceil(dados.renda / PASSO_DA_RENDA) * PASSO_DA_RENDA; renda <= MAIOR_RENDA; renda += PASSO_DA_RENDA) {
+    const s = simular({ ...dados, renda, entrada: 0, parcelaMaxima: null, resumo: true });
+    if (!s.ok) return null;
+    if (!s.limitadoPelaRenda || s.entrada <= entradaDesejada) return { renda, entrada: s.entrada };
+  }
+  return null;
 }
 
 /** Juros e TR do mês sobre o que o banco já liberou para a obra. Taxas em %: juros ao ano, TR ao mês. */

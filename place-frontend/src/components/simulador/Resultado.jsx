@@ -12,10 +12,11 @@ import { ParcelaPorAno } from "@/components/simulador/ParcelaPorAno";
 import { PredioDoValor } from "@/components/simulador/PredioDoValor";
 import { Icon } from "@/components/ui/Icon";
 import { lerAndamento } from "@/lib/andamentoObra";
-import { encargosDaObra, hojeISO, mesesAteAsChaves, simular } from "@/lib/simulador/calculo";
+import { encargosDaObra, hojeISO, mesesAteAsChaves, rendaNecessaria, simular } from "@/lib/simulador/calculo";
+import { construtoraCostumaPagar, custoDaDocumentacao } from "@/lib/simulador/documentacao";
 import { avaliarMorarBem } from "@/lib/simulador/morarBem";
 import { regrasEm, segurosDaLinha } from "@/lib/simulador/regras";
-import { AVISO_MORAR_BEM, avisoDaLinha, avisosDasRegras, composicao, dataBR, explicar, LINHAS, nomeDaLinha, porcento, prazoEmAnos, reais } from "@/lib/simulador/texto";
+import { AVISO_MORAR_BEM, avisoDaLinha, avisosDasRegras, composicao, dataBR, explicar, LINHAS, nomeDaLinha, porcento, prazoEmAnos, reais, reaisInteiros } from "@/lib/simulador/texto";
 
 const CARTAO = "rounded-2xl border border-line bg-card p-5 sm:p-7";
 const BOTAO = "inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line px-5 text-sm text-ink-2 transition-colors hover:border-gold hover:text-ink";
@@ -101,8 +102,37 @@ const opcao = (ativa) => `relative min-h-12 rounded-xl px-3 py-1.5 text-sm leadi
 const podeEnviar = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches
   && navigator.canShare?.({ files: [new File([""], "a.pdf", { type: "application/pdf" })] }));
 
+/** ITBI e cartório. Sem escolha do corretor, vem marcado quem costuma pagar. */
+function Documentacao({ custo, cidade, construtoraPaga, onQuemPaga, valor, onValor, dica }) {
+  return (
+    <div className="py-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+        <div>
+          <h3 className="text-[0.9375rem] font-bold">Documentação</h3>
+          <p className="mt-0.5 text-sm text-ink-2">ITBI e cartório, uma vez só. Quem paga?</p>
+        </div>
+        <Escolha total={2} escolhida={construtoraPaga ? 0 : 1} role="group" aria-label="Quem paga a documentação" className="w-full border border-line bg-side sm:w-72">
+          {[[true, "Construtora"], [false, "Cliente"]].map(([quem, rotulo]) => (
+            <button key={rotulo} type="button" aria-pressed={construtoraPaga === quem} onClick={() => onQuemPaga(quem)} className={`${opcao(construtoraPaga === quem)} font-bold`}>{rotulo}</button>
+          ))}
+        </Escolha>
+      </div>
+      {!construtoraPaga && (
+        <div className="animate-fade-in mt-3 flex items-center justify-between gap-5">
+          <label htmlFor="sim-documentacao" className="text-sm text-ink-2">
+            <span className="block">Estimativa: ITBI de {reaisInteiros(custo.itbi)} e cartório de {reaisInteiros(custo.cartorio)}.</span>
+            {!custo.itbiConfirmado && <span className="block">Confirme o ITBI com a prefeitura de {cidade}.</span>}
+          </label>
+          <CampoMoeda id="sim-documentacao" valor={valor} onChange={onValor} aria-label="Custo da documentação" className="max-w-36 border-line text-right font-bold focus:border-gold sm:max-w-48" />
+        </div>
+      )}
+      <p className="mt-2 text-sm text-ink-2">{dica}</p>
+    </div>
+  );
+}
+
 /** De onde sai a entrada: programa do Estado, FGTS do cliente e o que sobra para combinar com a construtora. */
-function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, cotista, fgts, onFgts, vezes, onVezes }) {
+function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, cotista, fgts, onFgts, vezes, onVezes, documentacao, custoDocumentacao }) {
   const daEntrada = partes.filter((p) => ["entrada", "fgts", "morar_bem"].includes(p.id));
   const cor = (id) => <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[2px] transition-colors duration-300" style={{ background: daEntrada.find((p) => p.id === id)?.cor ?? "#33517d" }} />;
 
@@ -130,7 +160,8 @@ function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, co
               <CampoMoeda id="sim-fgts" valor={fgts} onChange={onFgts} className="max-w-36 border-line text-right font-bold focus:border-gold sm:max-w-48" />
             </div>
           )}
-          <div className="pt-4 first:pt-0">
+          {documentacao}
+          <div className="pt-4">
             <div className="flex items-center justify-between gap-5">
               <label htmlFor="sim-vezes" className="text-[0.9375rem] font-bold">Dividir com a construtora</label>
               <output htmlFor="sim-vezes" className="text-base font-bold tabular-nums">{vezes === 1 ? "À vista" : `${vezes} vezes`}</output>
@@ -149,6 +180,7 @@ function Entrada({ partes, entrada, resto, morarBem, comMorarBem, onMorarBem, co
           <p className="text-sm text-ink-2">{cor("entrada")}{resto < entrada ? "Falta para a entrada" : "Entrada"}</p>
           <p className="text-3xl font-bold tabular-nums tracking-tight"><NumeroVivo valor={resto} /></p>
           {vezes > 1 && resto > 0 && <p className="mt-1 text-[0.9375rem] text-ink-2">{vezes} vezes de <b className="font-bold tabular-nums text-gold"><NumeroVivo valor={resto / vezes} /></b></p>}
+          {custoDocumentacao > 0 && <p className="mt-3 border-t border-line pt-3 text-sm text-ink-2">Com a documentação: <b className="font-bold tabular-nums text-ink"><NumeroVivo valor={resto + custoDocumentacao} /></b></p>}
         </div>
       </div>
     </section>
@@ -161,6 +193,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const [jurosEfetivos, setJurosEfetivos] = useState(() => regrasEm(hojeISO()).linhas.sbpe.jurosEfetivos);
   const [obraCaixa, setObraCaixa] = useState(true);
   const [obra, setObra] = useState({ meses: null, pronto: null });
+  const [doc, setDoc] = useState({ construtoraPaga: null, valor: null });
   const [seguroId, setSeguroId] = useState(null);
   const [comMorarBem, setComMorarBem] = useState(false);
   const [fgts, setFgts] = useState(null);
@@ -183,6 +216,14 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const minimo = useMemo(() => simular({ ...dados, ...ajuste, entrada: 0 }), [dados, ajuste]);
   const r = useMemo(() => (ajuste.entrada > minimo.entrada ? simular({ ...dados, ...ajuste }) : minimo), [dados, ajuste, minimo]);
 
+  // Quando é a renda que segura o financiamento: quanto precisaria ganhar para dar a entrada pedida, ou a menor da linha.
+  const renda = useMemo(() => {
+    if (!minimo.ok || minimo.entrada <= 0 || ajuste.parcelaMaxima) return null;
+    const pedida = ajuste.entrada != null && ajuste.entrada < minimo.entrada ? ajuste.entrada : 0;
+    const achada = rendaNecessaria({ ...dados, sistema: ajuste.sistema, prazo: ajuste.prazo }, pedida);
+    return achada && achada.entrada < minimo.entrada - 1 ? achada : null;
+  }, [dados, ajuste, minimo]);
+
   const enviar = podeEnviar();
   const botaoPdf = r.ok && (
     <>
@@ -198,7 +239,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   );
   const outros = (
     <OutrosImoveis dados={dados} empreendimentos={empreendimentos} sistema={ajuste.sistema} parcelaMaxima={ajuste.parcelaMaxima}
-      onEscolher={(e) => { ajustar({ entrada: null }); setObra({ meses: null, pronto: null }); onTrocarImovel(e); }} />
+      onEscolher={(e) => { ajustar({ entrada: null }); setObra({ meses: null, pronto: null }); setDoc({ construtoraPaga: null, valor: null }); onTrocarImovel(e); }} />
   );
   const acoes = (
     <div className="flex flex-wrap gap-3">
@@ -233,6 +274,9 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
   const partes = r.ok ? composicao(r, valorMorarBem, valorFgts) : [];
   const entradaMaxima = dados.valorImovel - inicial.subsidio;
   const resto = r.ok ? r.entrada - Math.min(r.entrada, valorMorarBem + valorFgts) : 0;
+  const custo = r.ok && custoDaDocumentacao({ ...dados, financiamento: r.financiamento, primeiraCompra: !dados.temOutroImovel && !dados.temFinanciamento });
+  const construtoraPaga = doc.construtoraPaga ?? construtoraCostumaPagar(linha, empreendimento);
+  const custoDocumentacao = r.ok && !construtoraPaga ? doc.valor ?? custo.total : 0;
   const meses = obra.meses ?? mesesAteAsChaves(empreendimento);
   const pronto = obra.pronto ?? obraFeita(empreendimento);
   const encargos = r.ok ? encargosDaObra({
@@ -245,7 +289,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
     setBaixando(true);
     try {
       const pdf = await import("@/lib/simulador/pdf");
-      await pdf[acao]({ resultado: r, seguro, obra: encargos, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento: empreendimento?.nome });
+      await pdf[acao]({ resultado: r, seguro, obra: encargos, documentacao: custoDocumentacao, morarBem: valorMorarBem, fgts: valorFgts, cidade: dados.cidade, empreendimento: empreendimento?.nome });
     } catch {
       setErroPdf("Não deu para gerar o PDF. Tente de novo.");
     } finally {
@@ -311,6 +355,7 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
                 <p className="text-sm text-ink-2">
                   {ajuste.entrada != null && ajuste.entrada < minimo.entrada ? "Não dá para baixar mais: a" : "A"} menor entrada possível é {reais(minimo.entrada)}.
                 </p>
+                {renda && <p className="mt-1 text-sm text-ink-2">Com renda de <b className="font-bold text-gold">{reaisInteiros(renda.renda)}</b>, a entrada cai para <b className="font-bold text-ink">{reais(renda.entrada)}</b>.</p>}
               </>
             )}
           </Ajuste>
@@ -364,7 +409,12 @@ export function Resultado({ dados: respostas, empreendimento, empreendimentos, o
       {r.ok && r.entrada > 0 && (
         <Entrada partes={partes} entrada={r.entrada} resto={resto}
           morarBem={morarBem} comMorarBem={comMorarBem} onMorarBem={setComMorarBem}
-          cotista={usaFgts} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} />
+          cotista={usaFgts} fgts={fgts} onFgts={setFgts} vezes={vezes} onVezes={setVezes} custoDocumentacao={custoDocumentacao}
+          documentacao={(
+            <Documentacao custo={custo} cidade={dados.cidade} construtoraPaga={construtoraPaga} onQuemPaga={(v) => setDoc((d) => ({ ...d, construtoraPaga: v }))}
+              valor={doc.valor ?? custo.total} onValor={(v) => setDoc((d) => ({ ...d, valor: v }))}
+              dica={empreendimento?.status === "pronto" ? "Em imóvel pronto, quase sempre é o cliente quem paga." : "Confirme com a construtora se ela paga neste empreendimento."} />
+          )} />
       )}
 
       {r.ok && (

@@ -65,6 +65,19 @@ describe("simulador do corretor", () => {
     temTexto("30 vezes de R$ 1.000,00");
   });
 
+  it("mostra a renda que falta e, se o cliente pagar, soma a documentação", async () => {
+    const u = userEvent.setup();
+    abrir("/corretor/simulador?empreendimento=7");
+    await screen.findByDisplayValue("Residencial Teste");
+    await responder(u);
+    temTexto("Com renda de R$");
+    expect(screen.getByRole("button", { name: "Construtora" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.body.textContent).not.toContain("Com a documentação");
+    await u.click(screen.getByRole("button", { name: "Cliente" }));
+    temTexto("Com a documentação");
+    expect(limpo(screen.getByLabelText("Custo da documentação").value)).toMatch(/^R\$ \d\.\d{3},\d{2}$/);
+  });
+
   it("troca para outro imóvel que cabe sem perder as respostas", async () => {
     const u = userEvent.setup();
     abrir("/corretor/simulador?empreendimento=7");

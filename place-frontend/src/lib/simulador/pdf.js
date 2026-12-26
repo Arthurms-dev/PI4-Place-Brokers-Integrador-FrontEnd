@@ -24,7 +24,7 @@ async function logoEmPng() {
   return tela.toDataURL("image/png");
 }
 
-export function montarPdf({ resultado: r, seguro, obra = [], morarBem, fgts, cidade, empreendimento }, imagemLogo) {
+export function montarPdf({ resultado: r, seguro, obra = [], documentacao = 0, morarBem, fgts, cidade, empreendimento }, imagemLogo) {
   const doc = new jsPDF({ compress: true });
   const hoje = dataBR(hojeISO());
   const texto = (t, x, y, { tamanho = 10, cor = AZUL, forte = false, alinhar = "left", largura } = {}) => {
@@ -79,6 +79,7 @@ export function montarPdf({ resultado: r, seguro, obra = [], morarBem, fgts, cid
     ["Soma das parcelas", reais(seguro.total)],
     ["Correção do saldo", "TR, não incluída nas parcelas"],
     ...(obra.length ? [["Durante a obra, por mês (estimativa)", `de ${reais(obra[0])} até ${reais(obra.at(-1))}`]] : []),
+    ...(documentacao ? [["Documentação: ITBI e cartório (estimativa)", reais(documentacao)]] : []),
   ];
   y += 3;
   for (const [rotulo, valor] of condicoes) {

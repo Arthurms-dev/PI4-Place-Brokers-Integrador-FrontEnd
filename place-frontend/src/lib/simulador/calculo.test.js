@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularSubsidio, detalharSeguro, encargosDaObra, imoveisQueCabem, jurosDaObra, mesesAteAsChaves, simular, somarMeses } from "./calculo";
+import { calcularSubsidio, detalharSeguro, encargosDaObra, imoveisQueCabem, jurosDaObra, mesesAteAsChaves, rendaNecessaria, simular, somarMeses } from "./calculo";
 import { CAIXA, CAIXA_LINHAS } from "./caixa.gabarito";
 import { buscarMunicipio, MUNICIPIOS_PE } from "./municipiosPE";
 import { regrasEm } from "./regras";
@@ -145,6 +145,26 @@ describe("fora do Minha Casa, Minha Vida", () => {
   it("SBPE aceita quem já tem imóvel ou financiamento, até o teto do SFH", () => {
     expect(simular({ ...ALTO, linha: "sbpe", temOutroImovel: true, temFinanciamento: true }).ok).toBe(true);
     expect(simular({ ...ALTO, linha: "sbpe", valorImovel: 2250001 })).toMatchObject({ motivo: "teto", teto: 2250000 });
+  });
+});
+
+describe("renda necessária", () => {
+  it("acha a menor renda que leva à menor entrada da linha", () => {
+    const { renda, entrada } = rendaNecessaria(CASO);
+    expect(entrada).toBeLessThan(simular(CASO).entrada);
+    expect(simular({ ...CASO, renda }).financiamento).toBe(176000);
+    expect(simular({ ...CASO, renda: renda - 50 }).financiamento).toBeLessThan(176000);
+  });
+
+  it("com uma entrada em mente, a renda pedida é menor", () => {
+    const meta = rendaNecessaria(CASO, 60000);
+    expect(meta.entrada).toBeLessThanOrEqual(60000);
+    expect(meta.renda).toBeLessThan(rendaNecessaria(CASO).renda);
+    expect(meta.renda).toBeGreaterThan(CASO.renda);
+  });
+
+  it("não pede renda que tira o cliente do programa", () => {
+    expect(rendaNecessaria({ ...CASO, valorImovel: 600000, renda: 11000, cotista: false })).toBeNull();
   });
 });
 
