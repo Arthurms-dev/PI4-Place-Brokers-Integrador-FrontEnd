@@ -23,7 +23,7 @@ import { atualizarStatusLead, criarCliente, levarLeadParaCarteira, listarCliente
 import { listarVendas, listarVendasPerdidas } from "@/services/vendas";
 import { brl } from "@/lib/format";
 import { interesseDoLead } from "@/lib/precoCatalogo";
-import { CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
+import { CONTATO_RESPONDIDO, contarConversa } from "@/lib/contatoPendente";
 import { EncerrarLead } from "@/components/leads/EncerrarLead";
 
 const STATUS = {
@@ -210,12 +210,15 @@ function FichaDoLead({ lead, foto, retorno, agendando, onFechar, onAgendar, onSt
       {lead.mensagem && <MensagemLead texto={lead.mensagem} />}
 
       {ativo && (
-        <div className={`grid gap-2 ${SIMULADOR_LIBERADO ? "grid-cols-2" : ""}`}>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => contarConversa(lead)} className={`${acao} border-line text-ink-2 hover:border-gold hover:text-ink`}>
+            <Icon name="refresh" className="size-4.5" /> Atualizar
+          </button>
           <button type="button" onClick={() => onAgendar(lead)} disabled={agendando} className={`${acao} border-gold/40 text-gold hover:bg-gold/10`}>
             <Icon name="calendar" className="size-4.5" /> {agendando ? "Abrindo agenda..." : "Agendar visita"}
           </button>
           {SIMULADOR_LIBERADO && (
-            <Link to={`/corretor/simulador${lead.empreendimento?.id ? `?empreendimento=${lead.empreendimento.id}` : ""}`} className={`${acao} border-line text-ink-2 hover:border-gold hover:text-ink`}>
+            <Link to={`/corretor/simulador${lead.empreendimento?.id ? `?empreendimento=${lead.empreendimento.id}` : ""}`} className={`${acao} col-span-2 border-line text-ink-2 hover:border-gold hover:text-ink`}>
               <Icon name="calculator" className="size-4.5" /> Simular
             </Link>
           )}
@@ -329,6 +332,17 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
     }
   }, []);
 
+  // Conversa contada pelo botão Atualizar ou pelo quadro: quem ainda era novo passa para em atendimento.
+  useEffect(() => {
+    const contou = async ({ detail }) => {
+      if (!detail?.conversou || !leads.some((l) => l.id === detail.id && l.status === "novo")) return;
+      await mudarStatus(detail.id, "em_atendimento");
+      listarMeusLeads().then(setLeads).catch(() => {});
+    };
+    window.addEventListener(CONTATO_RESPONDIDO, contou);
+    return () => window.removeEventListener(CONTATO_RESPONDIDO, contou);
+  }, [leads, mudarStatus]);
+
   // Lead aceito volta com o contato; lead que venceu e foi para outro corretor sai da lista.
   const abrirFicha = ficha.abrir;
   const aceitou = useCallback((lead) => {
@@ -421,7 +435,8 @@ export default function MeusLeadsPage({ abrirCadastro = false }) {
 
       {noQuadro && (
         <div className="hidden xl:block">
-          <QuadroLeads colunas={quadroDeLeads(grupos.flatMap((g) => g.itens))} fotoDe={fotoDe} onAbrir={ficha.abrir} onIniciarAtendimento={(l) => mudarStatus(l.id, "em_atendimento")} />
+          <QuadroLeads colunas={quadroDeLeads(grupos.flatMap((g) => g.itens))} onAbrir={ficha.abrir} onAtualizar={(l) => contarConversa(l)}
+            onMover={(l, coluna) => (coluna === "visita" ? agendarVisita(l) : contarConversa(l, coluna))} onIniciarAtendimento={(l) => mudarStatus(l.id, "em_atendimento")} />
         </div>
       )}
       {!carregando && aba in VAZIO && (temLeads ? grupos.map((g) => (

@@ -6,9 +6,9 @@ export const CONTATO_RESPONDIDO = "pb:contato-respondido";
 
 let nomes = {};
 
-export function anotarContato(lead, tipo) {
+export function anotarContato(lead, tipo, extra = {}) {
   nomes = { [lead.id]: lead.nome };
-  const contato = { id: lead.id, tipo, precisaAvancar: Boolean(lead.precisaAvancar), etapas: lead.etapas ?? [] };
+  const contato = { id: lead.id, tipo, precisaAvancar: Boolean(lead.precisaAvancar), etapas: lead.etapas ?? [], ...extra };
   try {
     sessionStorage.setItem(CHAVE, JSON.stringify(contato));
   } catch {
@@ -16,6 +16,9 @@ export function anotarContato(lead, tipo) {
   }
   window.dispatchEvent(new CustomEvent(ABRIU_CONTATO, { detail: { ...contato, nome: lead.nome } }));
 }
+
+/** O corretor já falou com o cliente e quer contar: pergunta na hora o que ficou combinado. `etapa` deixa a resposta em destaque. */
+export const contarConversa = (lead, etapa) => anotarContato(lead, "observacao", { direto: true, etapa });
 
 export function contatoPendente() {
   try {
@@ -35,4 +38,4 @@ export function limparContato() {
 }
 
 /** Avisa as telas abertas que o lead mudou (prazo, tentativas ou lead encerrado). */
-export const avisarResposta = (id) => window.dispatchEvent(new CustomEvent(CONTATO_RESPONDIDO, { detail: { id } }));
+export const avisarResposta = (id, conversou = false) => window.dispatchEvent(new CustomEvent(CONTATO_RESPONDIDO, { detail: { id, conversou } }));

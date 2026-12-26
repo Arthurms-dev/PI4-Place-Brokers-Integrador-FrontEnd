@@ -43,7 +43,7 @@ export function ComoFoi() {
       if (!pendente || document.visibilityState === "hidden") return;
       setContato((atual) => {
         if (atual?.id === pendente.id) return atual;
-        setPasso("pergunta");
+        setPasso(pendente.direto ? "conversei" : "pergunta");
         setNota("");
         setQuando("");
         setErro("");
@@ -51,8 +51,9 @@ export function ComoFoi() {
         return pendente;
       });
     };
-    const abriu = () => {
+    const abriu = (e) => {
       clearTimeout(espera);
+      if (e.detail?.direto) return perguntar();
       espera = setTimeout(perguntar, ESPERA_MS);
     };
     perguntar();
@@ -90,7 +91,7 @@ export function ComoFoi() {
     setErro("");
     try {
       const atividade = await registrarAtividade(contato.id, { tipo: contato.tipo, ...dados });
-      avisarResposta(contato.id);
+      avisarResposta(contato.id, dados.resultado === "conversou");
       setFeito(mensagem ? { titulo: mensagem } : respostaDaConversa(atividade));
     } catch (e) {
       setErro(e.message);
@@ -102,7 +103,8 @@ export function ComoFoi() {
 
   const ligou = contato.tipo === "ligacao";
   const campo = "h-12 w-full rounded-xl border border-line bg-card-2 px-3.5 text-base text-ink outline-none focus:border-gold scheme-dark sm:text-sm";
-  const opcao = "h-12 rounded-xl border border-line px-3 text-sm font-medium text-ink transition-colors hover:border-gold hover:text-gold disabled:opacity-60";
+  const opcaoBase = "h-12 rounded-xl border px-3 text-sm font-medium transition-colors hover:border-gold hover:text-gold disabled:opacity-60";
+  const opcao = `${opcaoBase} border-line text-ink`;
   const resposta = "flex h-[5.5rem] flex-col items-center justify-center gap-2 rounded-2xl text-base font-semibold transition disabled:opacity-60";
 
   return (
@@ -121,7 +123,7 @@ export function ComoFoi() {
           <>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                {passo !== "pergunta" && (
+                {passo !== "pergunta" && !(contato.direto && passo === "conversei") && (
                   <button type="button" onClick={() => { setErro(""); setPasso(passo === "retorno" ? "conversei" : "pergunta"); }} className="-ml-1 mb-1 inline-flex min-h-11 items-center gap-1 text-sm text-gold hover:underline">
                     <Icon name="chevronLeft" className="size-4" /> Voltar
                   </button>
@@ -129,6 +131,7 @@ export function ComoFoi() {
                 <h2 id="como-foi" className="text-xl font-bold leading-snug tracking-tight">
                   {TITULOS[passo] ?? `Como foi com ${contato.nome ?? "o cliente"}?`}
                 </h2>
+                {contato.direto && passo === "conversei" && contato.nome && <p className="mt-1 text-sm text-ink-2">Com {contato.nome}</p>}
                 {passo === "pergunta" && <p className="mt-1 text-sm text-ink-2">Só a conversa recomeça as 72 horas do lead.</p>}
               </div>
               <button type="button" onClick={fechar} aria-label="Responder depois" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 hover:border-gold hover:text-ink">
@@ -161,7 +164,7 @@ export function ComoFoi() {
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  {COMBINADOS.map(([c, etapa]) => <button key={c} type="button" disabled={salvando} onClick={() => conversou(`${c}.`, { etapa })} className={opcao}>{c}</button>)}
+                  {COMBINADOS.map(([c, etapa]) => <button key={c} type="button" disabled={salvando} onClick={() => conversou(`${c}.`, { etapa })} className={etapa && etapa === contato.etapa ? `${opcaoBase} border-gold bg-gold/15 text-gold` : opcao}>{c}</button>)}
                   <button type="button" disabled={salvando} onClick={() => setPasso("retorno")} className={`${opcao} col-span-2 inline-flex items-center justify-center gap-2`}>
                     <Icon name="bell" className="size-4" /> Pediu para retornar
                   </button>

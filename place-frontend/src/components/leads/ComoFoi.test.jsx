@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ComoFoi } from "./ComoFoi";
-import { anotarContato, CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
+import { anotarContato, contarConversa, CONTATO_RESPONDIDO } from "@/lib/contatoPendente";
 import { registrarAtividade } from "@/services/leadAtividades";
 import { encerrarLead } from "@/services/meusLeads";
 
@@ -43,6 +43,17 @@ describe("Como foi o contato", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("As 72 horas recomeçaram");
     expect(respondeu).toHaveBeenCalled();
     window.removeEventListener(CONTATO_RESPONDIDO, respondeu);
+  });
+
+  it("pelo quadro ou pelo botão Atualizar, pergunta na hora e já destaca a etapa", async () => {
+    render(<ComoFoi />);
+    act(() => contarConversa(ana, "documentos"));
+    expect(screen.getByRole("dialog", { name: "O que ficou combinado?" })).toHaveTextContent("Com Ana Teste");
+    expect(screen.queryByRole("button", { name: "Voltar" })).toBeNull();
+    const botao = screen.getByRole("button", { name: "Vai mandar documentos" });
+    expect(botao).toHaveClass("text-gold");
+    await userEvent.setup().click(botao);
+    expect(registrarAtividade).toHaveBeenCalledWith("l1", expect.objectContaining({ tipo: "observacao", resultado: "conversou", etapa: "documentos" }));
   });
 
   it("leva a etapa do cliente e avisa quando o prazo não recomeça", async () => {
