@@ -5,6 +5,9 @@ import { comTransicao } from '@/lib/transicao';
 /** Fade curto quando a foto termina de carregar: esconde o "pipocar" do fundo azul. */
 const FADE = 'transition-opacity duration-300 motion-reduce:transition-none';
 
+// A API grava uma miniatura de 256 px ao lado de cada foto da galeria, com o mesmo nome e o final -256.
+const miniatura = (src) => src.replace(/\.webp$/, '-256.webp');
+
 function Foto({ foto, titulo, indice, principal, perto, className }) {
   const [falhou, setFalhou] = useState(false);
   const [carregada, setCarregada] = useState(false);
@@ -163,7 +166,9 @@ export default function GaleriaImovelPremium({ imagens = [], titulo = 'Empreendi
               aria-current={i === atual ? 'true' : undefined}
               className={`h-[4.4rem] w-[6rem] shrink-0 overflow-hidden rounded-xl border-2 transition-opacity focus-visible:outline-2 focus-visible:outline-[#e9ad5a] ${i === atual ? 'border-[#e9ad5a] opacity-100' : 'border-transparent opacity-70 hover:opacity-100'}`}
             >
-              <img src={foto.src} alt="" width="128" height="96" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={miniatura(foto.src)} alt="" width="128" height="96" loading="lazy" decoding="async" className="h-full w-full object-cover"
+                // Foto sem miniatura: usa a grande.
+                onError={(e) => { if (e.currentTarget.getAttribute('src') !== foto.src) e.currentTarget.src = foto.src; }} />
             </button>
           ))}
         </div>

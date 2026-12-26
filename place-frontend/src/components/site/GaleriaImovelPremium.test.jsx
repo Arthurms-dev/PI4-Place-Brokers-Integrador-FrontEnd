@@ -50,6 +50,14 @@ describe("Galeria do empreendimento", () => {
     expect(lado()).toEqual(["Ampliar foto 4", "Ampliar foto 1"]);
   });
 
+  it("a faixa usa a miniatura; se ela não existir, usa a foto grande", () => {
+    render(<GaleriaImovelPremium imagens={imagens} titulo="X" />);
+    const img = screen.getByLabelText("Ver foto 3: foto 3").querySelector("img");
+    expect(img).toHaveAttribute("src", "/f3-256.webp");
+    fireEvent.error(img);
+    expect(img).toHaveAttribute("src", "/f3.webp");
+  });
+
   it("no modo ampliado a foto anterior fica até a nova carregar", () => {
     render(<GaleriaImovelPremium imagens={imagens} titulo="X" />);
     fireEvent.click(screen.getByLabelText("Ampliar foto selecionada"));
