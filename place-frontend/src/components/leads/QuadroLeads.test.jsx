@@ -22,3 +22,10 @@ it("o cartão mostra o telefone e só anda para a frente", () => {
   fireEvent.drop(coluna("Documentos"), { dataTransfer });
   expect(onMover).toHaveBeenCalledWith(lead, "documentos");
 });
+
+it("conta os atrasados no título e mostra o próximo passo quando não há nenhum", () => {
+  const novo = (id, min) => ({ lead: { id, nome: id, status: "novo", criadoEm: new Date(Date.now() - min * 60000).toISOString() }, situacao: { texto: "Esperando", urgente: true } });
+  render(<QuadroLeads colunas={quadroDeLeads([novo("a", 40), novo("b", 20), novo("c", 3), { lead, situacao: { texto: "Sem retorno marcado" } }])} />);
+  expect(within(screen.getByRole("region", { name: "Novos" })).getByText("2 atrasados")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Com interesse" })).getByText("Marque a visita")).toBeTruthy();
+});
