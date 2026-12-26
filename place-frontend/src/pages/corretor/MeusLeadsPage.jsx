@@ -9,7 +9,7 @@ import { useFichaNoEndereco } from "@/hooks/useFichaNoEndereco";
 import { useFotos } from "@/hooks/useFotos";
 import { SIMULADOR_LIBERADO } from "@/lib/areas";
 import { passosQueFaltam } from "@/lib/etapasLead";
-import { filaDeLeads, quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
+import { filaDeLeads, prazoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { LeadAtividades } from "@/components/leads/LeadAtividades";
 import { AtendimentoLead, useAgora, useContatoLead } from "@/components/leads/AtendimentoLead";
 import { CartaoLead } from "@/components/leads/CartaoLead";
@@ -191,8 +191,8 @@ function FichaDoLead({ lead, foto, retorno, agendando, onFechar, onAgendar, onSt
         <p className="flex items-start gap-2.5 rounded-xl border border-danger/40 bg-danger/10 px-3.5 py-3 text-sm leading-snug">
           <Icon name="clock" className="mt-0.5 size-4 shrink-0 text-danger" />
           <span>
-            <b className="font-semibold">O prazo acaba {quandoFalado(lead.vaiAoPainelEm)}.</b>{" "}
-            Depois disso, ele vai para o painel. {lead.precisaAvancar ? `Já foram 2 conversas sem avançar: para ficar com ele, o cliente precisa ${passosQueFaltam(lead.etapas)}.` : "Abrir o WhatsApp não basta: fale com o cliente e diga como foi."}
+            <b className="font-semibold">O prazo {prazoFalado(lead.vaiAoPainelEm)}.</b>{" "}
+            {new Date(lead.vaiAoPainelEm) < new Date() ? "Ele sai para o painel no próximo lote." : "Depois disso, ele vai para o painel."} {lead.precisaAvancar ? `Já foram 2 conversas sem avançar: para ficar com ele, o cliente precisa ${passosQueFaltam(lead.etapas)}.` : "Abrir o WhatsApp não basta: fale com o cliente e diga como foi."}
           </span>
         </p>
       )}

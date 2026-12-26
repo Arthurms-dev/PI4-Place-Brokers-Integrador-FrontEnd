@@ -28,13 +28,13 @@ export function situacaoDoCorretor(minha) {
 
   if (!chegada) {
     if (situacao === "chegada") {
-      return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção quando chegar. A lista principal fecha às 09h05." };
+      return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção quando chegar. A lista principal vai até as 9h05." };
     }
     if (situacao === "distribuindo" && horario.reservaAberta) {
       return { tom: "aviso", titulo: "Você ainda não está na lista de hoje", detalhe: "Avise a recepção: até as 10h você entra na reserva." };
     }
     if (situacao === "distribuindo") {
-      return { tom: "neutro", titulo: "Você não está na roleta de hoje", detalhe: "A lista de chegada fechou às 10h." };
+      return { tom: "neutro", titulo: "Você não está na roleta de hoje", detalhe: "As listas de hoje já fecharam." };
     }
     return null;
   }
@@ -42,26 +42,26 @@ export function situacaoDoCorretor(minha) {
   if (!chegada.apto) {
     return {
       tom: "neutro",
-      titulo: `Chegou às ${horaRecife(chegada.chegouEm)}, depois do fechamento da lista`,
-      detalhe: horaRecife(chegada.chegouEm) >= "10:00"
+      titulo: "Você está na lista, mas sem receber leads",
+      detalhe: horaRecife(chegada.chegouEm) >= "10:05"
         ? "Para receber leads hoje, peça a liberação ao seu gerente ou diretor. Leads que já são seus continuam com você."
         : "Hoje você não recebe leads da roleta. Leads que já são seus continuam com você.",
     };
   }
 
-  const recebidos = recebidosHoje > 0 ? ` · ${plural(recebidosHoje, "lead recebido", "leads recebidos")} hoje` : "";
+  const recebidos = recebidosHoje > 0 ? `${plural(recebidosHoje, "lead recebido", "leads recebidos")} hoje. ` : "";
   if (chegada.reserva) {
     return {
       tom: "ok",
       titulo: `Roleta de hoje: você está na reserva (nº ${chegada.ordem})`,
-      detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. Você recebe os leads dos seus focos quando todos da lista principal com o mesmo foco tiverem recebido 2.`,
+      detalhe: `${recebidos}Você recebe os leads dos seus focos quando todos da lista principal com o mesmo foco tiverem recebido 2.`,
     };
   }
   return {
     tom: "ok",
     titulo: `Roleta de hoje: você é o nº ${chegada.ordem}`,
-    detalhe: `Chegou às ${horaRecife(chegada.chegouEm)}${recebidos}. ${
-      iniciada ? "A roleta está distribuindo: fique de olho em Meus leads." : "A distribuição começa quando a lista fechar, às 09h05."
+    detalhe: `${recebidos}${
+      iniciada ? "A roleta está distribuindo: fique de olho em Meus leads." : "A distribuição começa até as 9h15."
     }`,
   };
 }
@@ -70,8 +70,8 @@ export function situacaoDoCorretor(minha) {
 export function motivoAguardando(painel) {
   if (!painel) return "";
   if (painel.horario?.situacao === "fechada") return painel.horario.mensagem;
-  if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a lista fechar (às 09h05 ou no botão).";
-  if (!painel.iniciada) return "A roleta não começou hoje (ninguém apto às 09h05). Atribua manualmente em Leads.";
+  if (!painel.iniciada && painel.horario?.situacao === "chegada") return "Esperando a roleta começar (às 9h15 ou no botão).";
+  if (!painel.iniciada) return "A roleta começa quando a recepção lançar o primeiro da lista.";
   return "Sem corretor apto com foco no empreendimento (ou o lead está sem empreendimento e sem segmento). Atribua manualmente em Leads.";
 }
 

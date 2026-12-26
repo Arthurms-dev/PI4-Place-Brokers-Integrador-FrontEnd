@@ -14,7 +14,7 @@ import { useFotos } from "@/hooks/useFotos";
 import { formatarTelefone, linkLigar, linkWhatsApp } from "@/lib/atendimento";
 import { rotuladorDePessoas } from "@/lib/pessoas";
 import { passosQueFaltam } from "@/lib/etapasLead";
-import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
+import { prazoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { interesseDoLead } from "@/lib/precoCatalogo";
 import { EXPLICACAO_SAIDA, MOTIVOS_SAIDA } from "@/lib/saidaLead";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -137,7 +137,7 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
             <p className="truncate text-sm text-ink-2">{interesseDoLead(lead)}</p>
             {lead.encerradoPeloCorretor
               ? <p className="text-sm font-semibold leading-snug text-gold">Encerrado pelo corretor: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}</p>
-              : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Prazo acaba {quandoFalado(lead.vaiAoPainelEm)}{lead.precisaAvancar && ", sem avanço"}</p>}
+              : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Prazo {prazoFalado(lead.vaiAoPainelEm)}{lead.precisaAvancar && ", sem avanço"}</p>}
           </div>
           <p className="truncate text-sm text-ink-2">
             {lead.comGerente

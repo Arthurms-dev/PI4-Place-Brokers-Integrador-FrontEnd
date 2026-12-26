@@ -11,6 +11,9 @@ export function quandoFalado(iso, agora = new Date()) {
   return `${dia}, ${d.toLocaleTimeString("pt-BR", HORA)}`;
 }
 
+/** "acaba amanhã, 09:00" ou, se já passou e o próximo lote do painel ainda não saiu, "acabou ontem, 20:01". */
+export const prazoFalado = (iso, agora = new Date()) => `${new Date(iso) < agora ? "acabou" : "acaba"} ${quandoFalado(iso, agora)}`;
+
 /** Parado há mais de 48 horas: se nada recomeçar o prazo, o lead sai da lista e vai para o painel. */
 export const vaiSairDaLista = (lead) => lead.status === "em_atendimento" && Boolean(lead.vaiAoPainelEm);
 
@@ -21,7 +24,7 @@ export function situacaoDoLead(lead, retorno, agora = new Date()) {
     return { grupo: "agora", ordem: 0, data: new Date(chegadaDoLead(lead)), texto: tempo === "agora" ? "Chegou agora" : `Esperando contato ${tempo}`, urgente: true };
   }
   if (lead.vaiAoPainelEm) {
-    return { grupo: "agora", ordem: 1, data: new Date(lead.vaiAoPainelEm), texto: `Prazo acaba ${quandoFalado(lead.vaiAoPainelEm, agora)}`, urgente: true };
+    return { grupo: "agora", ordem: 1, data: new Date(lead.vaiAoPainelEm), texto: `Prazo ${prazoFalado(lead.vaiAoPainelEm, agora)}`, urgente: true };
   }
   if (retorno) {
     const data = new Date(retorno.proximoContatoEm);

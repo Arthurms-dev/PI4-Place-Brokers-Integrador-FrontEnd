@@ -12,7 +12,7 @@ import { LeadsParados, TabelaAtendimento, useAtendimentoEquipe } from "@/compone
 import { AvisoNotificacoes } from "@/components/leads/AvisoNotificacoes";
 import { AprovarClientes } from "@/components/clientes/AprovarClientes";
 import { LiberarAtrasados } from "@/components/roleta/LiberarAtrasados";
-import { quandoFalado, vaiSairDaLista } from "@/lib/filaLeads";
+import { prazoFalado, vaiSairDaLista } from "@/lib/filaLeads";
 import { brl } from "@/lib/format";
 
 const mesmoDia = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -96,7 +96,7 @@ export default function GerenteInicioPage() {
           <PrecisaDeVoce>
             <LeadsParados membros={membros} atendimento={atendimento} />
             {saindo.length > 0 && (
-              <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead parado vai para o painel" : `${saindo.length} leads parados vão para o painel`} texto={`${saindo.length === 1 ? `Está com ${deQuem}. O prazo acaba` : `Estão com ${deQuem}. O primeiro prazo acaba`} ${quandoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
+              <AvisoComLink icone="clock" titulo={saindo.length === 1 ? "1 lead parado vai para o painel" : `${saindo.length} leads parados vão para o painel`} texto={`${saindo.length === 1 ? `Está com ${deQuem}. O prazo` : `Estão com ${deQuem}. O primeiro prazo`} ${prazoFalado(saindo[0].vaiAoPainelEm, agora)}.`} to="/gerente/leads" acao="Ver leads" />
             )}
             {encerrados.length > 0 && (
               <AvisoComLink icone="check" titulo={encerrados.length === 1 ? "1 lead encerrado pelo corretor" : `${encerrados.length} leads encerrados pelos corretores`} texto="Nos últimos 3 dias. Confira o motivo e reabra se for o caso." to="/gerente/leads?status=perdido" acao="Conferir" />

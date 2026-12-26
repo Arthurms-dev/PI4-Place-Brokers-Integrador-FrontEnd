@@ -168,7 +168,7 @@ export default function PainelLeadsPage() {
         <div>
           <h1 className="pb-page-title">Painel de leads</h1>
           <p className="mt-1 max-w-[60ch] text-sm text-ink-2">
-            Leads que ficaram 72 horas sem atendimento. {ehCorretor ? "Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Os corretores veem esta mesma lista, sem os dados do cliente."}
+            {ehCorretor ? "Clientes esperando um corretor. Quem pegar primeiro fica com o lead, e o contato aparece na hora." : "Leads que ficaram 72 horas sem atendimento. Os corretores veem esta mesma lista, sem os dados do cliente."}
           </p>
         </div>
         {ehCorretor && <CotaDoDia pegos={pegosHoje} limite={limites.corretor} />}

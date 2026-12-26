@@ -6,7 +6,7 @@ import RoletaPage from "./RoletaPage";
 const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Recife" }).format(new Date());
 const painel = {
   dia: hoje,
-  horario: { situacao: "distribuindo", reservaAberta: true, mensagem: "Lista principal fechada. Até as 10h, quem chegar entra na reserva." },
+  horario: { situacao: "distribuindo", reservaAberta: true, mensagem: "Lista principal fechada. Lista de reserva aberta até as 10h05." },
   iniciada: { em: `${hoje}T12:05:00Z`, automatica: true },
   chegadas: [
     { corretorId: "c1", nome: "Ana Reis", ordem: 1, chegouEm: `${hoje}T11:30:00Z`, apto: true, reserva: false, recebidos: 2 },
@@ -36,14 +36,14 @@ function abrir() {
   );
 }
 
-describe("Roleta do dia: lista de reserva até as 10h", () => {
+describe("Roleta do dia: listas da recepção", () => {
   it("mostra as três situações de quem chegou", async () => {
     abrir();
     const lista = (await screen.findByRole("heading", { name: "Lista de chegada" })).closest("article");
     const [ana, bruno, carla] = within(lista).getAllByRole("listitem");
     expect(within(ana).getByText("Principal")).toBeInTheDocument();
     expect(within(bruno).getByText("Reserva")).toBeInTheDocument();
-    expect(within(carla).getByText("Fora da lista")).toBeInTheDocument();
+    expect(within(carla).getByText("Fora")).toBeInTheDocument();
   });
 
   it("quem chegou depois das 10h: a recepção vê quem libera e não consegue liberar", async () => {
@@ -56,9 +56,10 @@ describe("Roleta do dia: lista de reserva até as 10h", () => {
     expect(within(eva).getByRole("button", { name: "Não apto" })).toBeEnabled();
   });
 
-  it("das 09h05 às 10h a recepção marca a chegada na reserva", async () => {
+  it("das 9h15 às 10h05 a recepção lança a reserva, e a hora do toque não aparece", async () => {
     abrir();
-    expect(await screen.findByRole("button", { name: "Chegou (reserva)" })).toBeInTheDocument();
-    expect(screen.getByText("Já passou das 09h05: quem chegar até as 10h entra na reserva.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Reserva" })).toBeInTheDocument();
+    expect(screen.getByText("Lista de reserva até 10h05. Toque nos nomes na ordem do caderno.")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Chegou às/); // hora exata só com o check-in pela internet
   });
 });

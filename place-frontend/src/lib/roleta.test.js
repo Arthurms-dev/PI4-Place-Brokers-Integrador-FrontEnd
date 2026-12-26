@@ -13,15 +13,16 @@ describe("roleta nas telas", () => {
     const s = situacaoDoCorretor({ ...base, iniciada: true, recebidosHoje: 2, chegada: { ordem: 3, apto: true, chegouEm: "2026-10-30T11:05:00Z" } });
     expect(s.tom).toBe("ok");
     expect(s.titulo).toBe("Roleta de hoje: você é o nº 3");
-    expect(s.detalhe).toContain("Chegou às 08:05 · 2 leads recebidos hoje");
+    expect(s.detalhe).toContain("2 leads recebidos hoje. A roleta está distribuindo");
+    expect(s.detalhe).not.toContain("Chegou às"); // hora exata só com o check-in pela internet
   });
 
-  it("chegou depois das 09h não recebe", () => {
+  it("tirado da lista não recebe", () => {
     const s = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo" }, chegada: { ordem: 9, apto: false, chegouEm: "2026-10-30T12:20:00Z" } });
-    expect(s.titulo).toBe("Chegou às 09:20, depois do fechamento da lista");
+    expect(s.titulo).toBe("Você está na lista, mas sem receber leads");
   });
 
-  it("depois das 10h: manda pedir a liberação ao gerente ou diretor", () => {
+  it("lançado depois das 10h05: manda pedir a liberação ao gerente ou diretor", () => {
     const s = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo" }, chegada: { ordem: 9, apto: false, chegouEm: "2026-10-30T13:30:00Z" } });
     expect(s.detalhe).toContain("peça a liberação ao seu gerente ou diretor");
   });
@@ -38,17 +39,17 @@ describe("roleta nas telas", () => {
     const semChegada = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo", reservaAberta: true }, chegada: null });
     expect(semChegada).toMatchObject({ tom: "aviso", detalhe: "Avise a recepção: até as 10h você entra na reserva." });
     const depoisDas10 = situacaoDoCorretor({ ...base, horario: { situacao: "distribuindo", reservaAberta: false }, chegada: null });
-    expect(depoisDas10.detalhe).toBe("A lista de chegada fechou às 10h.");
+    expect(depoisDas10.detalhe).toBe("As listas de hoje já fecharam.");
   });
 
   it("explica por que o lead está aguardando", () => {
-    expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toContain("09h");
+    expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toContain("9h15");
     expect(motivoAguardando({ horario: { situacao: "distribuindo" }, iniciada: { em: "x" } })).toContain("foco");
   });
 
-  it("depois das 09h sem roleta, explica que ninguém estava apto", () => {
-    expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toMatch(/Esperando a lista fechar/);
-    expect(motivoAguardando({ horario: { situacao: "distribuindo" }, iniciada: null })).toMatch(/ninguém apto às 09h/);
+  it("sem ninguém lançado, explica que falta a lista", () => {
+    expect(motivoAguardando({ horario: { situacao: "chegada" }, iniciada: null })).toMatch(/Esperando a roleta começar/);
+    expect(motivoAguardando({ horario: { situacao: "distribuindo" }, iniciada: null })).toMatch(/lançar o primeiro da lista/);
   });
 
   describe("avisos no topo da roleta", () => {

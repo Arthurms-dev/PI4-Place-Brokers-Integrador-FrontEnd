@@ -27,6 +27,9 @@ describe("fila de leads em aberto", () => {
     expect(situacaoDoLead(lead("a", "novo", { atribuidoEm: em(-0.3) }), null, agora).texto).toBe("Esperando contato há 18 min");
     expect(situacaoDoLead(lead("a", "novo", { atribuidoEm: em(0) }), null, agora).texto).toBe("Chegou agora");
     expect(situacaoDoLead(lead("a", "em_atendimento"), { proximoContatoEm: em(2) }, agora).texto).toBe("Retornar hoje, 17:00");
+    expect(situacaoDoLead(lead("a", "em_atendimento", { vaiAoPainelEm: em(24) }), null, agora).texto).toBe("Prazo acaba amanhã, 15:00");
+    // Passou do prazo e o lote do painel ainda não saiu (noite, domingo ou feriado).
+    expect(situacaoDoLead(lead("a", "em_atendimento", { vaiAoPainelEm: em(-24) }), null, agora).texto).toBe("Prazo acabou ontem, 15:00");
     expect(quandoFalado(em(-24), agora)).toBe("ontem, 15:00");
     expect(quandoFalado(em(24), agora)).toBe("amanhã, 15:00");
     expect(quandoFalado(em(48), agora)).toMatch(/^sex\.?, 25\/12, 15:00$/);

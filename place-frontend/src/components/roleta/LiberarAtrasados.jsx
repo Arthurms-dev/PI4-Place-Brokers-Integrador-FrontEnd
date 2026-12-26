@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { horaRecife } from "@/lib/roleta";
 import { cn } from "@/lib/cn";
 import { definirApto, listarAtrasados } from "@/services/roleta";
 
@@ -48,7 +47,7 @@ export function LiberarAtrasados({ semCaixa = false }) {
             <div className="min-w-0">
               <b className="block truncate text-[0.9375rem] font-semibold">{c.nome}</b>
               <small className="block truncate text-xs text-ink-3">
-                Chegou às {horaRecife(c.chegouEm)}{c.equipe ? ` · ${c.equipe}` : ""}{c.apto ? " · liberado" : ""}
+                {[c.equipe, c.apto && "liberado"].filter(Boolean).join(" · ")}
               </small>
             </div>
             <button type="button" disabled={ocupado} onClick={() => mudar(c)}
