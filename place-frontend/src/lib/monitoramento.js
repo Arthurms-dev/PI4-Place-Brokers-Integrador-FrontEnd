@@ -5,8 +5,11 @@
 let sentry = null;
 const fila = [];
 
+// Pegar só estas duas funções deixa de fora a gravação de tela e o formulário de feedback, que o site não usa.
+const baixarSentry = () => import("@sentry/react").then(({ init, captureException }) => ({ init, captureException }));
+
 /** @param {{ dsn?: string, ambiente?: string, carregar?: () => Promise<object> }} [opcoes] */
-export function iniciarMonitoramento({ dsn = import.meta.env.VITE_SENTRY_DSN, ambiente = import.meta.env.MODE, carregar = () => import("@sentry/react") } = {}) {
+export function iniciarMonitoramento({ dsn = import.meta.env.VITE_SENTRY_DSN, ambiente = import.meta.env.MODE, carregar = baixarSentry } = {}) {
   if (!dsn) return Promise.resolve(false);
   return carregar().then((S) => {
     S.init({ dsn, environment: ambiente, tracesSampleRate: 0.1 });
