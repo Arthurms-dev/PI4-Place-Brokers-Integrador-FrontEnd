@@ -128,7 +128,7 @@ function Venda({ v, foto, indice, decide, mostrarCorretor, onDecidir }) {
   const situacao = (
     <>
       <Selo tom={st.tom}>{rotulo}</Selo>
-      <span className="mt-1.5 inline-block text-xs text-ink-2 max-sm:ml-2 sm:block" title={v.data_venda ? `Lançada em ${dataCurta(v.criado_em)}` : "Data em que a venda foi lançada"}>
+      <span className="mt-1.5 text-xs text-ink-2 max-sm:mt-0 sm:block" title={v.data_venda ? `Lançada em ${dataCurta(v.criado_em)}` : "Data em que a venda foi lançada"}>
         {dataCurta(v.data_venda ?? v.criado_em)}
       </span>
     </>
@@ -146,7 +146,7 @@ function Venda({ v, foto, indice, decide, mostrarCorretor, onDecidir }) {
           <p className="truncate text-sm text-ink-2">
             {v.cliente?.nome ?? "Cliente não informado"}{mostrarCorretor && v.corretor?.nome ? `, com ${v.corretor.nome}` : ""}
           </p>
-          <div className="mt-0.5 sm:hidden">{situacao}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 sm:hidden">{situacao}</div>
           {v.da_base && <p className="text-xs text-ink-3">Venda da base{mostrarCorretor && v.corretor_anterior?.nome ? `, antes com ${v.corretor_anterior.nome}` : ""}</p>}
         </div>
         <div className="hidden shrink-0 text-right sm:block">{situacao}</div>
@@ -302,4 +302,4 @@ export default function VendasPage() {
       )}
     </div>
   );
-}
+}

@@ -139,7 +139,7 @@ function LinhaLead({ lead, foto, onAbrir, children }) {
               ? <p className="text-sm font-semibold leading-snug text-gold">Encerrado pelo corretor: {MOTIVOS_SAIDA[lead.saidaMotivo].toLowerCase()}</p>
               : vaiSairDaLista(lead) && <p className="text-sm font-semibold leading-snug text-[#ff8a80]">Prazo {prazoFalado(lead.vaiAoPainelEm)}{lead.precisaAvancar && ", sem avanço"}</p>}
           </div>
-          <p className="truncate text-sm text-ink-2">
+          <p className="text-sm text-ink-2 lg:truncate">
             {lead.comGerente
               ? <span className="font-semibold text-gold">Com você para distribuir</span>
               : <>Com {lead.corretor?.nome ?? "ninguém"}<span className="lg:hidden">, {rotulo.toLowerCase()}</span></>}

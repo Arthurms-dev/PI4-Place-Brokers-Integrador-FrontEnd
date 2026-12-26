@@ -114,7 +114,7 @@ export default function GerenteInicioPage() {
           <Numeros rotulo="Números da equipe" itens={indicadores} />
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Bloco titulo="Desempenho da equipe (VGV confirmado)" atraso={180} acao={<Link to="/gerente/equipe" className="inline-flex min-h-11 items-center text-sm text-gold hover:underline">Ver equipe</Link>}>
+            <Bloco titulo="Desempenho da equipe (VGV confirmado)" atraso={180} acao={<Link to="/gerente/equipe" className="inline-flex min-h-11 items-center whitespace-nowrap text-sm text-gold hover:underline">Ver equipe</Link>}>
               {ranking.length === 0 ? (
                 <p className="py-6 text-center text-sm text-ink-3">Nenhum corretor na equipe ainda.</p>
               ) : (

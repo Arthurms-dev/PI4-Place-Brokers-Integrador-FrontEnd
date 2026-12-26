@@ -366,8 +366,8 @@ function Vagas({ vagas, setVagas }) {
                 <div className="min-w-0">
                   <p className="truncate font-medium">{v.titulo}</p>
                   <p className="text-xs text-ink-3">
-                    {NOME_DA_AREA[v.area]}{v.unidade ? ` · ${v.unidade}` : ""}{v.vinculo ? ` · ${NOME_DO_VINCULO[v.vinculo]}` : ""} · criada em {dataCurta(v.criado_em)}
-                    {v.prazo ? ` · até ${dataLonga(v.prazo)}` : ""}
+                    {[NOME_DA_AREA[v.area], v.unidade, NOME_DO_VINCULO[v.vinculo]].filter(Boolean).join(", ")}
+                    <span className="block">Criada em {dataCurta(v.criado_em)}{v.prazo ? `, até ${dataLonga(v.prazo)}` : ""}</span>
                   </p>
                 </div>
                 <Selo tom={v.aberta ? "ok" : "neutro"}>{v.aberta ? "Aberta" : "Fechada"}</Selo>

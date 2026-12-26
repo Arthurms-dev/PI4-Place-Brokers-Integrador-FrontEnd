@@ -306,9 +306,9 @@ export default function EmpreendimentoForm({ empreendimento: emp, construtoras, 
     <Folha titulo={emp ? "Editar empreendimento" : "Novo empreendimento"} onClose={onClose} muitoLargo>
       <form onSubmit={enviar} noValidate className="space-y-6 pt-3">
         {/* Índice: com 35 campos, pular direto para a parte que precisa mudar. */}
-        <nav aria-label="Partes do formulário" className="flex flex-wrap gap-1.5">
+        <nav aria-label="Partes do formulário" className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {SECOES.map((t) => (
-            <a key={t} href={`#${idDaSecao(t)}`} className="inline-flex min-h-11 items-center rounded-full border border-line px-3 text-xs text-ink-2 hover:border-gold hover:text-ink">{t.replace(/ \(.*\)$/, "")}</a>
+            <a key={t} href={`#${idDaSecao(t)}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-line px-3 text-xs text-ink-2 hover:border-gold hover:text-ink">{t.replace(/ \(.*\)$/, "")}</a>
           ))}
         </nav>
         {erroGeral && <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">{erroGeral}</p>}

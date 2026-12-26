@@ -111,7 +111,7 @@ export default function ViabilizadorInicioPage() {
                     <FotoImovel src={p.capaUrl} className="h-16 w-20" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[0.9375rem] font-bold">{p.nome}</p>
-                      <p className="truncate text-sm text-ink-2">{plural(p.visualizacoes, "visualização", "visualizações")}, {plural(p.leads, "lead", "leads")}, {plural(p.visitas, "visita", "visitas")}</p>
+                      <p className="text-sm text-ink-2 sm:truncate">{plural(p.visualizacoes, "visualização", "visualizações")}, {plural(p.leads, "lead", "leads")}, {plural(p.visitas, "visita", "visitas")}</p>
                       <Meter pct={(p.pontuacao / maior) * 100} atraso={i * 80} className="mt-2" />
                     </div>
                   </li>

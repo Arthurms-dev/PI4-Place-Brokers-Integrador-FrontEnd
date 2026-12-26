@@ -14,7 +14,7 @@ const PERIODOS = [[7, "7 dias"], [30, "30 dias"], [90, "90 dias"]];
 /** Os números do produto em linha, sem uma caixinha para cada um. */
 function Resultados({ p, className }) {
   return (
-    <dl className={`flex-wrap gap-x-3 gap-y-2 max-sm:justify-between sm:gap-x-6 ${className}`}>
+    <dl className={`flex-wrap gap-x-3 gap-y-2 sm:gap-x-6 ${className}`}>
       {[["Visualizações", p.visualizacoes], ["Leads", p.leads], ["Visitas", p.visitas], ["Vendas", p.vendas.confirmadas], ["VGV", brl(p.vendas.vgv)]].map(([rotulo, valor]) => (
         <div key={rotulo}>
           <dt className="text-xs text-ink-2">{rotulo}</dt>
@@ -90,7 +90,7 @@ export default function OportunidadesPage() {
                     <Resultados p={p} className="mt-3 hidden sm:flex" />
                   </div>
                 </div>
-                <Resultados p={p} className="flex sm:hidden" />
+                <Resultados p={p} className="grid grid-cols-3 sm:hidden" />
                 {!p.disponivel && (p.leads > 0 || p.visitas > 0) && (
                   <p className="flex flex-wrap items-center gap-2 text-sm text-amber-300">
                     <Selo tom="alerta">Atenção</Selo> Há procura, mas o produto está marcado como esgotado.

@@ -21,7 +21,7 @@ export function BarraDeFiltros({ busca, onBusca, placeholder = "Buscar", ativos 
         className={cn("inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold lg:hidden", !onBusca && "flex-1", ativos ? "border-gold bg-gold/10 text-gold" : "border-line text-ink-2")}>
         <Icon name="filter" className="size-4" /> Filtros{ativos ? ` (${ativos})` : ""}
       </button>
-      <div className={cn("w-full gap-2 max-lg:grid-cols-2 max-[479px]:grid-cols-1 lg:flex lg:w-auto lg:[&>select]:w-48", aberto ? "animate-fade-in max-lg:grid" : "max-lg:hidden")}>{children}</div>
+      <div className={cn("w-full grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:flex lg:w-auto lg:[&>select]:w-48", aberto ? "animate-fade-in max-lg:grid" : "max-lg:hidden")}>{children}</div>
       {fim}
     </div>
   );

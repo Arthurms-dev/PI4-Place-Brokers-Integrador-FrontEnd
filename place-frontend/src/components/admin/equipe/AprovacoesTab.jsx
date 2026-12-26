@@ -26,11 +26,13 @@ export default function AprovacoesTab({ pendentes, onMudar }) {
           <div className="flex items-start gap-3">
             <Avatar nome={m.nome} src={m.avatar_url} />
             <div className="min-w-0 flex-1">
-              <h3 className="truncate font-semibold">{m.nome}</h3>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="truncate font-semibold">{m.nome}</h3>
+                <span className="shrink-0 text-xs text-ink-3">{dataCurta(m.criado_em)}</span>
+              </div>
               <p className="truncate text-sm text-ink-2">{m.email}</p>
               {m.telefone && <p className="text-sm text-ink-2">{formatarTelefone(m.telefone)}</p>}
             </div>
-            <span className="shrink-0 text-xs text-ink-3">{dataCurta(m.criado_em)}</span>
           </div>
 
           <div className="flex flex-wrap gap-2">
